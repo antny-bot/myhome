@@ -1,4 +1,27 @@
-name: Sync Docs to Central LLM-Wiki
+# 앱 레포지토리용 문서 동기화 워크플로 (통일 템플릿)
+#
+# 사용법
+#   1) 이 파일을 각 앱 레포(deboox · supabot · myhome · rayev-monitor)의
+#      `.github/workflows/sync-docs-to-wiki.yml` 로 복사한다.
+#   2) 레포 Settings → Secrets and variables → Actions 에 아래 3종을 등록한다.
+#        WIKI_PAT              : antny-bot/wiki 에 push 할 수 있는 fine-grained PAT (Contents: RW)
+#        WIKI_SYNC_API_KEY     : wiki 의 `sync`(또는 admin) 스코프 앱 키 (`wk_live_...`)
+#        WIKI_CF_CLIENT_ID     : Cloudflare Access 서비스 토큰 ID
+#        WIKI_CF_CLIENT_SECRET : Cloudflare Access 서비스 토큰 secret
+#      ※ 서비스 토큰·앱 키는 둘 다 필요하다(wiki.deboox.com 은 Access 전면 잠금 + 앱 Bearer 이중 게이트).
+#
+# 동작
+#   docs/** 변경 → antny-bot/wiki 의 `sources/{repo}/docs/` 로 미러(archived/·assets/ 제외)
+#   → 커밋·push → `POST https://wiki.deboox.com/api/sync` 로 그래프 재색인
+#
+# 주의
+#   - 런타임 컨테이너가 `/data/github.token`(WIKI_GITHUB_TOKEN_FILE)을 가지고 있으면
+#     sync 시 해당 repo를 새로 클론해 최신 docs를 읽는다. 토큰이 없으면 이미지에 번들된
+#     `sources/` 사본을 읽으므로, 문서만 바뀐 경우에는 다음 `v*` 릴리스(이미지 재빌드) 후 반영된다.
+#   - 에이전트 문서 작성 규약: docs/** 마크다운 작성 시 반드시 frontmatter에 `tags: [...]`
+#     (예: dashboard, admin, api, ui 등)를 포함해야 wiki 지식 그래프의 Topic 노드와 정상 연결됩니다.
+
+name: Sync Docs to wiki.deboox.com
 
 on:
   push:
@@ -7,36 +30,87 @@ on:
       - 'docs/**'
   workflow_dispatch:
 
+concurrency:
+  group: sync-docs-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   sync-docs:
     runs-on: ubuntu-latest
+    env:
+      PROJECT_NAME: ${{ github.event.repository.name }}
     steps:
-      - name: Checkout App Repo
+      - name: Checkout app repo
         uses: actions/checkout@v4
 
-      - name: Checkout Central llm-wiki Repo
+      - name: Checkout wiki hub
         uses: actions/checkout@v4
         with:
-          repository: antny-bot/llm-wiki
+          repository: antny-bot/wiki
           token: ${{ secrets.WIKI_PAT }}
-          path: central-wiki
+          path: wiki-hub
 
-      - name: Mirror docs to wiki sources
+      - name: Mirror docs to sources/<project>/docs
         run: |
-          PROJECT_NAME=${GITHUB_REPOSITORY#*/}
-          echo "Syncing docs for project: $PROJECT_NAME"
-          mkdir -p central-wiki/sources/$PROJECT_NAME
-          rsync -av --delete --exclude 'archived/' --exclude 'assets/' docs/ central-wiki/sources/$PROJECT_NAME/
+          set -euo pipefail
+          echo "Syncing docs for project: ${PROJECT_NAME}"
+          mkdir -p "wiki-hub/sources/${PROJECT_NAME}/docs"
+          rsync -a --delete \
+            --exclude 'archived/' \
+            --exclude 'assets/' \
+            docs/ "wiki-hub/sources/${PROJECT_NAME}/docs/"
 
-      - name: Commit and Push to llm-wiki
-        working-directory: central-wiki
+      - name: Commit and push to wiki hub
+        id: commit
+        working-directory: wiki-hub
         run: |
+          set -euo pipefail
           git config user.name "wiki-sync-bot[bot]"
           git config user.email "wiki-sync-bot[bot]@users.noreply.github.com"
-          git add -f sources/
-          if ! git diff --cached --quiet; then
-            git commit -m "docs(${{ github.event.repository.name }}): sync docs from ${{ github.sha }}"
-            git push
-          else
+          git add -A sources/
+          if git diff --cached --quiet; then
             echo "No changes in docs to push."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          git commit -m "docs(${PROJECT_NAME}): sync docs from ${GITHUB_SHA::7}"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger wiki reindex
+        env:
+          WIKI_API_TOKEN: ${{ secrets.WIKI_SYNC_API_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.WIKI_CF_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.WIKI_CF_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WIKI_API_TOKEN:-}" ]; then
+            echo "WIKI_SYNC_API_KEY 가 없어 재색인 요청을 건너뜁니다."
+            exit 0
+          fi
+          # mode=full 은 202 + job_id 로 즉시 응답하고 재색인은 서버 스레드에서 돈다.
+          # (incremental 은 요청 안에서 동기 실행이라 문서가 많으면 수 분간 응답이 막힌다.)
+          response=$(curl -sS -X POST https://wiki.deboox.com/api/sync \
+            -H "CF-Access-Client-Id: ${CF_ACCESS_CLIENT_ID}" \
+            -H "CF-Access-Client-Secret: ${CF_ACCESS_CLIENT_SECRET}" \
+            -H "Authorization: Bearer ${WIKI_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --max-time 30 \
+            -d "{\"mode\":\"full\",\"project\":\"${PROJECT_NAME}\"}")
+          echo "$response"
+          job_id=$(printf '%s' "$response" | jq -r '.job.job_id // empty')
+          if [ -z "$job_id" ]; then
+            echo "재색인 요청이 접수되지 않았습니다(다음 sync에서 반영됩니다)."
+            exit 0
+          fi
+          for _ in $(seq 1 20); do
+            sleep 6
+            status=$(curl -sS -H "CF-Access-Client-Id: ${CF_ACCESS_CLIENT_ID}" \
+              -H "CF-Access-Client-Secret: ${CF_ACCESS_CLIENT_SECRET}" \
+              -H "Authorization: Bearer ${WIKI_API_TOKEN}" \
+              --max-time 20 "https://wiki.deboox.com/api/sync/${job_id}" | jq -r '.job.status // empty')
+            echo "sync ${job_id}: ${status}"
+            [ "$status" = "done" ] && exit 0
+            [ "$status" = "failed" ] && exit 1
+          done
+          echo "재색인이 아직 진행 중입니다(서버에서 계속 실행)."
