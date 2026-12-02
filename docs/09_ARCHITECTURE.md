@@ -42,8 +42,14 @@ graph TD
 
 - **미들웨어 파이프라인**:
   - `trust proxy`: Nginx 리버스 프록시 IP 추적.
-  - `authMiddleware`: 세션 쿠키 검증 및 컨텍스트 주입.
+  - `authMiddleware`: 세션 쿠키 검증, 컨텍스트 주입 및 슬라이딩 만료 연장.
   - `adminRequired`: 관리자 전용 API 인가(403 반환).
+
+### 3.1 세션 정책 (모바일/PWA 30일 유지)
+
+- 세션 유효기간은 **30일**(`SESSION_MAX_AGE_SECONDS`)이며, 쿠키는 `HttpOnly; SameSite=Lax`에 `Max-Age`와 표준 `Expires=<GMT>`를 함께 발급한다. `Max-Age`만 보내면 일부 모바일 브라우저/PWA가 세션 쿠키로 오인해 종료 시 삭제하는 문제를 막기 위함이다(`buildSessionCookie`).
+- **슬라이딩 만료**: 인증 미들웨어와 `GET /api/auth/me`가 `verifySession(..., { touch: true })`로 세션을 확인하고, 남은 기간이 29일 미만이거나 마지막 갱신 후 1시간이 지났으면 DB `sessions.expires_at`을 현재+30일로 갱신한 뒤 30일 `Set-Cookie`를 재발급한다. 요청마다 DB를 쓰지 않도록 갱신 간격은 최소 1시간이다(`shouldRefreshSession`).
+- 만료 세션은 연장하지 않고 401을 반환한다.
 - **스케줄러 (`scheduler.ts`)**:
   - 룰 검사: 300초 주기 활성 규칙 검사 및 텔레그램 발송.
   - 일일 수집: 매일 1회 KST 06:00 이후 실행, `CollectorLock` 및 `lastSuccessDate` 영속화로 중복 차단.
