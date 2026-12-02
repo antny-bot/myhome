@@ -104,6 +104,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff,woff2}"],
+        // /api/* 내비게이션(예: /api/v1/auth/google OAuth 리다이렉트)은 SW NavigationRoute가 index.html로 가로채지 않도록 제외
+        navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

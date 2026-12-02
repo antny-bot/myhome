@@ -5,7 +5,7 @@ import { createRouter } from "./routes.js";
 import { createGraphRouter } from "./routes-graph.js";
 import { createAdminRouter } from "./routes-admin.js";
 import { createMcpRouter } from "./routes/mcpRoutes.js";
-import { createAuthRouter, authMiddleware, adminRequired, authRateLimiter } from "./authRoutes.js";
+import { createAuthRouter, authMiddleware, adminRequired } from "./authRoutes.js";
 import { globalErrorHandler } from "./middlewares/errorHandler.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { apiAuditLogger } from "./middleware/apiAuditLogger.js";
@@ -31,7 +31,8 @@ export function mountApi(app: express.Express, prefix: string, isDeprecated = fa
 
   router.use(authMiddleware);
   router.use(apiAuditLogger);
-  router.use("/auth", authRateLimiter, createAuthRouter());
+  // authRateLimiter는 createAuthRouter() 내부의 로그인 관련 라우트에만 단일 적용한다(이중 카운팅 방지)
+  router.use("/auth", createAuthRouter());
   router.use(createRouter());
   router.use("/graph", createGraphRouter());
   router.use("/admin", adminRequired, createAdminRouter());
