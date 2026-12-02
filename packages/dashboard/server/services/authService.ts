@@ -16,19 +16,52 @@ import { getSystemConfig, saveSystemConfig } from "../storage.js";
 
 const log = createLogger("AuthService");
 
+/** 세션 유효기간 (30일) */
+export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+
+/** 슬라이딩 연장을 해도 되는 최소 간격 (1시간) — 요청마다 DB를 쓰지 않도록 제한 */
+export const SESSION_REFRESH_INTERVAL_SECONDS = 60 * 60;
+
+/** 남은 유효기간이 이 값(29일) 미만이면 세션을 즉시 연장한다 */
+export const SESSION_REFRESH_THRESHOLD_SECONDS = SESSION_MAX_AGE_SECONDS - 24 * 60 * 60;
+
 /**
  * 세션 쿠키 문자열 생성 헬퍼 (HTTPS/프로덕션 환경 시 Secure 속성 자동 부착)
+ *
+ * `Max-Age`만 있으면 일부 모바일 브라우저/PWA(구형 iOS Safari, Android WebView)가
+ * 세션 쿠키(= 브라우저 종료 시 삭제)로 오인하므로 표준 `Expires=<GMT>`를 함께 보낸다.
  */
 export function buildSessionCookie(
   sessionId: string,
-  maxAgeSeconds: number = 30 * 24 * 60 * 60,
+  maxAgeSeconds: number = SESSION_MAX_AGE_SECONDS,
   req?: express.Request
 ): string {
   const isSecure =
     process.env.NODE_ENV === "production" ||
     req?.headers["x-forwarded-proto"] === "https";
   const secureFlag = isSecure ? "; Secure" : "";
-  return `session_id=${sessionId}; Path=/; HttpOnly; Max-Age=${maxAgeSeconds}; SameSite=Lax${secureFlag}`;
+  const expires =
+    maxAgeSeconds > 0
+      ? new Date(Date.now() + maxAgeSeconds * 1000).toUTCString()
+      : new Date(0).toUTCString();
+  return `session_id=${sessionId}; Path=/; Expires=${expires}; HttpOnly; Max-Age=${maxAgeSeconds}; SameSite=Lax${secureFlag}`;
+}
+
+/**
+ * 세션 슬라이딩 연장 필요 여부 판단 (순수 함수)
+ * - 만료된 세션(남은 시간 0 이하)은 연장하지 않는다.
+ * - 남은 시간이 29일 미만이면 연장한다.
+ * - 마지막 갱신(=`expiresAt - 30일`) 후 1시간이 지났으면 연장한다.
+ *   → 사용 중인 세션은 1시간 이내 간격으로 DB 쓰기가 반복되지 않는다.
+ */
+export function shouldRefreshSession(
+  expiresAt: number,
+  now: number = Math.floor(Date.now() / 1000)
+): boolean {
+  const remaining = expiresAt - now;
+  if (remaining <= 0) return false;
+  if (remaining < SESSION_REFRESH_THRESHOLD_SECONDS) return true;
+  return SESSION_MAX_AGE_SECONDS - remaining >= SESSION_REFRESH_INTERVAL_SECONDS;
 }
 
 /**
@@ -268,7 +301,7 @@ export function isEmailAllowed(email: string, allowedEmailsStr: string): boolean
 export function createSession(
   email: string,
   loginMethod: "google" | "local" = "local",
-  maxAgeSeconds: number = 30 * 24 * 60 * 60
+  maxAgeSeconds: number = SESSION_MAX_AGE_SECONDS
 ): { sessionId: string; expiresAt: number; maxAgeSeconds: number } {
   const sessionId = crypto.randomUUID();
   const expiresAt = Math.floor(Date.now() / 1000) + maxAgeSeconds;
@@ -278,12 +311,19 @@ export function createSession(
 
 /**
  * 세션 정보 확인
+ *
+ * `touch`가 true이면 유효한 세션의 `expires_at`을 현재+30일로 연장(슬라이딩 만료)하고
+ * `refreshed: true`를 돌려준다. 호출부는 이때 30일 `Set-Cookie`를 재발급해야 한다.
  */
-export function verifySession(sessionId: string | null): {
+export function verifySession(
+  sessionId: string | null,
+  options: { touch?: boolean; now?: number } = {}
+): {
   isAuthenticated: boolean;
   email?: string;
   isAdmin?: boolean;
   isTemporaryPassword?: boolean;
+  refreshed?: boolean;
 } {
   if (!sessionId) {
     return { isAuthenticated: false };
@@ -294,9 +334,16 @@ export function verifySession(sessionId: string | null): {
     return { isAuthenticated: false };
   }
 
-  const now = Math.floor(Date.now() / 1000);
+  const now = options.now ?? Math.floor(Date.now() / 1000);
   if (session.expiresAt < now) {
     return { isAuthenticated: false };
+  }
+
+  let refreshed = false;
+  if (options.touch && shouldRefreshSession(session.expiresAt, now)) {
+    const newExpiresAt = now + SESSION_MAX_AGE_SECONDS;
+    saveSession(sessionId, session.email, newExpiresAt, session.loginMethod ?? undefined);
+    refreshed = true;
   }
 
   const allowedEmailsEnv = Config.ALLOWED_EMAILS || "";
@@ -309,6 +356,7 @@ export function verifySession(sessionId: string | null): {
     email: session.email,
     isAdmin,
     isTemporaryPassword: isTemp,
+    ...(options.touch ? { refreshed } : {}),
   };
 }
 
@@ -371,7 +419,7 @@ export async function authenticateGoogleCode(
     return { success: false, error: "no_access" };
   }
 
-  const maxAgeSeconds = 30 * 24 * 60 * 60;
+  const maxAgeSeconds = SESSION_MAX_AGE_SECONDS;
   const { sessionId } = createSession(email, "google", maxAgeSeconds);
 
   return { success: true, email, sessionId, maxAgeSeconds };
@@ -413,7 +461,7 @@ export async function authenticateLocalUser(
     }
   }
 
-  const maxAgeSeconds = 30 * 24 * 60 * 60;
+  const maxAgeSeconds = SESSION_MAX_AGE_SECONDS;
   const { sessionId } = createSession(lowerEmail, "local", maxAgeSeconds);
   const isTemp = isTemporaryPassword(lowerEmail);
 
@@ -443,7 +491,7 @@ export async function updateCredentials(
 
   updateUserCredentials(currentEmail, newEmail, passwordHash);
 
-  const maxAgeSeconds = 30 * 24 * 60 * 60;
+  const maxAgeSeconds = SESSION_MAX_AGE_SECONDS;
   const expiresAt = Math.floor(Date.now() / 1000) + maxAgeSeconds;
   saveSession(sessionId, newEmail, expiresAt, session.loginMethod || undefined);
 

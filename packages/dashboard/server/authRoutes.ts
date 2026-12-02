@@ -1,7 +1,7 @@
 import express from "express";
 import crypto from "node:crypto";
 import rateLimit from "express-rate-limit";
-import { createLogger, getSession } from "@myhome/shared";
+import { createLogger } from "@myhome/shared";
 import { Config } from "./config.js";
 import { validateBody, loginLocalSchema, credentialsSchema, createUserSchema } from "./validation.js";
 import { csrfOriginCheck } from "./middlewares/csrf.js";
@@ -18,6 +18,7 @@ import {
   getCookieValue,
   getSessionIdFromCookies,
   verifySession,
+  SESSION_MAX_AGE_SECONDS,
   revokeSession,
   authenticateGoogleCode,
   authenticateLocalUser,
@@ -143,7 +144,12 @@ export function createAuthRouter() {
     }
 
     const sessionId = getSessionIdFromCookies(req.headers.cookie);
-    res.json(verifySession(sessionId));
+    const session = verifySession(sessionId, { touch: true });
+    if (session.refreshed && sessionId) {
+      // 슬라이딩 연장: 모바일/PWA가 만료를 인지하도록 Expires+Max-Age 30일 쿠키를 재발급
+      res.append("Set-Cookie", buildSessionCookie(sessionId, SESSION_MAX_AGE_SECONDS, req));
+    }
+    res.json(session);
   });
 
   router.post("/logout", (req, res) => {
@@ -224,14 +230,18 @@ export function authMiddleware(req: express.Request, res: express.Response, next
     return;
   }
 
-  const session = getSession(sessionId);
-  if (!session || session.expiresAt < Math.floor(Date.now() / 1000)) {
+  const session = verifySession(sessionId, { touch: true });
+  if (!session.isAuthenticated) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
 
-  const isAdmin = isUserAdmin(session.email, Config.ALLOWED_EMAILS || "", Config.ADMIN_EMAILS || "");
-  req.user = { email: session.email, isAdmin };
+  if (session.refreshed) {
+    // 슬라이딩 연장: 남은 기간이 29일 미만(또는 마지막 갱신 후 1시간 경과)이면 30일 쿠키 재발급
+    res.append("Set-Cookie", buildSessionCookie(sessionId, SESSION_MAX_AGE_SECONDS, req));
+  }
+
+  req.user = { email: session.email!, isAdmin: session.isAdmin };
   next();
 }
 
