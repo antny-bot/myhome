@@ -68,7 +68,7 @@ const sampleAuction: AuctionRecord = {
   minPrice: 469000000,
   minPriceRate: 70,
   failedCount: 1,
-  saleDate: "2026-12-02",
+  saleDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
   saleTime: "10:00",
   salePlace: "광교신청사 제101호 법정",
   statusCd: "01",
