@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import {
   Calendar,
   AlertCircle,
@@ -69,11 +70,11 @@ export function RegionCollectModal({
 }: RegionCollectModalProps) {
   const { t } = useLocale();
 
-  if (!isOpen || !modalData) return null;
+  if (!isOpen || !modalData || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="w-full max-w-md bg-elevated border border-normal rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="my-auto w-full max-w-md bg-elevated border border-normal rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* 모달 헤더 */}
         <div className="px-5 py-4 border-b border-normal bg-alternative/35 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -310,6 +311,7 @@ export function RegionCollectModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

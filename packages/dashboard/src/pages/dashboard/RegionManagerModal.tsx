@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { Database, MapPin, Plus, Trash2, X, Calendar, RefreshCw, AlertCircle } from "lucide-react";
 import { RegionSearchInput } from "../../components/RegionSearchInput.js";
 import type { RegionSearchResult } from "../../types.js";
@@ -25,7 +26,7 @@ export function RegionManagerModal({
 }: RegionManagerModalProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const handleSearchSelect = (item: RegionSearchResult) => {
     const cleanedName = item.displayName.replace(/\s+/g, " ").trim();
@@ -39,9 +40,9 @@ export function RegionManagerModal({
     return `${f(minDate)} ~ ${f(maxDate)}`;
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="w-full max-w-2xl bg-elevated border border-normal rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div className="my-auto w-full max-w-2xl bg-elevated border border-normal rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
         {/* 모달 헤더 */}
         <div className="px-5 py-4 border-b border-normal bg-alternative/35 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
@@ -176,6 +177,7 @@ export function RegionManagerModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
