@@ -33,6 +33,12 @@ after(async () => {
   closeDb();
 });
 
+// 기본 목록/요약 API는 '진행중'(closed_at IS NULL, status_cd='01', sale_date >= 오늘 KST)만 집계한다.
+// 픽스처 날짜를 고정하면 그 날짜가 지나는 순간 CI가 깨지므로, 실행 시점 기준 상대 날짜를 쓴다.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const futureSaleDate = new Date(Date.now() + 7 * DAY_MS).toISOString().slice(0, 10);
+const pastSaleDate = new Date(Date.now() - 7 * DAY_MS).toISOString().slice(0, 10);
+
 const sampleAuction: AuctionRecord = {
   docid: "AUC_ROUTE_TEST_1",
   boCd: "B000250",
@@ -63,7 +69,7 @@ const sampleAuction: AuctionRecord = {
   minPrice: 469000000,
   minPriceRate: 70,
   failedCount: 1,
-  saleDate: "2026-12-02",
+  saleDate: futureSaleDate,
   saleTime: "10:00",
   salePlace: "제101호 법정",
   statusCd: "01",
@@ -75,14 +81,30 @@ const sampleAuction: AuctionRecord = {
 };
 
 test("GET /api/auctions: 경매 목록 및 필터링", async () => {
+  const pastAuction: AuctionRecord = {
+    ...sampleAuction,
+    docid: "AUC_ROUTE_TEST_PAST",
+    saNo: "20240130087792",
+    srnSaNo: "2024타경87792",
+    saleDate: pastSaleDate,
+  };
   upsertAuction(sampleAuction);
+  upsertAuction(pastAuction);
 
+  // 기본값(onlyActive=true): 경매일이 지난 물건은 목록에서 제외된다.
   const res = await fetch(`${baseUrl}/api/auctions?lawdCode=41117`);
   assert.equal(res.status, 200);
   const data = (await res.json()) as any[];
   assert.ok(Array.isArray(data));
   assert.ok(data.length >= 1);
   assert.equal(data[0].docid, sampleAuction.docid);
+  assert.ok(!data.some((a) => a.docid === pastAuction.docid), "지난 경매일 물건은 기본 목록에서 제외");
+
+  // onlyActive=false: 진행 여부와 무관하게 과거 물건까지 함께 조회된다.
+  const allRes = await fetch(`${baseUrl}/api/auctions?lawdCode=41117&onlyActive=false`);
+  assert.equal(allRes.status, 200);
+  const allData = (await allRes.json()) as any[];
+  assert.equal(allData.length, 2);
 });
 
 test("GET /api/auctions/summary: 요약 통계", async () => {
@@ -90,7 +112,10 @@ test("GET /api/auctions/summary: 요약 통계", async () => {
   assert.equal(res.status, 200);
   const data = (await res.json()) as any;
   assert.ok(data.totalAuctions >= 1);
+  // 지난 경매일 픽스처는 집계에서 빠져야 한다.
+  assert.equal(data.totalAuctions, 1);
   assert.equal(data.avgMinPriceRate, 70);
+  assert.equal(data.upcoming7Days, 1);
 });
 
 test("GET /api/auctions/:docid: 단건 상세", async () => {
