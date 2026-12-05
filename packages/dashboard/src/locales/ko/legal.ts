@@ -7,7 +7,7 @@ export const legal = {
   "navPrivacy": "개인정보처리방침",
   "navTerms": "이용약관",
   "navLogin": "로그인",
-  "navDashboard": "대시보드 바로가기",
+  "navDashboard": "대시보드",
   "appBrand": "MyHome",
   "appTagline": "아파트 실거래가 분석 & 맞춤 알림",
   "startFreeWithGoogle": "Google 계정으로 시작하기",
