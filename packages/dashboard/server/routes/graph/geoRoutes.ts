@@ -101,12 +101,22 @@ router.post("/complex-fetch", asyncHandler(async (req, res) => {
               norm.apartmentName,
               norm.dealDate,
               norm.areaM2,
-              norm.floor
+              norm.floor,
+              {
+                aptDong: norm.aptDong,
+                dealingType: norm.dealingType,
+                registeredDate: norm.registeredDate,
+                priceEok: norm.priceEok,
+              }
             ),
             dealDate: norm.dealDate,
             priceEok: norm.priceEok,
             areaM2: norm.areaM2,
+            areaKey: norm.areaM2 ? Math.round(norm.areaM2 * 100) : undefined,
             floor: norm.floor,
+            cancelDate: norm.cancelDate,
+            dealingType: norm.dealingType,
+            aptDong: norm.aptDong,
           },
           addressInfo: {
             dongName: norm.dongName,

@@ -61,6 +61,10 @@ export type TransactionRecord = {
   roadName?: string | null;
   lat?: number | null;
   lng?: number | null;
+  aptDong?: string;
+  dealingType?: string;
+  registeredDate?: string;
+  cancelDate?: string;
   raw: unknown;
 };
 

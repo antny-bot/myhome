@@ -53,6 +53,19 @@ function parseKoreanDate(value: string): string | undefined {
   return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
 }
 
+function normalizeCancelDate(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const s = raw.trim();
+  if (!s || s === "-" || s === "0") return undefined;
+  const dotMatch = s.match(/^(\d{2})\.(\d{2})\.(\d{2})$/);
+  if (dotMatch) return `20${dotMatch[1]}-${dotMatch[2]}-${dotMatch[3]}`;
+  const fullDotMatch = s.match(/^(\d{4})\.(\d{2})\.(\d{2})$/);
+  if (fullDotMatch) return `${fullDotMatch[1]}-${fullDotMatch[2]}-${fullDotMatch[3]}`;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  if (/^\d{8}$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+  return s;
+}
+
 /**
  * 원시 실거래 데이터를 표준 형태로 변환한다. 날짜 필드가 없으면 조회에 사용한
  * fallbackMonth(YYYYMM)를 매월 1일 날짜로 대체한다.
@@ -61,7 +74,12 @@ export function normalizeTransaction(item: unknown, fallbackMonth: string): Tran
   if (!item || typeof item !== "object") return undefined;
   const record = item as Record<string, unknown>;
   const apartmentName = readString(record, ["apartmentName", "aptName", "아파트", "아파트명", "name"]);
-  
+
+  const aptDong = readString(record, ["aptDong", "동", "dong"]) || undefined;
+  const dealingType = readString(record, ["dealingGbn", "거래유형", "dealingType", "dealing_gbn"]) || undefined;
+  const registeredDate = readString(record, ["rgstDate", "등기일자", "registeredDate", "rgst_date"]) || undefined;
+  const cancelDate = normalizeCancelDate(readString(record, ["cdealDay", "해제사유발생일", "cancelDate", "cdeal_day"]));
+
   // 1. 이미 정규화되어 priceEok 필드가 직접 존재하는 경우 (새로운 apiClient 직접 조회 데이터 호환)
   if (apartmentName && typeof record.priceEok === "number" && record.priceEok > 0) {
     const priceEok = record.priceEok;
@@ -88,6 +106,10 @@ export function normalizeTransaction(item: unknown, fallbackMonth: string): Tran
       roadName: roadName || undefined, 
       lat: lat && !isNaN(lat) ? lat : undefined,
       lng: lng && !isNaN(lng) ? lng : undefined,
+      aptDong,
+      dealingType,
+      registeredDate,
+      cancelDate,
       raw: item 
     };
   }
@@ -127,6 +149,10 @@ export function normalizeTransaction(item: unknown, fallbackMonth: string): Tran
     roadName: roadName || undefined, 
     lat: lat && !isNaN(lat) ? lat : undefined,
     lng: lng && !isNaN(lng) ? lng : undefined,
+    aptDong,
+    dealingType,
+    registeredDate,
+    cancelDate,
     raw: item 
   };
 }

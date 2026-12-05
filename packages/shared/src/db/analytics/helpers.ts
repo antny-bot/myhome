@@ -16,10 +16,18 @@ export function upsertAreaMapping(
   getPreparedStatement(`
     INSERT INTO complex_area_mappings (complex_id, area_m2, area_key, supply_area_m2, source, created_at)
     VALUES (?, ?, ?, ?, ?, ?)
-    ON CONFLICT(complex_id, area_m2) DO UPDATE SET
-      area_key = excluded.area_key,
-      supply_area_m2 = excluded.supply_area_m2,
-      source = excluded.source
+    ON CONFLICT(complex_id, area_key) DO UPDATE SET
+      area_m2 = excluded.area_m2,
+      supply_area_m2 = CASE
+        WHEN complex_area_mappings.source = 'api' AND excluded.source != 'api'
+        THEN complex_area_mappings.supply_area_m2
+        ELSE excluded.supply_area_m2
+      END,
+      source = CASE
+        WHEN complex_area_mappings.source = 'api' AND excluded.source != 'api'
+        THEN complex_area_mappings.source
+        ELSE excluded.source
+      END
   `).run(complexId, areaM2, areaKey, supplyAreaM2, source, now);
 }
 

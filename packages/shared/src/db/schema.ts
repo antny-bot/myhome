@@ -287,7 +287,41 @@ export function initDb(): void {
     db.exec('ALTER TABLE complex_area_mappings ADD COLUMN area_key INTEGER');
     db.exec('UPDATE complex_area_mappings SET area_key = CAST(ROUND(area_m2 * 100) AS INTEGER) WHERE area_key IS NULL');
   }
-  db.exec('CREATE INDEX IF NOT EXISTS idx_cam_complex_area_key ON complex_area_mappings(complex_id, area_key)');
+
+  // 동일 (complex_id, area_key)에 소수점 차이로 중복 매핑이 있으면 api 우선·최신 1건만 남기고 정리 후 UNIQUE INDEX 적용
+  db.exec(`
+    DELETE FROM complex_area_mappings
+    WHERE area_key IS NOT NULL
+      AND rowid NOT IN (
+        SELECT rowid FROM (
+          SELECT rowid,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY complex_id, area_key
+                   ORDER BY CASE WHEN source = 'api' THEN 0 ELSE 1 END, created_at DESC, rowid DESC
+                 ) AS rn
+          FROM complex_area_mappings
+          WHERE area_key IS NOT NULL
+        )
+        WHERE rn = 1
+      )
+  `);
+  db.exec('DROP INDEX IF EXISTS idx_cam_complex_area_key');
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_cam_complex_area_key ON complex_area_mappings(complex_id, area_key)');
+
+  // extra 인자 누락('%||||')으로 생성된 중복 거래 정리 (동일 거래의 상세 키가 이미 존재하는 경우에만 삭제)
+  db.exec(`
+    DELETE FROM transactions
+    WHERE dedupe_key LIKE '%||||'
+      AND EXISTS (
+        SELECT 1 FROM transactions t2
+        WHERE t2.complex_id = transactions.complex_id
+          AND t2.deal_date = transactions.deal_date
+          AND COALESCE(t2.area_key, CAST(ROUND(t2.area_m2 * 100) AS INTEGER)) = COALESCE(transactions.area_key, CAST(ROUND(transactions.area_m2 * 100) AS INTEGER))
+          AND COALESCE(t2.floor, -999) = COALESCE(transactions.floor, -999)
+          AND ABS(t2.price_eok - transactions.price_eok) < 0.0001
+          AND t2.dedupe_key NOT LIKE '%||||'
+      )
+  `);
 
   // -- user_settings 테이블 password_hash 컬럼 마이그레이션 (기존 DB 호환)
   const userSettingsCols = db.prepare("PRAGMA table_info(user_settings)").all() as { name: string }[];

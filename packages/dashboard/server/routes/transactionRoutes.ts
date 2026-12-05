@@ -226,11 +226,20 @@ export function createTransactionRouter() {
           return {
             complexName: rec.apartmentName,
             tx: {
-              dedupeKey: makeGraphDedupeKey(lawdCode, rec.apartmentName, rec.dealDate, rec.areaM2, rec.floor),
+              dedupeKey: makeGraphDedupeKey(lawdCode, rec.apartmentName, rec.dealDate, rec.areaM2, rec.floor, {
+                aptDong: rec.aptDong,
+                dealingType: rec.dealingType,
+                registeredDate: rec.registeredDate,
+                priceEok: rec.priceEok,
+              }),
               dealDate: rec.dealDate,
               priceEok: rec.priceEok,
               areaM2: rec.areaM2,
+              areaKey: rec.areaM2 ? Math.round(rec.areaM2 * 100) : undefined,
               floor: rec.floor,
+              cancelDate: rec.cancelDate,
+              dealingType: rec.dealingType,
+              aptDong: rec.aptDong,
             },
             addressInfo: {
               dongName: (rawObj.dongName ?? rawObj.umdNm ?? undefined) as string | undefined,

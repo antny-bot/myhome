@@ -8,6 +8,8 @@ import {
   getLocalTransactionsCount,
 } from "./transactions.js";
 import { getDb } from "./connection.js";
+import { upsertAreaMapping } from "./analytics/helpers.js";
+import { getComplexDetail } from "./analytics/complexComparison.js";
 
 // 테스트용 인메모리 또는 테스트 DB 초기화
 process.env.SQLITE_DB_PATH = ":memory:";
@@ -266,4 +268,112 @@ test("area_key 정규화 조인 및 searchTransactions 커서 페이지네이션
   assert.equal((page2 as any).truncated, false);
   assert.equal(page2[0].dealDate, "2026-05-01");
   assert.equal(page2[0].supplyAreaM2, 114.5);
+});
+
+test("complex_area_mappings 중복 방지: 동일 area_key에 미세하게 다른 area_m2로 upsert해도 1건만 유지되어 recentTx가 2배로 복제되지 않음", async () => {
+  initDb();
+  const regionInfo = { lawdCode: "11680", displayName: "서울시 강남구" };
+  const complexName = "중복매핑테스트단지";
+  const complexId = "11680|중복매핑테스트단지";
+
+  const key = makeGraphDedupeKey("11680", complexName, "2026-06-01", 84.991, 12, {
+    aptDong: "101",
+    dealingType: "중개거래",
+    priceEok: 25.0,
+  });
+
+  await upsertTransactionBatch(regionInfo, [
+    {
+      complexName,
+      tx: {
+        dedupeKey: key,
+        dealDate: "2026-06-01",
+        priceEok: 25.0,
+        areaM2: 84.991,
+        floor: 12,
+        aptDong: "101",
+        dealingType: "중개거래",
+      },
+    },
+  ]);
+
+  // 소수점 셋째 자리만 달라 같은 area_key(8499)를 갖는 매핑을 연속 upsert
+  upsertAreaMapping(complexId, 84.991, 110.1, "api");
+  upsertAreaMapping(complexId, 84.994, 111.5, "fallback");
+
+  const db = getDb();
+  const mappingRows = db.prepare("SELECT supply_area_m2, source FROM complex_area_mappings WHERE complex_id = ? AND area_key = 8499").all(complexId) as { supply_area_m2: number; source: string }[];
+  assert.equal(mappingRows.length, 1);
+  // api 실측 매핑이 fallback으로 덮어써지지 않아야 함
+  assert.equal(mappingRows[0].supply_area_m2, 110.1);
+  assert.equal(mappingRows[0].source, "api");
+
+  const detail = await getComplexDetail(complexName, "11680");
+  assert.equal(detail.recentTx.length, 1);
+});
+
+test("initDb 마이그레이션: extra 누락 키(%||||)와 상세 키가 공존하는 중복 거래 정리 및 실제 복수 거래 보존", async () => {
+  initDb();
+  const regionInfo = { lawdCode: "11680", displayName: "서울시 강남구" };
+  const complexName = "중복키정리테스트단지";
+
+  const legacyStyleKey = makeGraphDedupeKey("11680", complexName, "2026-06-10", 84.5, 7);
+  const fullKey101 = makeGraphDedupeKey("11680", complexName, "2026-06-10", 84.5, 7, {
+    aptDong: "101",
+    dealingType: "중개거래",
+    registeredDate: "26.06.15",
+    priceEok: 22.0,
+  });
+  const fullKey102 = makeGraphDedupeKey("11680", complexName, "2026-06-10", 84.5, 7, {
+    aptDong: "102",
+    dealingType: "중개거래",
+    registeredDate: "26.06.16",
+    priceEok: 22.0,
+  });
+
+  assert.ok(legacyStyleKey.endsWith("||||"));
+
+  await upsertTransactionBatch(regionInfo, [
+    {
+      complexName,
+      tx: {
+        dedupeKey: legacyStyleKey,
+        dealDate: "2026-06-10",
+        priceEok: 22.0,
+        areaM2: 84.5,
+        floor: 7,
+      },
+    },
+    {
+      complexName,
+      tx: {
+        dedupeKey: fullKey101,
+        dealDate: "2026-06-10",
+        priceEok: 22.0,
+        areaM2: 84.5,
+        floor: 7,
+        aptDong: "101",
+        dealingType: "중개거래",
+      },
+    },
+    {
+      complexName,
+      tx: {
+        dedupeKey: fullKey102,
+        dealDate: "2026-06-10",
+        priceEok: 22.0,
+        areaM2: 84.5,
+        floor: 7,
+        aptDong: "102",
+        dealingType: "중개거래",
+      },
+    },
+  ]);
+
+  // 마이그레이션 재실행 시 legacyStyleKey 1건만 제거되고 101동, 102동 실제 2건은 보존되어야 함
+  initDb();
+  const detail = await getComplexDetail(complexName, "11680");
+  assert.equal(detail.recentTx.length, 2);
+  const dongs = detail.recentTx.map((tx: { aptDong: string | null }) => tx.aptDong).sort();
+  assert.deepEqual(dongs, ["101", "102"]);
 });

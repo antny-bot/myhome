@@ -128,12 +128,22 @@ export async function runRuleCheck(rule: WatchRule): Promise<RuleCheckOutcome> {
             m.apartmentName,
             m.dealDate,
             m.areaM2,
-            m.floor
+            m.floor,
+            {
+              aptDong: m.aptDong,
+              dealingType: m.dealingType,
+              registeredDate: m.registeredDate,
+              priceEok: m.priceEok,
+            }
           ),
           dealDate: m.dealDate,
           priceEok: m.priceEok,
           areaM2: m.areaM2,
+          areaKey: m.areaM2 ? Math.round(m.areaM2 * 100) : undefined,
           floor: m.floor,
+          cancelDate: m.cancelDate,
+          dealingType: m.dealingType,
+          aptDong: m.aptDong,
         },
         addressInfo: undefined,
       }));
