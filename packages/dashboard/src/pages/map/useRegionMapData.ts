@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ComplexMetaFilter, RegionMapComplexItem, RegionMapData, AuctionWithMatch } from "@myhome/shared";
 import { loadRegionMapComplexes, loadRegionsSummary, loadAuctions } from "../../api.js";
 import { useBreakpoint } from "../../useBreakpoint.js";
@@ -8,8 +8,11 @@ import { RegionSummaryItem } from "./RegionChips.js";
 import { LOCAL_STORAGE_KEY_REGION, type SortOption } from "./types.js";
 import { useRegionBatches } from "./useRegionBatches.js";
 
+const SCROLL_BATCH_SIZE = 15;
+
 export function useRegionMapData() {
-  const { isMobile } = useBreakpoint();
+  const { isMobile, windowWidth } = useBreakpoint();
+  const isDesktop = windowWidth >= 1024;
   const { t } = useLocale();
 
   const [regions, setRegions] = useState<RegionSummaryItem[]>([]);
@@ -38,6 +41,7 @@ export function useRegionMapData() {
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [visibleCount, setVisibleCount] = useState(SCROLL_BATCH_SIZE);
   const listContainerRef = useRef<HTMLDivElement>(null);
 
 
@@ -321,6 +325,7 @@ export function useRegionMapData() {
 
   useEffect(() => {
     setPage(1);
+    setVisibleCount(SCROLL_BATCH_SIZE);
   }, [searchQuery, selectedDong, sortBy, selectedLawdCode, pageSize, metaFilter, hasAuctionOnly]);
 
   useEffect(() => {
@@ -337,6 +342,7 @@ export function useRegionMapData() {
       if (targetPage !== page) {
         setPage(targetPage);
       }
+      setVisibleCount((prev) => (idx + 1 > prev ? Math.max(SCROLL_BATCH_SIZE, idx + 5) : prev));
     }
   }, [selectedComplex, filteredComplexes, pageSize]);
 
@@ -349,6 +355,16 @@ export function useRegionMapData() {
   const paginatedComplexes = useMemo(() => {
     return filteredComplexes.slice(startIndex, endIndex);
   }, [filteredComplexes, startIndex, endIndex]);
+
+  const scrollComplexes = useMemo(() => {
+    return filteredComplexes.slice(0, visibleCount);
+  }, [filteredComplexes, visibleCount]);
+
+  const hasMoreScroll = visibleCount < totalItems;
+
+  const loadMoreScroll = useCallback(() => {
+    setVisibleCount((prev) => Math.min(prev + SCROLL_BATCH_SIZE, totalItems));
+  }, [totalItems]);
 
   const pageNumbers = useMemo(() => {
     const maxButtons = 5;
@@ -378,6 +394,7 @@ export function useRegionMapData() {
 
   return {
     isMobile,
+    isDesktop,
     t,
     regions,
     selectedLawdCode,
@@ -410,6 +427,9 @@ export function useRegionMapData() {
     totalPages,
     validPage,
     paginatedComplexes,
+    scrollComplexes,
+    hasMoreScroll,
+    loadMoreScroll,
     filteredComplexes,
     quartiles,
     pageNumbers,

@@ -18,6 +18,7 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
 
   const {
     t,
+    isDesktop,
     regions,
     selectedLawdCode,
     handleSelectRegion,
@@ -46,6 +47,9 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
     totalPages,
     validPage,
     paginatedComplexes,
+    scrollComplexes,
+    hasMoreScroll,
+    loadMoreScroll,
     filteredComplexes,
     quartiles,
     pageNumbers,
@@ -60,6 +64,8 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
     pendingBuildingMetaCount,
     handleRunBuildingMetaBatch,
   } = mapDataState;
+
+  const isListFlowMode = !isDesktop && mobileTab === "list";
 
   const kakaoMapState = useRegionKakaoMap({
     mapData,
@@ -144,13 +150,21 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
 
       {/* 3. 메인 콘텐츠 (좌측 사이드바 + 우측 지도) */}
       <div
-        style={{ height: `${contentHeight}px`, maxHeight: `${contentHeight}px`, minHeight: `${contentHeight}px` }}
+        style={
+          isListFlowMode
+            ? undefined
+            : { height: `${contentHeight}px`, maxHeight: `${contentHeight}px`, minHeight: `${contentHeight}px` }
+        }
         className="flex flex-col lg:grid lg:grid-cols-12 gap-3 flex-1 min-h-0 mt-2.5 sm:mt-3 w-full"
       >
         <ComplexListSection
           mapData={mapData}
           filteredComplexes={filteredComplexes}
           paginatedComplexes={paginatedComplexes}
+          scrollComplexes={scrollComplexes}
+          hasMoreScroll={hasMoreScroll}
+          loadMoreScroll={loadMoreScroll}
+          isFlowLayout={isListFlowMode}
           selectedComplex={selectedComplex}
           onFocusComplex={handleFocusComplex}
           onSelectComplex={onSelectComplex}

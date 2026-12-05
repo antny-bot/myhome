@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import {
   Building2,
   ChevronLeft,
@@ -22,6 +22,10 @@ interface ComplexListSectionProps {
   mapData: RegionMapData | null;
   filteredComplexes: RegionMapComplexItem[];
   paginatedComplexes: RegionMapComplexItem[];
+  scrollComplexes?: RegionMapComplexItem[];
+  hasMoreScroll?: boolean;
+  loadMoreScroll?: () => void;
+  isFlowLayout?: boolean;
   selectedComplex: RegionMapComplexItem | null;
   onFocusComplex: (complex: RegionMapComplexItem) => void;
   onSelectComplex: (complexName: string, lawdCode?: string) => void;
@@ -58,6 +62,10 @@ export function ComplexListSection({
   mapData,
   filteredComplexes,
   paginatedComplexes,
+  scrollComplexes,
+  hasMoreScroll = false,
+  loadMoreScroll,
+  isFlowLayout = false,
   selectedComplex,
   onFocusComplex,
   onSelectComplex,
@@ -91,15 +99,60 @@ export function ComplexListSection({
 }: ComplexListSectionProps) {
   const { t } = useLocale();
   const dongDrag = useDragScroll();
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isFlowLayout || !hasMoreScroll || !loadMoreScroll) return;
+    const el = sentinelRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadMoreScroll();
+        }
+      },
+      { root: null, rootMargin: "200px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isFlowLayout, hasMoreScroll, loadMoreScroll]);
+
+  const displayComplexes = isFlowLayout && scrollComplexes ? scrollComplexes : paginatedComplexes;
+
+  const listItemsNode =
+    displayComplexes.length === 0 ? (
+      <div className="flex flex-col items-center justify-center h-48 text-center text-slate-400">
+        <Building2 size={32} className="mb-2 opacity-50" />
+        <p className="text-xs font-medium">검색 조건에 맞는 아파트 단지가 없습니다.</p>
+      </div>
+    ) : (
+      displayComplexes.map((c) => (
+        <ComplexListItem
+          key={c.id}
+          complex={c}
+          isSelected={selectedComplex?.id === c.id}
+          onFocus={onFocusComplex}
+          onSelectComplex={(name, code) => onSelectComplex(name, code || c.lawdCode)}
+          onNavigateToRules={onNavigateToRules}
+          onOpenAuction={onOpenAuction}
+        />
+      ))
+    );
 
   return (
     <div
-      className={`lg:col-span-5 xl:col-span-4 flex flex-col h-full min-h-0 w-full ${
-        mobileTab === "map" ? "hidden lg:flex" : "flex"
-      }`}
-      style={{ height: "100%" }}
+      className={`lg:col-span-5 xl:col-span-4 flex flex-col w-full ${
+        isFlowLayout ? "gap-3 pb-4" : "h-full min-h-0"
+      } ${mobileTab === "map" ? "hidden lg:flex" : "flex"}`}
+      style={isFlowLayout ? undefined : { height: "100%" }}
     >
-      <div className="bg-elevated border border-normal rounded-2xl p-3 sm:p-3.5 flex flex-col h-full min-h-0 shadow-sm gap-2.5">
+      <div
+        className={`bg-elevated border border-normal rounded-2xl p-3 sm:p-3.5 flex flex-col shadow-sm gap-2.5 ${
+          isFlowLayout ? "" : "h-full min-h-0"
+        }`}
+      >
         {/* 상단 통계 요약 */}
         {mapData && (
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 shrink-0">
@@ -244,42 +297,29 @@ export function ComplexListSection({
               <option value="name">단지명 가나다순</option>
             </select>
 
-            <select
-              value={pageSize}
-              onChange={(e) => setPageSize(Number(e.target.value))}
-              className="bg-transparent border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-300 outline-none cursor-pointer"
-            >
-              <option value={10}>10개씩</option>
-              <option value={20}>20개씩</option>
-              <option value={50}>50개씩</option>
-            </select>
+            {!isFlowLayout && (
+              <select
+                value={pageSize}
+                onChange={(e) => setPageSize(Number(e.target.value))}
+                className="bg-transparent border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-300 outline-none cursor-pointer"
+              >
+                <option value={10}>10개씩</option>
+                <option value={20}>20개씩</option>
+                <option value={50}>50개씩</option>
+              </select>
+            )}
           </div>
         </div>
 
-        {/* 단지 리스트 */}
-        <div ref={listContainerRef} className="flex-1 overflow-y-auto space-y-2 min-h-0 pr-1 scrollbar-thin">
-          {paginatedComplexes.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-48 text-center text-slate-400">
-              <Building2 size={32} className="mb-2 opacity-50" />
-              <p className="text-xs font-medium">검색 조건에 맞는 아파트 단지가 없습니다.</p>
-            </div>
-          ) : (
-            paginatedComplexes.map((c) => (
-              <ComplexListItem
-                key={c.id}
-                complex={c}
-                isSelected={selectedComplex?.id === c.id}
-                onFocus={onFocusComplex}
-                onSelectComplex={(name, code) => onSelectComplex(name, code || c.lawdCode)}
-                onNavigateToRules={onNavigateToRules}
-                onOpenAuction={onOpenAuction}
-              />
-            ))
-          )}
-        </div>
+        {/* 데스크톱/프레임 모드: 내부 스크롤 단지 리스트 */}
+        {!isFlowLayout && (
+          <div ref={listContainerRef} className="flex-1 overflow-y-auto space-y-2 min-h-0 pr-1 scrollbar-thin">
+            {listItemsNode}
+          </div>
+        )}
 
-        {/* 페이지네이션 컨트롤 */}
-        {totalPages > 1 && (
+        {/* 데스크톱/프레임 모드: 페이지네이션 컨트롤 */}
+        {!isFlowLayout && totalPages > 1 && (
           <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 shrink-0 text-xs select-none">
             <div className="flex items-center gap-1">
               <button
@@ -340,6 +380,39 @@ export function ComplexListSection({
           </div>
         )}
       </div>
+
+      {/* 모바일 플로우 모드: 프레임 없이 화면에 리스트 표시 + 스크롤 로딩 */}
+      {isFlowLayout && (
+        <div ref={listContainerRef} className="space-y-2">
+          {listItemsNode}
+
+          {hasMoreScroll && (
+            <div ref={sentinelRef} className="flex items-center justify-center py-3">
+              <button
+                type="button"
+                onClick={loadMoreScroll}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-elevated border border-normal text-neutral hover:text-strong hover:border-primary/40 shadow-xs transition-colors"
+              >
+                <Loader2 size={14} className="animate-spin text-primary" />
+                <span>
+                  {(t.loadMoreComplexes || "더 보기 ({loaded}/{total})")
+                    .replace("{loaded}", String(displayComplexes.length))
+                    .replace("{total}", String(filteredComplexes.length))}
+                </span>
+              </button>
+            </div>
+          )}
+
+          {!hasMoreScroll && displayComplexes.length > 0 && (
+            <div className="py-3 text-center text-[11px] text-slate-400">
+              {(t.allComplexesLoaded || "전체 {total}개 단지를 모두 표시했습니다.").replace(
+                "{total}",
+                String(filteredComplexes.length)
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
