@@ -31,7 +31,7 @@ export function DashboardStatCards({
   const cardCls = fill ? "lg:h-full lg:flex lg:flex-col lg:justify-between" : undefined;
 
   const gridCls = fill
-    ? "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-2 lg:grid-rows-2 gap-3 lg:gap-4 lg:h-full"
+    ? "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-1 xl:grid-cols-2 xl:grid-rows-2 gap-3 lg:gap-4 lg:h-full"
     : isMobile
       ? "grid grid-cols-2 gap-3"
       : "grid grid-cols-2 sm:grid-cols-4 gap-4";

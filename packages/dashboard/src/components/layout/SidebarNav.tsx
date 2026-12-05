@@ -176,13 +176,14 @@ export function SidebarNav({
 
       {/* Theme Selector */}
       <div className="flex items-center justify-between px-3 py-1.5">
-        <span className="text-xs text-neutral">테마</span>
+        <span className="text-xs text-neutral">{t.themeLabel || "테마"}</span>
         <div className="flex items-center gap-0.5 rounded-lg bg-alternative p-0.5">
           <button
             type="button"
             onClick={() => setTheme("light")}
             aria-pressed={theme === "light"}
-            className={`rounded-md p-1 transition-colors ${
+            aria-label={t.themeLight || "라이트"}
+            className={`min-w-[36px] min-h-[36px] flex items-center justify-center rounded-md transition-colors ${
               theme === "light"
                 ? "bg-elevated text-primary shadow-xs font-semibold"
                 : "text-neutral hover:text-strong"
@@ -195,7 +196,8 @@ export function SidebarNav({
             type="button"
             onClick={() => setTheme("dark")}
             aria-pressed={theme === "dark"}
-            className={`rounded-md p-1 transition-colors ${
+            aria-label={t.themeDark || "다크"}
+            className={`min-w-[36px] min-h-[36px] flex items-center justify-center rounded-md transition-colors ${
               theme === "dark"
                 ? "bg-elevated text-primary shadow-xs font-semibold"
                 : "text-neutral hover:text-strong"
@@ -208,7 +210,8 @@ export function SidebarNav({
             type="button"
             onClick={() => setTheme("system")}
             aria-pressed={theme === "system"}
-            className={`rounded-md p-1 transition-colors ${
+            aria-label={t.themeSystem || "시스템"}
+            className={`min-w-[36px] min-h-[36px] flex items-center justify-center rounded-md transition-colors ${
               theme === "system"
                 ? "bg-elevated text-primary shadow-xs font-semibold"
                 : "text-neutral hover:text-strong"
@@ -242,7 +245,7 @@ export function SidebarNav({
   return (
     <aside
       className={classNames(
-        "hidden md:flex flex-col shrink-0 h-screen sticky top-0 z-30 isolate border-r border-normal bg-elevated transition-all duration-200 overflow-visible",
+        "hidden md:flex flex-col shrink-0 h-dvh sticky top-0 z-30 isolate border-r border-normal bg-elevated transition-all duration-200 overflow-visible",
         collapsed ? "w-16" : "w-56"
       )}
     >
@@ -265,9 +268,11 @@ export function SidebarNav({
           </button>
         )}
         <button
+          type="button"
           onClick={onToggleCollapsed}
-          className="shrink-0 rounded-lg p-1.5 text-neutral hover:bg-alternative hover:text-strong transition-colors"
-          title={collapsed ? "메뉴 펼치기" : "메뉴 접기"}
+          className="shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-neutral hover:bg-alternative hover:text-strong transition-colors"
+          title={collapsed ? t.expandMenu || "메뉴 펼치기" : t.collapseMenu || "메뉴 접기"}
+          aria-label={collapsed ? t.expandMenu || "메뉴 펼치기" : t.collapseMenu || "메뉴 접기"}
           aria-expanded={!collapsed}
         >
           <Menu size={16} />

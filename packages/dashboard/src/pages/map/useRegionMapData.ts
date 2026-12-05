@@ -62,7 +62,7 @@ export function useRegionMapData() {
 
       if (isMobileLayout) {
         const TOP_BAR_H = 56;
-        const BOTTOM_PADDING = 64;
+        const BOTTOM_PADDING = 76;
         const MAIN_PT = 8;
         const topSectionH = topSectionRef.current ? topSectionRef.current.offsetHeight : 120;
         const CONTENT_GAP = 10;
@@ -367,7 +367,7 @@ export function useRegionMapData() {
   }, [totalItems]);
 
   const pageNumbers = useMemo(() => {
-    const maxButtons = 5;
+    const maxButtons = windowWidth < 1280 ? 3 : 5;
     let start = Math.max(1, validPage - Math.floor(maxButtons / 2));
     let end = Math.min(totalPages, start + maxButtons - 1);
     if (end - start + 1 < maxButtons) {
@@ -378,7 +378,7 @@ export function useRegionMapData() {
       list.push(i);
     }
     return list;
-  }, [validPage, totalPages]);
+  }, [validPage, totalPages, windowWidth]);
 
   const handlePageChange = (newPage: number) => {
     const target = Math.max(1, Math.min(totalPages, newPage));

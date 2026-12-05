@@ -358,7 +358,7 @@ export function DbAuctionTab() {
                         )}
                       </div>
 
-                      <div className="text-[11px] text-neutral flex items-center gap-3">
+                      <div className="text-[11px] text-neutral flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span>
                           {t.auctionAppraisal}: {formatPrice(item.appraisalAmt ?? item.appraisalPrice)}
                         </span>
@@ -398,7 +398,7 @@ export function DbAuctionTab() {
                     </div>
 
                     {/* 우측: 단지 매칭 컨트롤 */}
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 lg:w-96">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 lg:w-80 xl:w-96">
                       <div className="relative flex-1">
                         <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral" />
                         <input
@@ -459,13 +459,13 @@ export function DbAuctionTab() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-normal text-neutral font-medium">
-                <th className="py-2 px-3">{locale === "ko" ? "실행 일시" : "Started At"}</th>
-                <th className="py-2 px-3">{locale === "ko" ? "법정동코드" : "Region Code"}</th>
-                <th className="py-2 px-3 text-right">{locale === "ko" ? "요청 횟수" : "Requests"}</th>
-                <th className="py-2 px-3 text-right">{locale === "ko" ? "수집 / 전체" : "Fetched / Total"}</th>
-                <th className="py-2 px-3">{locale === "ko" ? "상태" : "Status"}</th>
-                <th className="py-2 px-3">{locale === "ko" ? "메모 / 에러" : "Notes / Error"}</th>
+              <tr className="border-b border-normal text-neutral font-medium whitespace-nowrap">
+                <th className="py-2 px-3 whitespace-nowrap">{locale === "ko" ? "실행 일시" : "Started At"}</th>
+                <th className="py-2 px-3 whitespace-nowrap">{locale === "ko" ? "법정동코드" : "Region Code"}</th>
+                <th className="py-2 px-3 text-right whitespace-nowrap">{locale === "ko" ? "요청 횟수" : "Requests"}</th>
+                <th className="py-2 px-3 text-right whitespace-nowrap">{locale === "ko" ? "수집 / 전체" : "Fetched / Total"}</th>
+                <th className="py-2 px-3 whitespace-nowrap">{locale === "ko" ? "상태" : "Status"}</th>
+                <th className="py-2 px-3 whitespace-nowrap">{locale === "ko" ? "메모 / 에러" : "Notes / Error"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-normal text-strong">

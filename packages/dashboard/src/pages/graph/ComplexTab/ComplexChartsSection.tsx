@@ -30,7 +30,7 @@ export function ComplexChartsSection({
   auctions = [],
 }: ComplexChartsSectionProps) {
   const { t } = useLocale();
-  const { xAxisProps, yAxisProps, secondaryYAxisProps } = useChartResponsive();
+  const { tier, xAxisProps, yAxisProps, secondaryYAxisProps } = useChartResponsive();
 
   // 초기 노출은 거래량·평균가만 두고 최고/최저 레인지는 토글로 켠다.
   const [hiddenKeys, setHiddenKeys] = useState<Record<string, boolean>>({ "최고/최저": true });
@@ -199,7 +199,10 @@ export function ComplexChartsSection({
                 : (t as Record<string, string>).chartSelectSeries || "표시할 지표를 하나 이상 선택하세요"
             }
           >
-            <ComposedChart data={trendData} margin={{ top: 8, right: 6, left: -12, bottom: 0 }}>
+            <ComposedChart
+              data={trendData}
+              margin={{ top: 8, right: 6, left: tier === "mobile" ? -4 : -8, bottom: 0 }}
+            >
               <CartesianGrid {...chartGridProps} />
               <XAxis dataKey="month" {...xAxisProps} />
               <YAxis yAxisId="left" {...yAxisProps} tickFormatter={(v) => `${v}${t.eokUnit}`} />
@@ -214,6 +217,8 @@ export function ComplexChartsSection({
                   formatBoxPlotTooltip({ active, payload, label, type: "month" })
                 }
                 cursor={{ stroke: "var(--color-semantic-line-normal-normal)" }}
+                allowEscapeViewBox={{ x: false, y: true }}
+                wrapperStyle={{ zIndex: 50, maxWidth: "calc(100vw - 32px)" }}
               />
               {!hiddenKeys["거래량"] && (
                 <Bar
@@ -271,10 +276,13 @@ export function ComplexChartsSection({
                   strokeDasharray="4 4"
                   strokeWidth={1.5}
                   label={{
-                    value: `${t.auctionChartRefAppraisal}: ${appraisalEok.toFixed(2)}${t.eokUnit}`,
+                    value:
+                      tier === "mobile"
+                        ? `${appraisalEok.toFixed(1)}${t.eokUnit}`
+                        : `${t.auctionChartRefAppraisal}: ${appraisalEok.toFixed(2)}${t.eokUnit}`,
                     position: "insideTopRight",
                     fill: "#8b5cf6",
-                    fontSize: 10,
+                    fontSize: tier === "mobile" ? 9 : 10,
                     fontWeight: 700,
                   }}
                 />
@@ -287,10 +295,13 @@ export function ComplexChartsSection({
                   strokeDasharray="3 3"
                   strokeWidth={2}
                   label={{
-                    value: `${t.auctionChartRefMinPrice}: ${minPriceEok.toFixed(2)}${t.eokUnit}${failedCnt > 0 ? ` (${t.auctionFailedCount.replace("{count}", String(failedCnt))})` : ""}`,
+                    value:
+                      tier === "mobile"
+                        ? `${minPriceEok.toFixed(1)}${t.eokUnit}${failedCnt > 0 ? ` (${failedCnt})` : ""}`
+                        : `${t.auctionChartRefMinPrice}: ${minPriceEok.toFixed(2)}${t.eokUnit}${failedCnt > 0 ? ` (${t.auctionFailedCount.replace("{count}", String(failedCnt))})` : ""}`,
                     position: "insideBottomRight",
                     fill: "#f43f5e",
-                    fontSize: 10,
+                    fontSize: tier === "mobile" ? 9 : 10,
                     fontWeight: 800,
                   }}
                 />
@@ -324,7 +335,7 @@ export function ComplexChartsSection({
           >
             <ComposedChart
               data={detailData.floorDistribution}
-              margin={{ top: 8, right: 6, left: -12, bottom: 0 }}
+              margin={{ top: 8, right: 6, left: tier === "mobile" ? -4 : -8, bottom: 0 }}
             >
               <CartesianGrid {...chartGridProps} />
               <XAxis
@@ -344,6 +355,8 @@ export function ComplexChartsSection({
                   formatBoxPlotTooltip({ active, payload, label, type: "floor" })
                 }
                 cursor={{ stroke: "var(--color-semantic-line-normal-normal)" }}
+                allowEscapeViewBox={{ x: false, y: true }}
+                wrapperStyle={{ zIndex: 50, maxWidth: "calc(100vw - 32px)" }}
               />
               {!floorHiddenKeys["거래량"] && (
                 <Bar

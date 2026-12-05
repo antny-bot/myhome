@@ -93,27 +93,32 @@ export function MobileDashboardView({
         />
       </div>
 
-      <div className="flex-1 min-h-0 relative overflow-hidden rounded-2xl border border-normal shadow-xs mx-2.5">
+      <div className="flex-1 min-h-0 relative overflow-hidden rounded-2xl border border-normal shadow-xs mx-2.5 flex flex-col">
         {uiFeedback && (
           <div
             className={classNames(
-              "m-2 px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-3 animate-in fade-in duration-200 z-10 relative",
+              "m-2 px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-3 animate-in fade-in duration-200 z-10 relative shrink-0",
               uiFeedback.type === "success"
                 ? "bg-primary-50/90 border-primary-200/50 text-primary dark:bg-primary-900/90 dark:border-primary-900/30 backdrop-blur-sm"
                 : "bg-warn-50/90 border-warn-200/50 text-warn dark:bg-warn-900/90 dark:border-warn-900/30 backdrop-blur-sm"
             )}
           >
-            <div className="flex items-center gap-2">
-              <AlertCircle size={14} />
-              <span>{uiFeedback.message}</span>
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertCircle size={14} className="shrink-0" />
+              <span className="break-words">{uiFeedback.message}</span>
             </div>
-            <button onClick={() => setUiFeedback(null)} className="text-neutral hover:text-strong">
+            <button
+              type="button"
+              onClick={() => setUiFeedback(null)}
+              className="p-2 -m-1 text-neutral hover:text-strong shrink-0"
+              aria-label={t.close || "닫기"}
+            >
               <X size={14} />
             </button>
           </div>
         )}
 
-        <div className="relative w-full h-full overflow-hidden bg-alternative">
+        <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-alternative">
           {!mapLoaded ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-alternative text-neutral">
               <RefreshCw className="h-6 w-6 animate-spin text-primary" />

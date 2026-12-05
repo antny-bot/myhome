@@ -196,7 +196,7 @@ export function RegionCollectModal({
                   type="button"
                   onClick={onStopCollect}
                   disabled={shouldStopCollect}
-                  className="px-3.5 py-2 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600 active:scale-95 transition-all flex items-center justify-center gap-1 shadow-lg shadow-red-500/20 disabled:opacity-50 text-xs shrink-0"
+                  className="px-3.5 py-2 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600 active:scale-95 transition-all flex items-center justify-center gap-1 shadow-lg shadow-red-500/20 disabled:opacity-50 text-xs shrink-0 whitespace-nowrap"
                 >
                   {t.stopBtn || "중단"}
                 </button>
@@ -261,7 +261,7 @@ export function RegionCollectModal({
         </div>
 
         {/* 모달 풋터 */}
-        <div className="px-5 py-3.5 bg-alternative/20 border-t border-normal flex items-center justify-between gap-3">
+        <div className="px-5 py-3.5 bg-alternative/20 border-t border-normal flex flex-wrap items-center justify-between gap-2">
           {/* 관리자 권한 + 기존 등록 지역일 때만 수집 제외(삭제) 버튼 노출 */}
           {isAdmin && modalData.isExisting ? (
             <button
@@ -278,7 +278,7 @@ export function RegionCollectModal({
             <div />
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto">
             <button
               type="button"
               onClick={onClose}

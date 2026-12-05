@@ -352,7 +352,7 @@ export function SettingsMcpSection({ t }: SettingsMcpSectionProps) {
             </div>
           ) : (
             <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
-              <table className="w-full text-left text-xs sm:text-sm">
+              <table className="w-full text-left text-xs sm:text-sm whitespace-nowrap">
                 <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
                   <tr>
                     <th className="py-2.5 px-3 font-medium">{t.mcpThName}</th>
@@ -407,14 +407,14 @@ export function SettingsMcpSection({ t }: SettingsMcpSectionProps) {
         subtitle={t.mcpConfigGuideDesc}
       >
         {/* 탭 헤더 */}
-        <div className="flex border-b border-slate-200 dark:border-slate-800 mb-4 gap-2">
+        <div className="flex overflow-x-auto scrollbar-none border-b border-slate-200 dark:border-slate-800 mb-4 gap-2">
           {(["claude", "cursor", "antigravity"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setClientTab(tab)}
               className={classNames(
-                "px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 transition-colors -mb-px flex items-center gap-1.5",
+                "whitespace-nowrap shrink-0 px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 transition-colors -mb-px flex items-center gap-1.5",
                 clientTab === tab
                   ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
                   : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
@@ -447,7 +447,7 @@ export function SettingsMcpSection({ t }: SettingsMcpSectionProps) {
 
         {/* JSON 코드 블록 */}
         <div className="relative">
-          <pre className="p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs sm:text-sm overflow-x-auto border border-slate-800 leading-relaxed">
+          <pre className="p-4 pt-11 sm:pt-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs sm:text-sm overflow-x-auto border border-slate-800 leading-relaxed">
             {getClientConfigJson()}
           </pre>
           <button

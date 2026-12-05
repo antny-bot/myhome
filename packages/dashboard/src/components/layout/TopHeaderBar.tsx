@@ -11,8 +11,15 @@ interface TopHeaderBarProps {
 }
 
 export function TopHeaderBar({ onNavigate, onLogout, theme, setTheme, t }: TopHeaderBarProps) {
+  const themeLabel =
+    theme === "light"
+      ? t.themeLight || "라이트 모드"
+      : theme === "dark"
+      ? t.themeDark || "다크 모드"
+      : t.themeSystem || "시스템 모드";
+
   return (
-    <header className="md:hidden sticky top-0 z-30 border-b border-normal bg-elevated/80 backdrop-blur">
+    <header className="md:hidden sticky top-0 z-30 border-b border-normal bg-elevated/80 backdrop-blur safe-top">
       <div className="flex h-14 items-center gap-3 px-4">
         <button
           onClick={() => onNavigate("map")}
@@ -30,14 +37,9 @@ export function TopHeaderBar({ onNavigate, onLogout, theme, setTheme, t }: TopHe
               else if (theme === "dark") setTheme("system");
               else setTheme("light");
             }}
-            className="rounded-lg p-2 text-neutral transition-colors hover:bg-alternative hover:text-strong"
-            title={
-              theme === "light"
-                ? t.themeLight || "라이트 모드"
-                : theme === "dark"
-                ? t.themeDark || "다크 모드"
-                : t.themeSystem || "시스템 모드"
-            }
+            className="w-10 h-10 flex items-center justify-center rounded-lg text-neutral transition-colors hover:bg-alternative hover:text-strong"
+            title={themeLabel}
+            aria-label={themeLabel}
           >
             {theme === "light" && <Sun size={16} />}
             {theme === "dark" && <Moon size={16} />}
@@ -46,16 +48,19 @@ export function TopHeaderBar({ onNavigate, onLogout, theme, setTheme, t }: TopHe
           <button
             type="button"
             onClick={() => onNavigate("settings")}
-            className="rounded-lg p-2 text-neutral transition-colors hover:bg-alternative hover:text-strong"
+            className="w-10 h-10 flex items-center justify-center rounded-lg text-neutral transition-colors hover:bg-alternative hover:text-strong"
             title={t.navSettings || "환경 설정"}
+            aria-label={t.navSettings || "환경 설정"}
           >
             <Settings size={16} />
           </button>
           {onLogout && (
             <button
+              type="button"
               onClick={onLogout}
-              className="rounded-lg p-2 text-neutral transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/20 dark:hover:text-rose-400"
+              className="w-10 h-10 flex items-center justify-center rounded-lg text-neutral transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/20 dark:hover:text-rose-400"
               title={t.logoutBtn || "로그아웃"}
+              aria-label={t.logoutBtn || "로그아웃"}
             >
               <LogOut size={16} />
             </button>

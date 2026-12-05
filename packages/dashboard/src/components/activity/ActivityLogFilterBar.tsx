@@ -29,9 +29,9 @@ export function ActivityLogFilterBar({
     <div className="space-y-4">
       {/* 선택된 일자 필터 알림 배너 */}
       {filterDate && (
-        <div className="flex items-center justify-between bg-primary/10 border border-primary/20 rounded-xl px-4 py-2.5 text-xs text-primary font-medium">
-          <div className="flex items-center gap-2">
-            <Calendar size={15} />
+        <div className="flex items-center justify-between gap-2 bg-primary/10 border border-primary/20 rounded-xl px-4 py-2.5 text-xs text-primary font-medium">
+          <div className="flex items-center gap-2 min-w-0">
+            <Calendar size={15} className="shrink-0" />
             <span>
               <b>{filterDate}</b> 일자의 활동 로그만 필터링되어 표시 중입니다. (총 <b>{total}</b>건)
             </span>
@@ -41,7 +41,7 @@ export function ActivityLogFilterBar({
               setFilterDate("");
               setPage(1);
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/20 hover:bg-primary/30 text-xs font-bold transition-colors text-primary"
+            className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/20 hover:bg-primary/30 text-xs font-bold transition-colors text-primary"
           >
             <X size={13} />
             <span>필터 해제</span>
@@ -93,8 +93,8 @@ export function ActivityLogFilterBar({
         </div>
 
         {/* 일자 필터 */}
-        <div className="flex items-center gap-2">
-          <div className="relative flex items-center">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex items-center flex-1 sm:flex-initial">
             <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-assistive pointer-events-none" />
             <input
               type="date"
@@ -103,7 +103,7 @@ export function ActivityLogFilterBar({
                 setFilterDate(e.target.value);
                 setPage(1);
               }}
-              className="bg-normal border border-normal rounded-lg pl-8 pr-2.5 py-2 text-xs text-strong outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+              className="w-full sm:w-auto bg-normal border border-normal rounded-lg pl-8 pr-2.5 py-2 text-xs text-strong outline-none focus:ring-1 focus:ring-primary focus:border-primary"
               title={t.filterDate || "일자 필터"}
             />
           </div>

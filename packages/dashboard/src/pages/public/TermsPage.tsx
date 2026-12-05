@@ -19,7 +19,7 @@ export function TermsPage({ onNavigate, isAuthenticated }: TermsPageProps) {
           <button
             type="button"
             onClick={() => onNavigate("home")}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+            className="inline-flex items-center gap-1.5 py-2 px-2 -ml-2 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
           >
             <ArrowLeft size={14} />
             <span>{t.backToHome || "홈으로 돌아가기"}</span>

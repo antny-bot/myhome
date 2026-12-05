@@ -17,7 +17,7 @@ export function PublicLayout({ children, activePath, onNavigate, isAuthenticated
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100 flex flex-col font-sans">
       {/* Top Header */}
-      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/80">
+      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/80 safe-top">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           {/* Logo & Brand */}
           <button
@@ -102,8 +102,9 @@ export function PublicLayout({ children, activePath, onNavigate, isAuthenticated
             <button
               type="button"
               onClick={() => setTheme(isDark ? "light" : "dark")}
-              className="rounded-lg border border-slate-200/80 p-2 text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200/80 text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
               title={isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
+              aria-label={isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
             >
               {isDark ? <Sun size={15} /> : <Moon size={15} />}
             </button>
@@ -113,9 +114,10 @@ export function PublicLayout({ children, activePath, onNavigate, isAuthenticated
               <button
                 type="button"
                 onClick={() => onNavigate("dashboard")}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 active:scale-95 transition-all"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 active:scale-95 transition-all whitespace-nowrap"
               >
-                {t.navDashboard || "대시보드로 이동"}
+                <span className="sm:hidden">{t.navDashboardShort || "대시보드"}</span>
+                <span className="hidden sm:inline">{t.navDashboard || "대시보드로 이동"}</span>
               </button>
             ) : (
               <button
@@ -135,7 +137,7 @@ export function PublicLayout({ children, activePath, onNavigate, isAuthenticated
           <button
             type="button"
             onClick={() => onNavigate("home")}
-            className={`py-1.5 px-3 rounded-md transition-colors ${
+            className={`py-2.5 px-3 rounded-md transition-colors ${
               activePath === "home"
                 ? "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 font-bold"
                 : "text-slate-600 dark:text-slate-400"
@@ -146,7 +148,7 @@ export function PublicLayout({ children, activePath, onNavigate, isAuthenticated
           <button
             type="button"
             onClick={() => onNavigate("privacy")}
-            className={`py-1.5 px-3 rounded-md transition-colors ${
+            className={`py-2.5 px-3 rounded-md transition-colors ${
               activePath === "privacy"
                 ? "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 font-bold"
                 : "text-slate-600 dark:text-slate-400"
@@ -157,7 +159,7 @@ export function PublicLayout({ children, activePath, onNavigate, isAuthenticated
           <button
             type="button"
             onClick={() => onNavigate("terms")}
-            className={`py-1.5 px-3 rounded-md transition-colors ${
+            className={`py-2.5 px-3 rounded-md transition-colors ${
               activePath === "terms"
                 ? "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 font-bold"
                 : "text-slate-600 dark:text-slate-400"

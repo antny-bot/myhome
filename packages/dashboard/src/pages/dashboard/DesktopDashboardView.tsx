@@ -75,7 +75,7 @@ export function DesktopDashboardView({
       )}
 
       <BentoGrid>
-        <BentoItem md={6} lg={8} rows={2} className="min-h-[380px] lg:min-h-[500px]">
+        <BentoItem md={6} lg={7} rows={2} className="min-h-[380px] lg:min-h-[500px]">
           <div className="relative w-full h-full rounded-2xl overflow-hidden border border-normal shadow-xs bg-alternative">
             {!mapLoaded ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-alternative text-neutral">
@@ -118,7 +118,7 @@ export function DesktopDashboardView({
           </div>
         </BentoItem>
 
-        <BentoItem md={6} lg={4} rows={2}>
+        <BentoItem md={6} lg={5} rows={2}>
           <DashboardStatCards state={state} stats={stats} onNavigate={onNavigate} isMobile={false} fill />
         </BentoItem>
 

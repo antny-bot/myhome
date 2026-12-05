@@ -190,7 +190,7 @@ export function RegionSearchInput({
         ref={inputRef}
         className={
           className ||
-          "w-full rounded-lg border border-normal bg-normal px-4 py-2.5 text-sm text-strong focus:border-primary outline-none"
+          "w-full rounded-lg border border-normal bg-normal px-4 py-2.5 text-base sm:text-sm text-strong focus:border-primary outline-none"
         }
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -242,7 +242,9 @@ export function RegionSearchInput({
                   id={`suggest-item-${index}`}
                   role="option"
                   aria-selected={isSelected}
-                  className="relative group"
+                  className={`flex items-center group transition-colors ${
+                    isSelected ? "bg-primary/10 text-primary" : "hover:bg-primary/5"
+                  }`}
                 >
                   <button
                     type="button"
@@ -253,25 +255,24 @@ export function RegionSearchInput({
                         displayName: item.displayName,
                       })
                     }
-                    className={`flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-strong transition-colors ${
-                      isSelected ? "bg-primary/10 text-primary" : "hover:bg-primary/5"
-                    }`}
+                    className="flex flex-1 min-w-0 items-center gap-2 px-4 py-2 text-left text-sm text-strong"
                   >
                     {item.type === "recent" ? (
                       <Clock className="h-3.5 w-3.5 text-neutral shrink-0" />
                     ) : (
                       <Search className="h-3.5 w-3.5 text-neutral shrink-0" />
                     )}
-                    <span className="flex-1 truncate pr-8">{item.displayName}</span>
-                    <span className="text-xs text-neutral font-mono">{item.lawdCode}</span>
+                    <span className="flex-1 truncate">{item.displayName}</span>
+                    <span className="text-xs text-neutral font-mono shrink-0">{item.lawdCode}</span>
                   </button>
                   {item.type === "recent" && (
                     <button
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={(e) => handleDeleteRecent(e, item.lawdCode)}
-                      className="absolute right-16 top-1/2 -translate-y-1/2 p-1 text-neutral hover:text-red-500 rounded transition-colors group-hover:opacity-100 opacity-0 focus:opacity-100"
+                      className="shrink-0 min-w-[36px] min-h-[36px] mr-1 flex items-center justify-center text-neutral hover:text-red-500 rounded transition-opacity opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100"
                       title={t.deleteRegion || "삭제"}
+                      aria-label={t.deleteRegion || "삭제"}
                     >
                       <X size={12} />
                     </button>

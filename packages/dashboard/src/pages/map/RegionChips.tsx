@@ -45,7 +45,7 @@ export function RegionChips({
               if (hasDraggedRef.current) return;
               onSelectRegion(reg.lawdCode);
             }}
-            className={`flex items-center gap-1.5 sm:gap-2 shrink-0 px-2.5 py-1 sm:px-3 sm:py-2 rounded-xl text-xs font-medium transition-all duration-200 border select-none ${
+            className={`flex items-center gap-1.5 sm:gap-2 shrink-0 px-2.5 py-1.5 sm:px-3 sm:py-2 min-h-[34px] rounded-xl text-xs font-medium transition-all duration-200 border select-none ${
               isSelected
                 ? "bg-primary border-primary text-white font-bold shadow-md shadow-primary/20 scale-[1.02]"
                 : "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300"

@@ -158,7 +158,7 @@ export function ActivityLogTable({
       )}
 
       {/* 페이징 네비게이션 */}
-      <div className="flex items-center justify-between pt-4 border-t border-normal/20">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-normal/20">
         <span className="text-[11px] text-neutral font-medium">
           총 <b className="text-strong font-bold">{total}</b>건 중 {Math.min(total, (page - 1) * limit + 1)} ~{" "}
           {Math.min(total, page * limit)}번째 항목 표시

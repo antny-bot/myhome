@@ -171,7 +171,7 @@ export function RegionManagerModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl border border-normal text-xs font-bold text-neutral hover:bg-alternative transition-colors"
+            className="px-4 py-1.5 rounded-xl border border-normal text-xs font-bold text-neutral hover:bg-alternative transition-colors shrink-0 whitespace-nowrap"
           >
             닫기
           </button>

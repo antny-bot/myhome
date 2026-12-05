@@ -14,8 +14,8 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
 }
 
 const sizeClasses: Record<InputSize, string> = {
-  sm: "h-8 px-2.5 text-xs rounded-lg min-h-[32px]",
-  md: "h-10 px-3 text-sm rounded-lg min-h-[40px]",
+  sm: "h-8 px-2.5 text-base sm:text-xs rounded-lg min-h-[32px]",
+  md: "h-10 px-3 text-base sm:text-sm rounded-lg min-h-[40px]",
   lg: "h-12 px-4 text-base rounded-lg min-h-[48px]",
 };
 

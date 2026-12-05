@@ -10,7 +10,7 @@ import { ActivityLogFilterBar } from "../components/activity/ActivityLogFilterBa
 import { ActivityLogTable } from "../components/activity/ActivityLogTable";
 import { ActivityLogDetailModal } from "../components/activity/ActivityLogDetailModal";
 
-export function ActivityLogPage() {
+export function ActivityLogPage({ embedded = false }: { embedded?: boolean }) {
   const { t } = useLocale();
   const { isMobile } = useBreakpoint();
 
@@ -40,10 +40,22 @@ export function ActivityLogPage() {
   return (
     <div className="space-y-6">
       {/* 헤더 */}
-      <PageHeader
-        title={t.activityLogTitle}
-        icon={Activity}
-        actions={
+      {!embedded ? (
+        <PageHeader
+          title={t.activityLogTitle}
+          icon={Activity}
+          actions={
+            <button
+              onClick={handleRefresh}
+              className="flex items-center gap-1.5 px-3 py-2 bg-normal border border-normal rounded-lg hover:bg-normal/50 text-xs font-semibold text-strong transition-colors"
+            >
+              <RefreshCw size={14} />
+              <span>새로고침</span>
+            </button>
+          }
+        />
+      ) : (
+        <div className="flex justify-end">
           <button
             onClick={handleRefresh}
             className="flex items-center gap-1.5 px-3 py-2 bg-normal border border-normal rounded-lg hover:bg-normal/50 text-xs font-semibold text-strong transition-colors"
@@ -51,8 +63,8 @@ export function ActivityLogPage() {
             <RefreshCw size={14} />
             <span>새로고침</span>
           </button>
-        }
-      />
+        </div>
+      )}
 
       {/* 통계 요약 카드 섹션 */}
       {stats && (
@@ -89,7 +101,7 @@ export function ActivityLogPage() {
               <span className="text-xs font-semibold text-neutral">누적 사용자 / 전체 로그</span>
               <Database className="h-5 w-5 text-amber-500" />
             </div>
-            <div className="mt-2 text-2xl font-black text-strong">
+            <div className="mt-2 text-lg sm:text-2xl font-black text-strong">
               {stats.totalUsers}명 <span className="text-sm font-normal text-neutral">/</span> {stats.totalLogs}건
             </div>
             <div className="mt-1 text-[10px] text-assistive">시스템 내 등록된 누적 수치</div>

@@ -158,71 +158,70 @@ export default function GraphDashboard({
       />
 
       {/* 탭 네비게이션 & 면적/단위 토글 (최상단 고정) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-normal pb-1">
-        <ResponsiveTabs
-          tabs={tabs}
-          activeTab={activeTab}
-          onChange={(tabId) => setActiveTab(tabId as "overview" | "complex" | "nearby" | "insight")}
-        />
+      <ResponsiveTabs
+        tabs={tabs}
+        activeTab={activeTab}
+        onChange={(tabId) => setActiveTab(tabId as "overview" | "complex" | "nearby" | "insight")}
+        rightAction={
+          (activeTab === "overview" || activeTab === "complex") ? (
+            <div className="flex items-center gap-2 pb-1 sm:pb-0">
+              <div className="flex items-center gap-0.5 rounded-lg border border-normal p-0.5 bg-alternative">
+                <button
+                  type="button"
+                  onClick={() => setAreaType("supply")}
+                  className={classNames(
+                    "min-h-[32px] rounded-md px-2.5 py-1 text-[10px] font-bold transition-colors",
+                    areaType === "supply"
+                      ? "bg-primary text-white"
+                      : "text-neutral hover:text-strong"
+                  )}
+                >
+                  분양
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAreaType("dedicated")}
+                  className={classNames(
+                    "min-h-[32px] rounded-md px-2.5 py-1 text-[10px] font-bold transition-colors",
+                    areaType === "dedicated"
+                      ? "bg-primary text-white"
+                      : "text-neutral hover:text-strong"
+                  )}
+                >
+                  전용
+                </button>
+              </div>
 
-        {(activeTab === "overview" || activeTab === "complex") && (
-          <div className="flex items-center gap-2 self-end sm:self-auto pb-1 sm:pb-0">
-            <div className="flex items-center gap-0.5 rounded-lg border border-normal p-0.5 bg-alternative">
-              <button
-                type="button"
-                onClick={() => setAreaType("supply")}
-                className={classNames(
-                  "rounded-md px-2 py-1 text-[10px] font-bold transition-colors",
-                  areaType === "supply"
-                    ? "bg-primary text-white"
-                    : "text-neutral hover:text-strong"
-                )}
-              >
-                분양
-              </button>
-              <button
-                type="button"
-                onClick={() => setAreaType("dedicated")}
-                className={classNames(
-                  "rounded-md px-2 py-1 text-[10px] font-bold transition-colors",
-                  areaType === "dedicated"
-                    ? "bg-primary text-white"
-                    : "text-neutral hover:text-strong"
-                )}
-              >
-                전용
-              </button>
+              <div className="flex items-center gap-0.5 rounded-lg border border-normal p-0.5 bg-alternative">
+                <button
+                  type="button"
+                  onClick={() => setAreaUnit("pyeong")}
+                  className={classNames(
+                    "min-h-[32px] rounded-md px-2.5 py-1 text-[10px] font-bold transition-colors",
+                    areaUnit === "pyeong"
+                      ? "bg-primary text-white"
+                      : "text-neutral hover:text-strong"
+                  )}
+                >
+                  평
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAreaUnit("m2")}
+                  className={classNames(
+                    "min-h-[32px] rounded-md px-2.5 py-1 text-[10px] font-bold transition-colors",
+                    areaUnit === "m2"
+                      ? "bg-primary text-white"
+                      : "text-neutral hover:text-strong"
+                  )}
+                >
+                  ㎡
+                </button>
+              </div>
             </div>
-
-            <div className="flex items-center gap-0.5 rounded-lg border border-normal p-0.5 bg-alternative">
-              <button
-                type="button"
-                onClick={() => setAreaUnit("pyeong")}
-                className={classNames(
-                  "rounded-md px-2 py-1 text-[10px] font-bold transition-colors",
-                  areaUnit === "pyeong"
-                    ? "bg-primary text-white"
-                    : "text-neutral hover:text-strong"
-                )}
-              >
-                평
-              </button>
-              <button
-                type="button"
-                onClick={() => setAreaUnit("m2")}
-                className={classNames(
-                  "rounded-md px-2 py-1 text-[10px] font-bold transition-colors",
-                  areaUnit === "m2"
-                    ? "bg-primary text-white"
-                    : "text-neutral hover:text-strong"
-                )}
-              >
-                ㎡
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* 종합 현황 및 단지 분석 전용 조회 카드 */}
       {(activeTab === "overview" || activeTab === "complex") && (

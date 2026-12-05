@@ -24,7 +24,7 @@ export function BottomSheet({
   closeOnOverlayClick = true,
   closeOnEsc = true,
   className,
-  maxHeight = "max-h-[85vh]",
+  maxHeight = "max-h-[85dvh]",
 }: BottomSheetProps) {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -38,12 +38,24 @@ export function BottomSheet({
   useEffect(() => {
     if (!isOpen) return;
 
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const prevCount = Number(document.body.dataset.scrollLockCount || "0");
+    if (prevCount === 0) {
+      document.body.dataset.prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
+    document.body.dataset.scrollLockCount = String(prevCount + 1);
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = originalOverflow;
+      const currentCount = Number(document.body.dataset.scrollLockCount || "1");
+      const nextCount = Math.max(0, currentCount - 1);
+      if (nextCount === 0) {
+        document.body.style.overflow = document.body.dataset.prevOverflow || "";
+        delete document.body.dataset.prevOverflow;
+        delete document.body.dataset.scrollLockCount;
+      } else {
+        document.body.dataset.scrollLockCount = String(nextCount);
+      }
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, handleKeyDown]);
@@ -88,7 +100,7 @@ export function BottomSheet({
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="-mr-1 text-neutral hover:text-strong"
+            className="-mr-1 min-w-[40px] min-h-[40px] text-neutral hover:text-strong"
           />
         </div>
 
@@ -97,7 +109,7 @@ export function BottomSheet({
 
         {/* Footer */}
         {footer && (
-          <div className="p-4 border-t border-normal bg-alternative/30 flex items-center justify-end gap-2 rounded-b-2xl">
+          <div className="p-4 border-t border-normal bg-alternative/30 flex flex-wrap items-center justify-end gap-2 sm:rounded-b-2xl">
             {footer}
           </div>
         )}

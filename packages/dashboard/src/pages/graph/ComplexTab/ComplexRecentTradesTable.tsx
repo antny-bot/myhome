@@ -38,7 +38,7 @@ export function ComplexRecentTradesTable({
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="border-b border-normal/50 text-neutral font-semibold">
-              <th className="py-2.5 px-3">계약일</th>
+              <th className="sticky left-0 z-10 bg-elevated py-2.5 px-3 whitespace-nowrap">계약일</th>
               <th className="py-2.5 px-3">
                 {areaType === "supply" ? (t.areaLabel || "분양면적") : (t.exclusiveArea || "전용면적")}
               </th>
@@ -65,7 +65,7 @@ export function ComplexRecentTradesTable({
                       isCancel ? "opacity-40 line-through" : ""
                     }`}
                   >
-                    <td className="py-2.5 px-3 whitespace-nowrap text-neutral font-mono text-[11px]">
+                    <td className="sticky left-0 z-10 bg-elevated py-2.5 px-3 whitespace-nowrap text-neutral font-mono text-[11px]">
                       {tx.dealDate}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">

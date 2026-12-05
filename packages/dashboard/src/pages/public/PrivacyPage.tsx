@@ -19,7 +19,7 @@ export function PrivacyPage({ onNavigate, isAuthenticated }: PrivacyPageProps) {
           <button
             type="button"
             onClick={() => onNavigate("home")}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+            className="inline-flex items-center gap-1.5 py-2 px-2 -ml-2 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
           >
             <ArrowLeft size={14} />
             <span>{t.backToHome || "홈으로 돌아가기"}</span>
@@ -186,7 +186,7 @@ export function PrivacyPage({ onNavigate, isAuthenticated }: PrivacyPageProps) {
               </h2>
               <p>
                 이용자는 언제든지 등록되어 있는 본인의 개인정보에 대한 열람, 정정, 삭제, 처리정지 및 회원 탈퇴를 요청할 수 있습니다.
-                Google 계정 보안 설정(https://myaccount.google.com/permissions)에서 언제든지 MyHome과의 연동 권한을 직접 철회하실 수 있습니다.
+                Google 계정 보안 설정(<span className="break-all">https://myaccount.google.com/permissions</span>)에서 언제든지 MyHome과의 연동 권한을 직접 철회하실 수 있습니다.
               </p>
             </section>
 

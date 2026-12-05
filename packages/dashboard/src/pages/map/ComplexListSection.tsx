@@ -229,7 +229,7 @@ export function ComplexListSection({
                 if (dongDrag.hasDraggedRef.current) return;
                 setSelectedDong("ALL");
               }}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors select-none ${
+              className={`px-2.5 py-1 min-h-[34px] inline-flex items-center rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors select-none ${
                 selectedDong === "ALL"
                   ? "bg-strong text-normal"
                   : "bg-alternative text-neutral hover:bg-normal hover:text-strong"
@@ -244,7 +244,7 @@ export function ComplexListSection({
                   if (dongDrag.hasDraggedRef.current) return;
                   setSelectedDong(dong);
                 }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors select-none ${
+                className={`px-2.5 py-1 min-h-[34px] inline-flex items-center rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors select-none ${
                   selectedDong === dong
                     ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900"
                     : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200"
@@ -271,7 +271,7 @@ export function ComplexListSection({
               <button
                 type="button"
                 onClick={() => setHasAuctionOnly(!hasAuctionOnly)}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all border cursor-pointer ${
+                className={`flex items-center gap-1 px-2 py-0.5 min-h-[34px] rounded-lg text-[11px] font-bold transition-all border cursor-pointer ${
                   hasAuctionOnly
                     ? "bg-rose-500 text-white border-rose-500 shadow-sm"
                     : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-rose-600 hover:border-rose-300"
@@ -325,7 +325,7 @@ export function ComplexListSection({
               <button
                 onClick={() => handlePageChange(1)}
                 disabled={validPage === 1}
-                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                className="hidden xl:inline-flex p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
                 title={t.firstPageBtn || "처음"}
               >
                 <ChevronsLeft size={13} />
@@ -371,7 +371,7 @@ export function ComplexListSection({
               <button
                 onClick={() => handlePageChange(totalPages)}
                 disabled={validPage === totalPages}
-                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                className="hidden xl:inline-flex p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
                 title={t.lastPageBtn || "끝"}
               >
                 <ChevronsRight size={13} />

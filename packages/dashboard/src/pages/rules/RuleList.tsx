@@ -142,7 +142,7 @@ export function RuleList({ rules, onChanged, onEdit }: RuleListProps) {
                   </span>
                 </div>
               </div>
-              <div className="w-full sm:w-auto flex items-center justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-normal/40 shrink-0">
+              <div className="w-full sm:w-auto ml-auto flex items-center justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-normal/40 shrink-0">
                 <button
                   className="p-2 min-h-[38px] min-w-[38px] flex items-center justify-center text-neutral hover:bg-alternative hover:text-strong rounded-lg transition-colors"
                   title={t.ruleEdit}
@@ -160,7 +160,7 @@ export function RuleList({ rules, onChanged, onEdit }: RuleListProps) {
                 <div className="h-6 w-px bg-line/20 mx-1 hidden sm:block" />
                 <button
                   className={classNames(
-                    "px-3.5 py-2 text-xs font-bold rounded-lg transition-all border",
+                    "whitespace-nowrap shrink-0 px-3.5 py-2 text-xs font-bold rounded-lg transition-all border",
                     rule.enabled
                       ? "bg-elevated border-normal text-strong hover:bg-alternative"
                       : "bg-primary border-primary text-white hover:opacity-90 active:scale-95"
@@ -179,7 +179,7 @@ export function RuleList({ rules, onChanged, onEdit }: RuleListProps) {
                   {rule.enabled ? t.rulePause : t.ruleResume}
                 </button>
                 <button
-                  className="inline-flex items-center gap-1.5 bg-strong px-4 py-2 text-xs font-bold text-normal rounded-lg disabled:opacity-60 hover:opacity-90 transition-all active:scale-95"
+                  className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 bg-strong px-4 py-2 text-xs font-bold text-normal rounded-lg disabled:opacity-60 hover:opacity-90 transition-all active:scale-95"
                   disabled={busyId === rule.id || !rule.enabled}
                   onClick={() => void run(rule.id)}
                 >

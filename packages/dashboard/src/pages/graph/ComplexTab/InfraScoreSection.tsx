@@ -196,7 +196,7 @@ export function InfraScoreSection({ detailData, showDetailInfras }: InfraScoreSe
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
               {[
                 { code: "SW8", name: t.infraCategorySubway, weight: "1.5 (최상)", color: "emerald", icon: Train },
                 { code: "SC4", name: t.infraCategorySchool, weight: "1.2 (상)", color: "blue", icon: School },
@@ -306,7 +306,7 @@ export function InfraScoreSection({ detailData, showDetailInfras }: InfraScoreSe
         >
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             {/* 좌측: 지도 뷰 (2/3) */}
-            <div className="lg:col-span-2 relative rounded-xl border border-normal overflow-hidden h-[420px]">
+            <div className="lg:col-span-2 relative rounded-xl border border-normal overflow-hidden h-[300px] md:h-[380px] lg:h-[420px]">
               <div ref={mapContainerRef} className="w-full h-full" />
               <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1 bg-elevated/90 backdrop-blur-md p-1.5 rounded-lg border border-normal shadow-sm">
                 {infraCategories.map((infra) => {

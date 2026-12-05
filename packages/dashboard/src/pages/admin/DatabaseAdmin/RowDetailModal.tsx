@@ -26,21 +26,21 @@ export function RowDetailModal({ selectedRowDetail, onClose }: RowDetailModalPro
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="w-full max-w-2xl bg-elevated border border-normal rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200">
         {/* 모달 헤더 */}
-        <div className="flex items-center justify-between border-b border-normal px-5 py-4 bg-alternative/40">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+        <div className="flex items-center justify-between gap-2 border-b border-normal px-5 py-4 bg-alternative/40">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
               <Eye className="h-4 w-4" />
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-strong">행 상세 데이터</h3>
-              <p className="text-[11px] text-neutral">선택된 레코드의 모든 컬럼과 값을 열람합니다.</p>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-strong truncate">행 상세 데이터</h3>
+              <p className="text-[11px] text-neutral truncate">선택된 레코드의 모든 컬럼과 값을 열람합니다.</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={copyEntireJson}
-              className="px-2.5 py-1.5 rounded-lg border border-normal bg-elevated text-xs font-semibold text-strong hover:bg-alternative transition-colors flex items-center gap-1.5"
+              className="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg border border-normal bg-elevated text-xs font-semibold text-strong hover:bg-alternative transition-colors flex items-center gap-1.5"
               title="전체 데이터를 JSON 형식으로 복사합니다."
             >
               {copiedKey === "all" ? (

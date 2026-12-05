@@ -11,9 +11,10 @@
 }
 .chip {
   background: var(--bg-elevated, #f0f0f0);
+  color: var(--text-strong, inherit);
   border: 1px solid var(--border-normal, #ccc);
-  border-radius: 0.25rem;
-  padding: 0.2rem 0.5rem;
+  border-radius: 0.375rem;
+  padding: 0.15rem 0.25rem 0.15rem 0.5rem;
   font-size: 0.85rem;
   display: flex;
   align-items: center;
@@ -24,6 +25,18 @@
   border: none;
   cursor: pointer;
   font-weight: bold;
+  color: var(--text-neutral, inherit);
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0.125rem 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.25rem;
+}
+.chipClose:hover {
+  background: var(--bg-alternative, rgba(128, 128, 128, 0.15));
+  color: var(--text-strong, inherit);
 }
 .clearAll {
   background: transparent;
@@ -31,14 +44,16 @@
   color: var(--color-warn, #d9534f);
   cursor: pointer;
   font-size: 0.85rem;
+  min-height: 28px;
+  padding: 0.125rem 0.375rem;
 }
 .searchInput {
   width: 100%;
 }
 .extraChip {
-  background: var(--bg-muted, #e0e0e0);
+  background: var(--bg-alternative, var(--bg-muted, #e0e0e0));
   border: 1px solid var(--border-normal, #ccc);
-  border-radius: 0.25rem;
+  border-radius: 0.375rem;
   padding: 0.2rem 0.5rem;
   font-size: 0.85rem;
   color: var(--color-primary, #333);

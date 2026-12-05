@@ -39,7 +39,12 @@ export default function MultiRegionSelect({ selected, onChange, placeholder }: M
         {displayedChips.map((r) => (
           <span key={r.lawdCode} className={styles.chip}>
             {r.regionName}
-            <button type="button" className={styles.chipClose} onClick={() => removeRegion(r.lawdCode)}>
+            <button
+              type="button"
+              className={styles.chipClose}
+              onClick={() => removeRegion(r.lawdCode)}
+              aria-label={`${r.regionName} 제거`}
+            >
               ×
             </button>
           </span>

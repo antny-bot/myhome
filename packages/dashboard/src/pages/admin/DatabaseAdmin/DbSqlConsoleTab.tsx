@@ -71,7 +71,7 @@ export function DbSqlConsoleTab(props: DbSqlConsoleTabProps) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[280px_1fr] gap-6 items-start">
         {/* 좌측: 스키마 트리 */}
         <div className="min-w-0">
           <SectionCard
@@ -311,11 +311,11 @@ export function DbSqlConsoleTab(props: DbSqlConsoleTabProps) {
 
                   {queryResult.rows && queryResult.rows.length > 0 ? (
                     filteredRows.length > 0 ? (
-                      <div className="w-full max-w-full overflow-x-auto overflow-y-auto border border-normal rounded-xl max-h-[560px] bg-elevated shadow-inner">
+                      <div className="w-full max-w-full overflow-x-auto sm:overflow-y-auto border border-normal rounded-xl sm:max-h-[560px] bg-elevated shadow-inner">
                         <table className="w-full text-xs border-collapse">
                           <thead className="sticky top-0 z-20">
                             <tr className="border-b border-normal text-left text-neutral">
-                              <th className="sticky top-0 z-30 px-2.5 py-2.5 font-bold w-12 text-center text-neutral/70 border-r border-b border-normal bg-alternative">
+                              <th className="sticky top-0 left-0 z-30 px-2.5 py-2.5 font-bold w-12 text-center text-neutral/70 border-r border-b border-normal bg-alternative">
                                 #
                               </th>
                               {resultHeaders.map((header) => (
@@ -335,7 +335,7 @@ export function DbSqlConsoleTab(props: DbSqlConsoleTabProps) {
                                 onClick={() => setSelectedRowDetail(row)}
                                 className="border-b border-normal/20 last:border-b-0 hover:bg-primary/5 cursor-pointer transition-colors group"
                               >
-                                <td className="px-2 py-1.5 text-center text-[10px] text-neutral/60 font-mono bg-alternative/20 border-r border-normal/30 group-hover:bg-primary/10 group-hover:text-primary font-semibold">
+                                <td className="sticky left-0 z-10 px-2 py-1.5 text-center text-[10px] text-neutral/60 font-mono bg-elevated border-r border-normal/30 group-hover:bg-primary/10 group-hover:text-primary font-semibold">
                                   {index + 1}
                                 </td>
                                 {resultHeaders.map((header) => {

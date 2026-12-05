@@ -52,13 +52,25 @@ export function Modal({
   useEffect(() => {
     if (!isOpen) return;
 
-    // Body scroll lock
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // Nested-safe body scroll lock
+    const prevCount = Number(document.body.dataset.scrollLockCount || "0");
+    if (prevCount === 0) {
+      document.body.dataset.prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
+    document.body.dataset.scrollLockCount = String(prevCount + 1);
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = originalOverflow;
+      const currentCount = Number(document.body.dataset.scrollLockCount || "1");
+      const nextCount = Math.max(0, currentCount - 1);
+      if (nextCount === 0) {
+        document.body.style.overflow = document.body.dataset.prevOverflow || "";
+        delete document.body.dataset.prevOverflow;
+        delete document.body.dataset.scrollLockCount;
+      } else {
+        document.body.dataset.scrollLockCount = String(nextCount);
+      }
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, handleKeyDown]);
@@ -69,7 +81,7 @@ export function Modal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fade-in"
     >
       {/* Backdrop */}
       <div
@@ -83,7 +95,7 @@ export function Modal({
       {/* Dialog card */}
       <div
         className={classNames(
-          "relative w-full rounded-2xl bg-elevated border border-normal shadow-xl flex flex-col max-h-[90vh] z-10 animate-fade-in-up",
+          "relative my-auto w-full rounded-2xl bg-elevated border border-normal shadow-xl flex flex-col max-h-[90dvh] z-10 animate-fade-in-up",
           sizeClasses[size],
           className
         )}
@@ -102,7 +114,7 @@ export function Modal({
                 variant="ghost"
                 size="sm"
                 onClick={onClose}
-                className="-mr-1 -mt-1 text-neutral hover:text-strong"
+                className="-mr-1 -mt-1 min-w-[40px] min-h-[40px] text-neutral hover:text-strong"
               />
             )}
           </div>
@@ -113,7 +125,7 @@ export function Modal({
 
         {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-2.5 p-4 sm:p-5 border-t border-normal bg-alternative/30 rounded-b-2xl">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 p-4 sm:p-5 border-t border-normal bg-alternative/30 rounded-b-2xl">
             {footer}
           </div>
         )}

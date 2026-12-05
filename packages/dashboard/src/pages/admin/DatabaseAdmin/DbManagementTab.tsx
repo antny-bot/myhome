@@ -49,7 +49,7 @@ export function DbManagementTab({
             있습니다.
           </p>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {/* 1. 지역별 삭제 */}
             <div className="space-y-1.5 p-3 rounded-lg border border-normal bg-alternative/30">
               <span className="text-xs font-bold text-strong flex items-center gap-1.5">
