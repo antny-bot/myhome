@@ -1,10 +1,11 @@
 name: CI
 
+# GitHub Actions 무료 2,000분 절감 (2026-11) — PR 자동 실행을 끄고 push(main)·수동 실행만 남긴다.
+#   빌드·배포는 release 게시 시 docker-release.yml / pages.yml 이 담당한다.
 on:
   push:
-    branches: [main, master, "feat/**"]
-  pull_request:
     branches: [main, master]
+  workflow_dispatch:
 
 jobs:
   build-and-test:
