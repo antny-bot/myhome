@@ -37,7 +37,7 @@ export function StationComplexList({
   const { mergedComplexes, searchResult, fetchingComplex, fetchResult, fetchError } = state;
 
   return (
-    <div className="bg-elevated border border-normal rounded-xl flex flex-col" style={{ height: "550px" }}>
+    <div className="bg-elevated border border-normal rounded-xl flex flex-col h-auto max-h-[400px] lg:max-h-none lg:h-[550px]">
       {/* 타이틀 헤더 */}
       <div className="flex items-center justify-between border-b border-normal px-4 py-3 shrink-0 select-none">
         <span className="text-xs font-black text-strong flex items-center gap-1.5">
@@ -91,8 +91,8 @@ export function StationComplexList({
                 >
                   <div className="flex justify-between items-center gap-2">
                     <div className="space-y-0.5 min-w-0 pr-2 flex-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <h4 className="font-bold text-strong text-xs truncate max-w-[140px] md:max-w-none">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <h4 className="font-bold text-strong text-xs min-w-0 flex-1 truncate">
                           {c.name}
                         </h4>
                         {c.hasDbData ? (
@@ -134,7 +134,7 @@ export function StationComplexList({
                                   apartmentKeywords: [c.name],
                                 });
                               }}
-                              className="p-1.5 rounded-lg bg-alternative hover:bg-emerald-500 hover:text-white transition-all active:scale-90 text-neutral"
+                              className="p-2 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg bg-alternative hover:bg-emerald-500 hover:text-white transition-all active:scale-90 text-neutral"
                               title={t.alertRegisterBtn || "알림 규칙 등록"}
                             >
                               <Bell size={13} />
@@ -146,7 +146,7 @@ export function StationComplexList({
                               e.stopPropagation();
                               onSelectComplex(c.name, c.lawdCode);
                             }}
-                            className="p-1.5 rounded-lg bg-alternative hover:bg-primary hover:text-white transition-all active:scale-90 text-neutral"
+                            className="p-2 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg bg-alternative hover:bg-primary hover:text-white transition-all active:scale-90 text-neutral"
                             title={t.complexAnalysisLink || "단지 분석으로 이동"}
                           >
                             <ArrowRight size={13} />
@@ -161,7 +161,7 @@ export function StationComplexList({
                             setSelectedLiveComplex(c);
                             state.handleFetchComplexData(c);
                           }}
-                          className="p-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500 hover:text-white transition-all active:scale-90 text-blue-500 disabled:opacity-50"
+                          className="p-2 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg bg-blue-500/10 hover:bg-blue-500 hover:text-white transition-all active:scale-90 text-blue-500 disabled:opacity-50"
                           title="실거래 데이터 수집 (최근 12개월)"
                         >
                           {fetchingComplex === c.name ? (

@@ -65,7 +65,7 @@ export function createRegionMarkerElement({
       titleEl.innerHTML = `<span>${shortName}</span><span class="text-primary font-extrabold text-[10.5px]">${countText}</span>`;
       const collectIconContainer = document.createElement("span");
       collectIconContainer.className =
-        "inline-flex items-center justify-center p-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer shrink-0 ml-1";
+        "inline-flex items-center justify-center p-1.5 rounded hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer shrink-0 ml-1";
       collectIconContainer.style.pointerEvents = "auto";
       collectIconContainer.title = "집계 관리 및 수집 기간 연장";
       collectIconContainer.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-database text-neutral hover:text-primary"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>`;
@@ -78,7 +78,7 @@ export function createRegionMarkerElement({
       if (onDeleteClick) {
         const deleteIconContainer = document.createElement("span");
         deleteIconContainer.className =
-          "inline-flex items-center justify-center p-0.5 rounded hover:bg-rose-500/10 text-neutral hover:text-rose-600 transition cursor-pointer shrink-0 ml-0.5";
+          "inline-flex items-center justify-center p-1.5 rounded hover:bg-rose-500/10 text-neutral hover:text-rose-600 transition cursor-pointer shrink-0 ml-0.5";
         deleteIconContainer.style.pointerEvents = "auto";
         deleteIconContainer.title = "수집 중지 및 지역 삭제";
         deleteIconContainer.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;

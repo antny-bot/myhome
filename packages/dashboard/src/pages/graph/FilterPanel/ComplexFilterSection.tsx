@@ -56,7 +56,7 @@ export function ComplexFilterSection({
   return (
     <div className="space-y-3">
       {/* 1행: 입력 필드 */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* 프리셋 & 지역 검색 */}
         <div className="flex flex-col sm:flex-row sm:items-end gap-2 md:col-span-2 w-full">
           {/* 프리셋 셀렉트 박스 */}
@@ -125,7 +125,7 @@ export function ComplexFilterSection({
             </button>
 
             {state.showAnalysisRegionDropdown && (
-              <div className="absolute z-[40] left-0 mt-8 w-full min-w-[240px] max-w-[320px] rounded-lg border border-normal bg-elevated shadow-lg p-2.5 text-xs space-y-2">
+              <div className="absolute z-[40] left-0 top-full mt-1 w-full min-w-[240px] max-w-[320px] rounded-lg border border-normal bg-elevated shadow-lg p-2.5 text-xs space-y-2">
                 <input
                   type="text"
                   value={state.analysisSearchQuery}

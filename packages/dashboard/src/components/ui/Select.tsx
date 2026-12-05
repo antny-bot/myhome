@@ -17,8 +17,8 @@ export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectE
 }
 
 const sizeClasses: Record<InputSize, string> = {
-  sm: "h-8 pl-2.5 pr-8 text-xs rounded-lg min-h-[32px]",
-  md: "h-10 pl-3 pr-9 text-sm rounded-lg min-h-[40px]",
+  sm: "h-8 pl-2.5 pr-8 text-base sm:text-xs rounded-lg min-h-[32px]",
+  md: "h-10 pl-3 pr-9 text-base sm:text-sm rounded-lg min-h-[40px]",
   lg: "h-12 pl-4 pr-11 text-base rounded-lg min-h-[48px]",
 };
 

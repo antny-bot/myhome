@@ -44,7 +44,7 @@ export function ChartLegendToggles({
             aria-pressed={isActive}
             title={item.hint || item.label}
             className={classNames(
-              "inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-all",
+              "inline-flex min-h-[28px] sm:min-h-[24px] py-1 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-all",
               isActive
                 ? "border-normal bg-elevated text-strong shadow-xs"
                 : "border-transparent bg-alternative text-neutral opacity-45 hover:opacity-70"

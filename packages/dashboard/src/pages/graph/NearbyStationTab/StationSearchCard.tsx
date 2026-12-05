@@ -114,7 +114,7 @@ export function StationSearchCard({ state }: StationSearchCardProps) {
                             type="button"
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={(e) => state.handleRemoveRecent(station, e)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-neutral hover:text-red-500 rounded transition-colors group-hover:opacity-100 opacity-0 focus:opacity-100"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-neutral hover:text-red-500 rounded transition-colors opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100"
                             title={t.deleteRegion || "삭제"}
                           >
                             <X size={12} />

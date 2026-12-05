@@ -150,9 +150,9 @@ export function RuleFormStepComplex({
                         : "hover:bg-alternative text-strong"
                     )}
                   >
-                    <span>{apt}</span>
+                    <span className="truncate mr-2">{apt}</span>
                     {isAlreadySelected && (
-                      <span className="text-[10px] text-primary font-semibold bg-primary/10 px-1.5 py-0.5 rounded">
+                      <span className="shrink-0 text-[10px] text-primary font-semibold bg-primary/10 px-1.5 py-0.5 rounded">
                         {t.allResults}
                       </span>
                     )}

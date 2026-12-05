@@ -56,11 +56,11 @@ export function ComplexListItem({
                     e.stopPropagation();
                     onOpenAuction?.(c);
                   }}
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300 text-[10px] font-bold border border-rose-200 dark:border-rose-900 hover:bg-rose-200 dark:hover:bg-rose-900/80 transition-colors shrink-0 shadow-xs active:scale-95 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300 text-[10px] font-bold border border-rose-200 dark:border-rose-900 hover:bg-rose-200 dark:hover:bg-rose-900/80 transition-colors min-w-0 max-w-full shadow-xs active:scale-95 cursor-pointer"
                   title={t.viewAuctionDetail}
                 >
-                  <Gavel size={10} className="text-rose-600 dark:text-rose-400" />
-                  <span>
+                  <Gavel size={10} className="text-rose-600 dark:text-rose-400 shrink-0" />
+                  <span className="truncate">
                     {t.auctionCount.replace("{count}", String(c.auctionCount))}
                     {c.lowestAuctionPrice ? ` · ${t.auctionMinPrice} ${c.lowestAuctionPrice.toFixed(2)}${t.eokUnit}` : ""}
                     {discountPct != null && discountPct > 0 ? ` (-${discountPct}%)` : ""}
@@ -146,7 +146,7 @@ export function ComplexListItem({
                   apartmentKeywords: [c.name]
                 });
               }}
-              className="text-[10px] text-slate-400 hover:text-primary flex items-center gap-0.5 transition-colors"
+              className="px-2 py-1.5 text-[10px] text-slate-400 hover:text-primary flex items-center gap-0.5 transition-colors"
             >
               <Bell size={10} />
               <span>알림 등록</span>

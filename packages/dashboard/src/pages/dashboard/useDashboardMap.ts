@@ -215,7 +215,11 @@ export function useDashboardMap({
     mapRef.current = map;
 
     const zoomControl = new kakao.maps.ZoomControl();
-    map.addControl(zoomControl, kakao.maps.ControlPosition.RIGHT);
+    const isMobileViewport = typeof window !== "undefined" && window.innerWidth < 1024;
+    map.addControl(
+      zoomControl,
+      isMobileViewport ? kakao.maps.ControlPosition.BOTTOMRIGHT : kakao.maps.ControlPosition.RIGHT
+    );
 
     const geocoder = new kakao.maps.services.Geocoder();
 

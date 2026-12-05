@@ -9,7 +9,7 @@ interface PageHeaderProps {
   className?: string;
 }
 
-export function PageHeader({ title, icon: Icon, actions, className = "mb-6" }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, icon: Icon, actions, className = "mb-6" }: PageHeaderProps) {
   return (
     <header className={`flex flex-col gap-1 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -23,6 +23,7 @@ export function PageHeader({ title, icon: Icon, actions, className = "mb-6" }: P
           </div>
         )}
       </div>
+      {subtitle && <p className="text-xs sm:text-sm text-neutral">{subtitle}</p>}
     </header>
   );
 }

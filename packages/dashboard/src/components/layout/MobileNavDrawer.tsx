@@ -48,20 +48,29 @@ export function AllMenuDrawer({
         className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
-      <div className="fixed inset-x-0 bottom-0 z-[55] rounded-t-2xl bg-elevated shadow-2xl max-h-[80vh] flex flex-col transition-transform transform translate-y-0 duration-200 border-t border-normal">
-        <div className="flex items-center justify-between border-b border-normal px-4 py-3 shrink-0">
-          <h2 className="text-sm font-semibold text-strong">
-            {t.allMenuDrawerTitle || "전체 메뉴"}
-          </h2>
-          <p className="text-xs text-assistive flex-1 text-center">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.allMenuDrawerTitle || "전체 메뉴"}
+        className="fixed inset-x-0 bottom-0 z-[55] rounded-t-2xl bg-elevated shadow-2xl max-h-[80dvh] flex flex-col transition-transform transform translate-y-0 duration-200 border-t border-normal"
+      >
+        <div className="border-b border-normal px-4 py-3 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-strong">
+              {t.allMenuDrawerTitle || "전체 메뉴"}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.close || "닫기"}
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center -mr-2 rounded-lg text-assistive hover:text-strong transition-colors"
+            >
+              <X size={18} />
+            </button>
+          </div>
+          <p className="mt-1 text-xs text-assistive">
             {t.defaultPageHint || "★ 터치 시 기본 시작 페이지 설정"}
           </p>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-assistive hover:text-strong transition-colors"
-          >
-            <X size={18} />
-          </button>
         </div>
 
         <div className="overflow-y-auto flex-1 px-3 py-3">
@@ -71,7 +80,9 @@ export function AllMenuDrawer({
               return (
                 <li
                   key={item.key}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-alternative"
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-alternative ${
+                    item.adminOnly ? "bg-primary/5 border border-primary/15" : ""
+                  }`}
                 >
                   <button
                     onClick={() => {
@@ -90,18 +101,24 @@ export function AllMenuDrawer({
                   </button>
 
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       const next = isDefault ? null : item.key;
                       onDefaultChange(next);
                     }}
-                    className={`shrink-0 rounded-lg p-1.5 transition-colors ${
+                    className={`shrink-0 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg transition-colors ${
                       isDefault
                         ? "text-amber-400 dark:text-amber-300"
                         : "text-assistive/60 hover:text-amber-400"
                     }`}
                     title={
+                      isDefault
+                        ? t.defaultPageUnset || "기본 페이지 해제"
+                        : t.defaultPageSet || "기본 페이지로 설정"
+                    }
+                    aria-label={
                       isDefault
                         ? t.defaultPageUnset || "기본 페이지 해제"
                         : t.defaultPageSet || "기본 페이지로 설정"

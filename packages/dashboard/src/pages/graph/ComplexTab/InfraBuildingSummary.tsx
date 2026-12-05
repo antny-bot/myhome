@@ -8,7 +8,7 @@ interface InfraBuildingSummaryProps {
 
 export function InfraBuildingSummary({ detailData, getTravelTime }: InfraBuildingSummaryProps) {
   return (
-    <div className="flex flex-col justify-between gap-4 h-[420px] overflow-y-auto pr-1 scrollbar-thin">
+    <div className="flex flex-col justify-between gap-4 h-auto max-h-[320px] lg:max-h-none lg:h-[420px] overflow-y-auto pr-1 scrollbar-thin">
       <div className="space-y-3">
         <h3 className="text-xs font-bold text-strong flex items-center gap-1.5">
           <Train size={15} className="text-primary" />

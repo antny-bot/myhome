@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { AlertCircle, Home, Sun, Moon } from "lucide-react";
 import { useTheme } from "../useTheme";
+import { useLocale } from "../lib/i18n";
 import ShaderBackground from "../components/ui/ShaderBackground";
 import { loginLocal } from "../api";
 
@@ -54,12 +55,10 @@ const copy = {
   }
 };
 
-const locale = navigator.language.startsWith("ko") ? "ko" : "en";
-const t = copy[locale];
-
-function readQueryErrorMessage(search: string) {
+function readQueryErrorMessage(search: string, locale: "ko" | "en") {
   const params = new URLSearchParams(search);
   const errSlug = params.get("error");
+  const t = copy[locale];
 
   if (errSlug === "no_access") {
     return t.noAccess;
@@ -76,6 +75,8 @@ export interface LoginPageProps {
 }
 
 export function LoginPage({ onNavigate }: LoginPageProps = {}) {
+  const { locale } = useLocale();
+  const t = copy[locale];
   const [email, setEmail] = useState(() => localStorage.getItem(SAVE_EMAIL_KEY) || "");
   const [password, setPassword] = useState("");
   const [rememberEmail, setRememberEmail] = useState(() => localStorage.getItem(REMEMBER_KEY) === "true");
@@ -95,7 +96,7 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const queryError = readQueryErrorMessage(window.location.search);
+    const queryError = readQueryErrorMessage(window.location.search, locale);
     if (queryError) {
       setError(queryError);
     }
@@ -105,7 +106,7 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
     if (queryError || params.get("oauth_mfa")) {
       window.history.replaceState({}, "", window.location.pathname);
     }
-  }, []);
+  }, [locale]);
 
   const handleGoogleLogin = () => {
     window.location.href = "/api/v1/auth/google";
@@ -150,7 +151,7 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
   }, [email, rememberEmail]);
 
   return (
-    <div className="relative font-app-ui flex min-h-screen flex-col items-center justify-center p-4 overflow-hidden">
+    <div className="relative font-app-ui flex min-h-dvh flex-col items-center justify-center p-4 py-12 overflow-x-hidden">
       <ShaderBackground />
       <div className="absolute inset-0 bg-white/40 dark:bg-slate-950/60 pointer-events-none -z-10" />
 
@@ -158,7 +159,8 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
       <button
         type="button"
         onClick={toggleTheme}
-        className="absolute right-4 top-4 rounded-xl border border-slate-200/50 bg-white/50 p-2 text-slate-600 shadow-md backdrop-blur-md transition-all hover:bg-white/80 dark:border-slate-800/50 dark:bg-slate-900/50 dark:text-slate-400 dark:hover:bg-slate-800/80"
+        aria-label={isDark ? (locale === "ko" ? "라이트 모드로 전환" : "Switch to light mode") : (locale === "ko" ? "다크 모드로 전환" : "Switch to dark mode")}
+        className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top,0px))] min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200/50 bg-white/50 text-slate-600 shadow-md backdrop-blur-md transition-all hover:bg-white/80 dark:border-slate-800/50 dark:bg-slate-900/50 dark:text-slate-400 dark:hover:bg-slate-800/80"
       >
         {isDark ? <Sun size={18} /> : <Moon size={18} />}
       </button>
@@ -259,7 +261,7 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200/60 bg-white/50 px-3.5 py-2.5 text-sm text-slate-900 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 dark:border-slate-800/60 dark:bg-slate-950/40 dark:text-slate-100 dark:focus:ring-blue-400/50 dark:focus:border-blue-400/50"
+                  className="w-full rounded-xl border border-slate-200/60 bg-white/50 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 dark:border-slate-800/60 dark:bg-slate-950/40 dark:text-slate-100 dark:focus:ring-blue-400/50 dark:focus:border-blue-400/50"
                   placeholder="admin@example.com"
                   autoComplete="email"
                 />
@@ -274,7 +276,7 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200/60 bg-white/50 px-3.5 py-2.5 text-sm text-slate-900 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 dark:border-slate-800/60 dark:bg-slate-950/40 dark:text-slate-100 dark:focus:ring-blue-400/50 dark:focus:border-blue-400/50"
+                  className="w-full rounded-xl border border-slate-200/60 bg-white/50 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 dark:border-slate-800/60 dark:bg-slate-950/40 dark:text-slate-100 dark:focus:ring-blue-400/50 dark:focus:border-blue-400/50"
                   placeholder="••••••••"
                   autoComplete="current-password"
                 />
@@ -328,11 +330,11 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
         </div>
 
         {/* 법적 고지 및 공개 링크 (홈, 개인정보, 이용약관) */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400 animate-fade-in-up" style={{ animationDelay: "120ms" }}>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-xs text-slate-500 dark:text-slate-400 animate-fade-in-up" style={{ animationDelay: "120ms" }}>
           <button
             type="button"
             onClick={() => onNavigate ? onNavigate("home") : (window.location.href = "/home")}
-            className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline transition-colors font-medium"
+            className="py-2 px-1.5 hover:text-blue-600 dark:hover:text-blue-400 hover:underline transition-colors font-medium"
           >
             {locale === "ko" ? "홈페이지" : "Home"}
           </button>
@@ -340,7 +342,7 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
           <button
             type="button"
             onClick={() => onNavigate ? onNavigate("privacy") : (window.location.href = "/privacy")}
-            className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline transition-colors font-medium"
+            className="py-2 px-1.5 hover:text-blue-600 dark:hover:text-blue-400 hover:underline transition-colors font-medium"
           >
             {locale === "ko" ? "개인정보처리방침" : "Privacy Policy"}
           </button>
@@ -348,7 +350,7 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
           <button
             type="button"
             onClick={() => onNavigate ? onNavigate("terms") : (window.location.href = "/terms")}
-            className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline transition-colors font-medium"
+            className="py-2 px-1.5 hover:text-blue-600 dark:hover:text-blue-400 hover:underline transition-colors font-medium"
           >
             {locale === "ko" ? "이용약관" : "Terms"}
           </button>

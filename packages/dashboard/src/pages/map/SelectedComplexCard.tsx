@@ -22,7 +22,7 @@ export function SelectedComplexCard({
   const { t } = useLocale();
 
   return (
-    <div className="absolute bottom-4 inset-x-4 sm:left-auto sm:right-4 sm:w-96 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl p-4 border border-primary/20 dark:border-primary/30 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
+    <div className="absolute bottom-4 inset-x-3 sm:left-auto sm:right-4 sm:w-80 xl:w-96 max-w-[calc(100%-24px)] z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl p-4 border border-primary/20 dark:border-primary/30 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
       <div className="flex items-start justify-between gap-2 mb-2">
         <div>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -46,7 +46,7 @@ export function SelectedComplexCard({
         </div>
         <button
           onClick={onClose}
-          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
+          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 -m-1 shrink-0"
           title={t.close || "Close"}
         >
           <X size={16} />

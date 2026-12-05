@@ -100,13 +100,25 @@ export function PivotTableSection({
     });
   };
 
+  const handleCellClick = (
+    e: React.MouseEvent<HTMLDivElement>,
+    cell: any,
+    label: string
+  ) => {
+    if (pivotTooltip?.visible && pivotTooltip.label === label) {
+      setPivotTooltip(null);
+      return;
+    }
+    handleCellMouseEnter(e, cell, label);
+  };
+
   const handleCellMouseLeave = () => setPivotTooltip(null);
   const cells = pivotData.data || {};
 
   return (
     <>
       <SectionCard title={t.pivotTableTitle} subtitle={t.pivotTableLegend}>
-        <div className="w-full overflow-x-auto scrollbar-none md:scrollbar-thin mt-4">
+        <div className="w-full overflow-x-auto scrollbar-thin mt-4">
           <div
             className="grid min-w-[800px] p-1.5"
             style={{
@@ -115,7 +127,7 @@ export function PivotTableSection({
             }}
           >
             {/* 좌상단 코너 */}
-            <div className="flex items-end justify-start pl-3 pb-1.5">
+            <div className="sticky left-0 z-10 bg-elevated flex items-end justify-start pl-3 pr-2 pb-1.5">
               <span className="text-[10px] font-bold text-assistive">지역 / 평형</span>
             </div>
             {/* 헤더 컬럼들 */}
@@ -134,7 +146,7 @@ export function PivotTableSection({
               return (
                 <React.Fragment key={regionKey}>
                   <div
-                    className="flex items-center justify-start pl-3 py-1 cursor-pointer hover:text-primary transition-colors group select-none"
+                    className="sticky left-0 z-10 bg-elevated flex items-center justify-start pl-3 pr-2 py-1 cursor-pointer hover:text-primary transition-colors group select-none"
                     onClick={() => toggleRegion(regionKey)}
                   >
                     <span
@@ -184,6 +196,9 @@ export function PivotTableSection({
                         onMouseEnter={
                           isEmpty ? undefined : (e) => handleCellMouseEnter(e, cell, tooltipLabel)
                         }
+                        onClick={
+                          isEmpty ? undefined : (e) => handleCellClick(e, cell, tooltipLabel)
+                        }
                         onMouseLeave={isEmpty ? undefined : handleCellMouseLeave}
                       >
                         {isEmpty ? (
@@ -217,7 +232,7 @@ export function PivotTableSection({
                   {isExpanded &&
                     [...floorCategories].reverse().map((floorCat) => (
                       <React.Fragment key={`${regionKey}|${floorCat}`}>
-                        <div className="flex items-center justify-start pl-6 py-1 select-none">
+                        <div className="sticky left-0 z-10 bg-elevated flex items-center justify-start pl-6 pr-2 py-1 select-none">
                           <span className="text-[9px] text-assistive mr-1 font-bold">└</span>
                           <span className="text-[10px] font-bold text-neutral whitespace-nowrap">
                             {floorCat}
@@ -254,6 +269,11 @@ export function PivotTableSection({
                                 isEmpty
                                   ? undefined
                                   : (e) => handleCellMouseEnter(e, cell, tooltipLabel)
+                              }
+                              onClick={
+                                isEmpty
+                                  ? undefined
+                                  : (e) => handleCellClick(e, cell, tooltipLabel)
                               }
                               onMouseLeave={isEmpty ? undefined : handleCellMouseLeave}
                             >

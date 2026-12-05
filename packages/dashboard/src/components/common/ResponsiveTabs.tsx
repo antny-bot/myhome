@@ -37,7 +37,7 @@ export function ResponsiveTabs<T extends string = string>({
       )}
     >
       {/* 1. Desktop Underline Tabs (md+) */}
-      <div className="hidden md:flex gap-1">
+      <div className="hidden md:flex gap-1 overflow-x-auto scrollbar-none min-w-0">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -47,7 +47,7 @@ export function ResponsiveTabs<T extends string = string>({
               type="button"
               onClick={() => onChange(tab.id)}
               className={classNames(
-                "flex items-center gap-1.5 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap",
+                "flex items-center gap-1.5 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0",
                 isActive
                   ? "border-primary text-primary font-bold"
                   : "border-transparent text-neutral hover:text-strong"
@@ -62,7 +62,13 @@ export function ResponsiveTabs<T extends string = string>({
       </div>
 
       {/* 2. Mobile Scrollable Pill Tabs (< md) */}
-      <div className="flex md:hidden overflow-x-auto scrollbar-none gap-2 pb-1 snap-x snap-mandatory flex-1 max-w-full">
+      <div
+        className="flex md:hidden overflow-x-auto scrollbar-none gap-2 pb-1 pr-6 snap-x snap-mandatory flex-1 max-w-full"
+        style={{
+          maskImage: "linear-gradient(to right, black calc(100% - 20px), transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to right, black calc(100% - 20px), transparent 100%)",
+        }}
+      >
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

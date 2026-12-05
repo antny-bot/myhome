@@ -111,7 +111,7 @@ export function DbGeocodeTab(props: DbGeocodeTabProps) {
                     type="button"
                     onClick={handleStopBatch}
                     disabled={shouldStopBatch}
-                    className="px-4 py-2.5 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600 active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-red-500/20 disabled:opacity-50 text-sm shrink-0"
+                    className="whitespace-nowrap px-4 py-2.5 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600 active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-red-500/20 disabled:opacity-50 text-sm shrink-0"
                   >
                     중단
                   </button>
@@ -120,7 +120,7 @@ export function DbGeocodeTab(props: DbGeocodeTabProps) {
                 <button
                   type="button"
                   onClick={handleGeocodeBatch}
-                  className="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 text-sm"
+                  className="whitespace-nowrap w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 text-sm"
                 >
                   <Play size={15} />
                   <span>좌표 미확보 단지 일괄 수집</span>
@@ -148,8 +148,8 @@ export function DbGeocodeTab(props: DbGeocodeTabProps) {
               <div className="flex justify-between items-center text-xs font-bold text-red-600">
                 <span>⚠️ 좌표 수집 실패 목록 ({batchProgress.failures.length}건)</span>
               </div>
-              <div className="overflow-y-auto max-h-[140px] border border-normal rounded bg-elevated text-[10px]">
-                <table className="w-full text-left border-collapse border-spacing-0">
+              <div className="overflow-x-auto overflow-y-auto max-h-[140px] border border-normal rounded bg-elevated text-[10px]">
+                <table className="w-full text-left border-collapse border-spacing-0 whitespace-nowrap">
                   <thead>
                     <tr className="bg-alternative text-neutral border-b border-normal">
                       <th className="p-1.5 font-bold">단지명</th>
@@ -363,7 +363,7 @@ export function DbGeocodeTab(props: DbGeocodeTabProps) {
                     type="button"
                     disabled={coordsUpdating}
                     onClick={handleResetCoords}
-                    className="rounded-lg bg-orange-500/10 hover:bg-orange-500/20 px-3.5 py-2 text-xs font-bold text-orange-600 disabled:opacity-50 transition-all"
+                    className="whitespace-nowrap rounded-lg bg-orange-500/10 hover:bg-orange-500/20 px-3.5 py-2 text-xs font-bold text-orange-600 disabled:opacity-50 transition-all"
                   >
                     좌표 초기화(재수집)
                   </button>
@@ -371,7 +371,7 @@ export function DbGeocodeTab(props: DbGeocodeTabProps) {
                     type="button"
                     disabled={coordsUpdating || !editLat.trim() || !editLng.trim()}
                     onClick={handleUpdateCoords}
-                    className="rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-50 transition-all"
+                    className="whitespace-nowrap rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-50 transition-all"
                   >
                     좌표 저장
                   </button>

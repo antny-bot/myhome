@@ -112,7 +112,7 @@ export function SettingsNotificationSection({
       {/* Status summary */}
       {isAdmin && (
         <SectionCard title={t.systemStatusTitle} right={<Database className="h-4 w-4 text-primary" />}>
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-y-4 gap-x-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-4 xl:grid-cols-8 gap-y-4 gap-x-4">
             <div className="space-y-1">
               <p className="text-[10px] font-bold text-neutral uppercase">데이터 소스</p>
               <p className="text-xs font-bold text-strong">PlayMCP</p>
@@ -206,7 +206,7 @@ export function SettingsNotificationSection({
       )}
 
       {/* Form Editor */}
-      <SectionCard title="외부 API 연동 설정" className={classNames(!isAdmin && "max-w-2xl")}>
+      <SectionCard title="외부 API 연동 설정" className={classNames(!isAdmin && "max-w-4xl")}>
         {loading ? (
           <div className="flex justify-center py-6">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
@@ -276,7 +276,7 @@ export function SettingsNotificationSection({
                     <button
                       type="button"
                       onClick={() => setIsTelegramGuideOpen(true)}
-                      className="text-[10px] text-primary hover:underline font-semibold flex items-center gap-1 bg-primary/10 px-2 py-0.5 rounded"
+                      className="shrink-0 whitespace-nowrap text-[10px] text-primary hover:underline font-semibold flex items-center gap-1 bg-primary/10 px-2 py-0.5 rounded"
                     >
                       <HelpCircle size={12} />
                       <span>설정 가이드</span>

@@ -55,26 +55,27 @@ export function RegionMapView({
       />
 
       {/* 지도 상단 오버레이 안내 및 도구 */}
-      <div className="absolute top-3 inset-x-3 z-20 flex items-center justify-between pointer-events-none">
-        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-md flex items-center gap-2 text-xs pointer-events-auto">
-          <MapPin size={14} className="text-primary" />
-          <span className="font-bold text-slate-800 dark:text-slate-100">
+      <div className="absolute top-3 inset-x-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-md flex items-center gap-2 text-xs pointer-events-auto min-w-0">
+          <MapPin size={14} className="text-primary shrink-0" />
+          <span className="font-bold text-slate-800 dark:text-slate-100 truncate">
             {mapData?.regionName || "지역 지도"}
           </span>
-          <span className="text-[11px] text-slate-500 hidden sm:inline">(마커 클릭 시 단지 상세 확인 및 이동)</span>
+          <span className="text-[11px] text-slate-500 hidden sm:inline shrink-0">(마커 클릭 시 단지 상세 확인 및 이동)</span>
         </div>
 
         <button
           onClick={() => setAvoidCollision((prev) => !prev)}
-          className={`px-3 py-1.5 rounded-xl border text-xs font-bold shadow-md backdrop-blur-md transition-all pointer-events-auto flex items-center gap-1.5 ${
+          className={`px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-bold shadow-md backdrop-blur-md transition-all pointer-events-auto flex items-center gap-1.5 shrink-0 ${
             avoidCollision
               ? "bg-primary border-primary text-white shadow-primary/20"
               : "bg-white/90 dark:bg-slate-900/90 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
           }`}
           title="줌 아웃 시 마커 겹침을 방지하고 근접 단지는 지시선으로 연결합니다."
         >
-          <SlidersHorizontal size={13} />
-          <span>겹침 방지 / 지시선</span>
+          <SlidersHorizontal size={13} className="shrink-0" />
+          <span className="sm:hidden">겹침 방지</span>
+          <span className="hidden sm:inline">겹침 방지 / 지시선</span>
           <span
             className={`text-[10px] px-1 py-0.2 rounded font-black ${
               avoidCollision ? "bg-white/20 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-500"
@@ -105,7 +106,7 @@ export function RegionMapView({
       {/* 지도 좌하단 통일 범례 */}
       {mapLoaded && (
         <MapLegend
-          className="absolute z-20 left-3 bottom-3"
+          className={`absolute z-20 left-3 bottom-3 ${selectedComplex ? "hidden xl:block" : ""}`}
           title="범례 (최근가)"
           showSelected={!!selectedComplex}
           quartiles={quartiles}

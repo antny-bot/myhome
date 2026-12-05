@@ -232,7 +232,7 @@ export function ComplexMetaFilterBar({
   };
 
   const chipBase =
-    "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-all border whitespace-nowrap shrink-0 select-none cursor-pointer";
+    "inline-flex items-center gap-1 rounded-full px-2.5 py-1 min-h-[34px] text-xs font-medium transition-all border whitespace-nowrap shrink-0 select-none cursor-pointer";
   const chipActive = "bg-primary text-white border-primary shadow-sm font-semibold";
   const chipInactive =
     "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60";
@@ -278,12 +278,12 @@ export function ComplexMetaFilterBar({
         onMouseUp={handleMouseUpOrLeave}
         onMouseLeave={handleMouseUpOrLeave}
         className={classNames(
-          "flex items-center gap-2.5 overflow-x-auto scrollbar-none py-1.5 px-0.5 select-none",
+          "flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 sm:overflow-x-auto scrollbar-none py-1.5 px-0.5 select-none",
           isDragging ? "cursor-grabbing" : "cursor-grab"
         )}
       >
         {/* 세대수 필터 */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
           <span className="flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap shrink-0">
             <Users size={13} />
             {labels.households}
@@ -311,10 +311,10 @@ export function ComplexMetaFilterBar({
           </button>
         </div>
 
-        <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 shrink-0" />
+        <div className="hidden sm:block h-4 w-px bg-slate-200 dark:bg-slate-700 shrink-0" />
 
         {/* 세대당 주차 필터 */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
           <span className="flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap shrink-0">
             <Car size={13} />
             {labels.parking}
@@ -342,10 +342,10 @@ export function ComplexMetaFilterBar({
           </button>
         </div>
 
-        <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 shrink-0" />
+        <div className="hidden sm:block h-4 w-px bg-slate-200 dark:bg-slate-700 shrink-0" />
 
         {/* 연차 / 준공연도 필터 */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
           <span className="flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap shrink-0">
             <Calendar size={13} />
             {labels.age}
@@ -395,11 +395,11 @@ export function ComplexMetaFilterBar({
         {/* 필터 초기화 버튼 */}
         {hasActiveFilters && (
           <>
-            <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 shrink-0" />
+            <div className="hidden sm:block h-4 w-px bg-slate-200 dark:bg-slate-700 shrink-0" />
             <button
               type="button"
               onClick={() => onChipClick(resetFilters)}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors whitespace-nowrap shrink-0 border border-rose-200 dark:border-rose-900/40 select-none cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 min-h-[34px] text-xs font-medium text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors whitespace-nowrap shrink-0 border border-rose-200 dark:border-rose-900/40 select-none cursor-pointer"
               title={labels.reset}
             >
               <RotateCcw size={12} />

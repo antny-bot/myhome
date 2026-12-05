@@ -9,7 +9,7 @@ import { DbManagementTab } from "./DbManagementTab.js";
 import { DbSqlConsoleTab } from "./DbSqlConsoleTab.js";
 import { useDatabaseAdmin } from "./useDatabaseAdmin.js";
 
-export function DatabaseAdminPage() {
+export function DatabaseAdminPage({ embedded = false }: { embedded?: boolean }) {
   const { t } = useLocale();
   const adminState = useDatabaseAdmin();
 
@@ -22,7 +22,7 @@ export function DatabaseAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t.dbAdminTitle} icon={Database} />
+      {!embedded && <PageHeader title={t.dbAdminTitle} icon={Database} />}
 
       <ResponsiveTabs
         tabs={tabs}

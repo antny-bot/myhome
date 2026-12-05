@@ -258,7 +258,7 @@ export function StationMapView({
   }, [mergedComplexes, avoidCollision]);
 
   return (
-    <div className="relative w-full h-[550px] bg-alternative/30 rounded-xl border border-normal overflow-hidden">
+    <div className="relative w-full h-[340px] sm:h-[440px] lg:h-[550px] bg-alternative/30 rounded-xl border border-normal overflow-hidden">
       <div ref={mapContainerRef} className="w-full h-full" />
 
       {/* 충돌 방지 토글 버튼 */}

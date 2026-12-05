@@ -5,6 +5,7 @@ import { GraphFilter, Insight } from "@myhome/shared";
 import { loadGraphContext, loadInsights, saveInsight, deleteInsight, generateInsight } from "../../api";
 import { promptTemplates, compileTemplate } from "./PromptTemplates";
 import { Clipboard, Check, Save, Sparkles, Trash2, Calendar, FileText, ChevronDown, ChevronUp, Maximize2, X, HelpCircle } from "lucide-react";
+import { useLocale } from "../../lib/i18n";
 
 const i18n = {
   ko: {
@@ -91,8 +92,7 @@ const i18n = {
   }
 };
 
-const currentLang: "ko" | "en" = (navigator.language.startsWith("ko") ? "ko" : "en") as "ko" | "en";
-const t = (key: keyof typeof i18n["ko"]) => i18n[currentLang][key];
+
 
 const MarkdownComponents = {
   h1: ({ ...props }) => <h1 className="text-base font-bold border-b border-normal pb-1.5 mb-3 mt-5 text-strong" {...props} />,
@@ -142,6 +142,10 @@ interface InsightTabProps {
 }
 
 export default function InsightTab({ filter, regionName, geminiConfigured }: InsightTabProps) {
+  const { locale } = useLocale();
+  const currentLang: "ko" | "en" = locale === "en" ? "en" : "ko";
+  const t = (key: keyof typeof i18n["ko"]) => i18n[currentLang][key];
+
   // 프롬프트 빌더 관련 상태
   const [dataContext, setDataContext] = useState("데이터를 불러오는 중입니다...");
   const [selectedTemplateId, setSelectedTemplateId] = useState(promptTemplates[0].id);
@@ -472,12 +476,12 @@ export default function InsightTab({ filter, regionName, geminiConfigured }: Ins
                     onClick={() => toggleExpandInsight(insight.id)}
                     className="flex justify-between items-center p-4 bg-elevated/60 hover:bg-alternative cursor-pointer transition"
                   >
-                    <div className="space-y-1">
-                      <p className="font-semibold text-sm text-strong">{insight.title}</p>
+                    <div className="space-y-1 min-w-0 flex-1 pr-2">
+                      <p className="font-semibold text-sm text-strong truncate">{insight.title}</p>
                       <div className="flex items-center gap-3 text-[10px] text-assistive">
                         <span className="flex items-center gap-1">
                           <Calendar size={11} />
-                          {new Date(insight.createdAt).toLocaleDateString()}
+                          {new Date(insight.createdAt).toLocaleDateString(locale === "en" ? "en-US" : "ko-KR")}
                         </span>
                         <span className="px-1.5 py-0.5 bg-alternative rounded text-[10px] font-semibold text-neutral">
                           {insight.promptTemplate === "price-trend"
@@ -552,7 +556,7 @@ export default function InsightTab({ filter, regionName, geminiConfigured }: Ins
                 <div className="flex items-center gap-2 text-[10px] text-assistive mt-1">
                   <span className="flex items-center gap-0.5">
                     <Calendar size={10} />
-                    {new Date(modalInsight.createdAt).toLocaleDateString()}
+                    {new Date(modalInsight.createdAt).toLocaleDateString(locale === "en" ? "en-US" : "ko-KR")}
                   </span>
                   <span className="px-1.5 py-0.2 bg-alternative rounded text-[10px] font-semibold text-neutral">
                     {modalInsight.promptTemplate === "price-trend"

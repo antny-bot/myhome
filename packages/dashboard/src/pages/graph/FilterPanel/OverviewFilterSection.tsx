@@ -106,7 +106,7 @@ export function OverviewFilterSection({ state }: OverviewFilterSectionProps) {
             </button>
 
             {state.showRegionDropdown && (
-              <div className="absolute z-[50] left-0 mt-8 w-full min-w-[260px] max-w-[340px] rounded-lg border border-normal bg-elevated shadow-xl p-2.5 text-xs space-y-2">
+              <div className="absolute z-[50] left-0 top-full mt-1 w-full min-w-[260px] max-w-[340px] rounded-lg border border-normal bg-elevated shadow-xl p-2.5 text-xs space-y-2">
                 <input
                   type="text"
                   value={state.overviewSearchQuery}
@@ -180,7 +180,7 @@ export function OverviewFilterSection({ state }: OverviewFilterSectionProps) {
         </div>
 
         {/* 2행 / 우측: 기간, 퀵 선택 & 실행 버튼 */}
-        <div className="flex flex-wrap sm:flex-nowrap items-end gap-2 shrink-0">
+        <div className="flex flex-wrap lg:flex-nowrap items-end gap-2 shrink-0">
           <div className="flex flex-col gap-1 min-w-[230px] flex-1 sm:flex-initial">
             <label className="text-[11px] font-semibold text-neutral whitespace-nowrap">
               {t.dateLabel}

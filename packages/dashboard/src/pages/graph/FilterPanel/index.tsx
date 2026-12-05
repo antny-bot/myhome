@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useBreakpoint } from "../../../useBreakpoint.js";
 import { useLocale } from "../../../lib/i18n.js";
@@ -18,6 +18,10 @@ export function FilterPanel({
   const { isMobile } = useBreakpoint();
   const { t } = useLocale();
   const [expanded, setExpanded] = useState(!isMobile);
+
+  useEffect(() => {
+    setExpanded(!isMobile);
+  }, [isMobile]);
 
   const state = useFilterPanelState({
     filter,
@@ -55,13 +59,18 @@ export function FilterPanel({
   return (
     <div className="bg-elevated border border-normal rounded-2xl p-3 md:p-4 shadow-xs text-strong">
       {/* 헤더 */}
-      <div className="flex items-center justify-between gap-4 mb-2 md:mb-3">
-        <div className="flex items-center gap-2 flex-wrap min-w-0">
-          <h2 className="text-xs md:text-sm font-bold text-strong whitespace-nowrap">
+      <div
+        onClick={isMobile ? () => setExpanded((prev) => !prev) : undefined}
+        className={`flex items-center justify-between gap-4 ${
+          expanded || !isMobile ? "mb-2 md:mb-3" : ""
+        } ${isMobile ? "cursor-pointer select-none" : ""}`}
+      >
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <h2 className="text-xs md:text-sm font-bold text-strong whitespace-nowrap shrink-0">
             {hideComplexSearch ? t.filterTitleOverview : t.filterTitleAnalysis}
           </h2>
           {!expanded && isMobile ? (
-            <span className="text-[11px] text-neutral truncate max-w-[200px] md:max-w-none">
+            <span className="text-[11px] text-neutral flex-1 min-w-0 truncate">
               {getFilterSummaryText()}
             </span>
           ) : (
@@ -72,7 +81,11 @@ export function FilterPanel({
         </div>
         {isMobile && (
           <button
-            onClick={() => setExpanded(!expanded)}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setExpanded((prev) => !prev);
+            }}
             className="p-1 text-neutral hover:text-strong transition shrink-0"
             aria-label={expanded ? "접기" : "펼치기"}
           >

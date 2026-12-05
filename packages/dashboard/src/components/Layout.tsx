@@ -8,7 +8,7 @@ import { useLocale } from "../lib/i18n";
 import {
   type View,
   type NavItemMeta,
-  readCollapsed,
+  readCollapsedStored,
   readCollapsedInitial,
   writeCollapsed,
   readDefaultPage,
@@ -49,8 +49,26 @@ export function Layout({
   const [defaultPage, setDefaultPage] = useState<string | null>(readDefaultPage);
 
   useEffect(() => {
-    writeCollapsed(collapsed);
-  }, [collapsed]);
+    if (typeof window === "undefined") return;
+    const syncCollapsedByViewport = () => {
+      if (readCollapsedStored() !== null) return;
+      if (window.innerWidth >= 768 && window.innerWidth < 1024) {
+        setCollapsed(true);
+      } else if (window.innerWidth >= 1024) {
+        setCollapsed(false);
+      }
+    };
+    window.addEventListener("resize", syncCollapsedByViewport);
+    return () => window.removeEventListener("resize", syncCollapsedByViewport);
+  }, []);
+
+  const handleToggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      writeCollapsed(next);
+      return next;
+    });
+  };
 
   const handleDefaultChange = (v: View | null) => {
     writeDefaultPage(v);
@@ -62,12 +80,12 @@ export function Layout({
   // 5대 핵심 메뉴 정의
   const navItems: NavItemMeta[] = useMemo(
     () => [
-      { key: "dashboard", label: t.navDashboard || "대시보드", compactLabel: "대시보드", adminOnly: false, Icon: Home },
-      { key: "map", label: t.navRegionMap || "지도 탐색", compactLabel: "지도", adminOnly: false, Icon: Map },
-      { key: "analytics", label: t.navAnalytics || "실거래 분석", compactLabel: "분석", adminOnly: false, Icon: BarChart3 },
-      { key: "alerts", label: t.navRules || "알림 및 관심", compactLabel: "알림", adminOnly: false, Icon: Bell },
-      { key: "admin", label: "관리자 센터", compactLabel: "관리", adminOnly: true, Icon: ShieldCheck },
-      { key: "settings", label: t.navSettings || "환경 설정", compactLabel: "설정", adminOnly: false, Icon: Settings },
+      { key: "dashboard", label: t.navDashboard || "대시보드", compactLabel: t.navDashboard || "대시보드", adminOnly: false, Icon: Home },
+      { key: "map", label: t.navRegionMap || "지도 탐색", compactLabel: t.navRegionMap || "지도", adminOnly: false, Icon: Map },
+      { key: "analytics", label: t.navAnalytics || "실거래 분석", compactLabel: t.navAnalytics || "분석", adminOnly: false, Icon: BarChart3 },
+      { key: "alerts", label: t.navRules || "알림 및 관심", compactLabel: t.navRules || "알림", adminOnly: false, Icon: Bell },
+      { key: "admin", label: t.navAdmin || "관리자 센터", compactLabel: t.navAdminCompact || "관리", adminOnly: true, Icon: ShieldCheck },
+      { key: "settings", label: t.navSettings || "환경 설정", compactLabel: t.navSettings || "설정", adminOnly: false, Icon: Settings },
     ],
     [t]
   );
@@ -78,19 +96,16 @@ export function Layout({
     [navItems, isAdmin]
   );
 
-  // 모바일 하단 탭바 아이템 (최대 5개 고정)
-  const mobileBottomItems = useMemo(() => {
-    const list: NavItemMeta[] = [
-      { key: "dashboard", label: "대시보드", compactLabel: "대시보드", adminOnly: false, Icon: Home },
-      { key: "map", label: "지도", compactLabel: "지도", adminOnly: false, Icon: Map },
-      { key: "analytics", label: "분석", compactLabel: "분석", adminOnly: false, Icon: BarChart3 },
-      { key: "alerts", label: "알림", compactLabel: "알림", adminOnly: false, Icon: Bell },
-    ];
-    if (isAdmin) {
-      list.push({ key: "admin", label: "관리", compactLabel: "관리", adminOnly: true, Icon: ShieldCheck });
-    }
-    return list;
-  }, [isAdmin]);
+  // 모바일 하단 탭바 아이템 (4개 + 전체 메뉴 = 총 5탭 고정)
+  const mobileBottomItems = useMemo<NavItemMeta[]>(
+    () => [
+      { key: "dashboard", label: t.navDashboard || "대시보드", compactLabel: t.navDashboard || "대시보드", adminOnly: false, Icon: Home },
+      { key: "map", label: t.navRegionMap || "지도", compactLabel: t.navRegionMap || "지도", adminOnly: false, Icon: Map },
+      { key: "analytics", label: t.navAnalytics || "분석", compactLabel: t.navAnalytics || "분석", adminOnly: false, Icon: BarChart3 },
+      { key: "alerts", label: t.navRules || "알림", compactLabel: t.navRules || "알림", adminOnly: false, Icon: Bell },
+    ],
+    [t]
+  );
 
   return (
     <div className="font-app-ui min-h-screen bg-normal flex text-strong">
@@ -106,7 +121,7 @@ export function Layout({
       {!isMobile && (
         <SidebarNav
           collapsed={collapsed}
-          onToggleCollapsed={() => setCollapsed((v) => !v)}
+          onToggleCollapsed={handleToggleCollapsed}
           items={sidebarItems}
           currentView={normalizedCurrentView}
           onNavigate={onNavigate}

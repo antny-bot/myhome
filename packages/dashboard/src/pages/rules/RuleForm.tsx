@@ -84,9 +84,9 @@ export function RuleForm(props: RuleFormProps) {
     >
       <div className="space-y-6">
         {!isAdmin && !editingRule && (
-          <div className="mx-2 sm:mx-6 bg-primary/5 border border-primary/10 rounded-xl p-3 text-[11px] text-primary font-bold flex justify-between items-center animate-in fade-in duration-300">
+          <div className="mx-2 sm:mx-6 bg-primary/5 border border-primary/10 rounded-xl p-3 text-[11px] text-primary font-bold flex flex-wrap justify-between items-center gap-2 animate-in fade-in duration-300">
             <span>💡 일반 사용자는 알림 규칙을 최대 5개까지 생성할 수 있습니다.</span>
-            <span className="bg-primary/15 px-2.5 py-0.5 rounded-full text-xs">
+            <span className="bg-primary/15 px-2.5 py-0.5 rounded-full text-xs shrink-0 whitespace-nowrap">
               {currentRulesCount} / 5개
             </span>
           </div>
@@ -111,7 +111,7 @@ export function RuleForm(props: RuleFormProps) {
                 </div>
                 <span
                   className={classNames(
-                    "text-[10px] font-bold tracking-tight mt-1",
+                    "text-[10px] font-bold tracking-tight mt-1 whitespace-nowrap",
                     step === s ? "text-primary" : "text-neutral"
                   )}
                 >
@@ -136,7 +136,7 @@ export function RuleForm(props: RuleFormProps) {
               <label className="space-y-1.5 sm:col-span-2">
                 <span className="text-sm font-semibold text-strong">{t.ruleName}</span>
                 <input
-                  className="h-8 w-full rounded-lg border border-normal bg-normal px-2.5 text-xs text-strong focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                  className="h-10 w-full rounded-lg border border-normal bg-normal px-2.5 text-base sm:text-sm text-strong focus:border-primary focus:ring-1 focus:ring-primary outline-none"
                   value={form.name}
                   onChange={(event) => setForm({ ...form, name: event.target.value })}
                   placeholder={t.ruleNamePlaceholder}
@@ -145,12 +145,12 @@ export function RuleForm(props: RuleFormProps) {
               <div className="space-y-1.5 sm:col-span-2">
                 <span className="text-sm font-semibold text-strong">{t.regionSearch}</span>
                 <div className="flex gap-2">
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <RegionSearchInput
                       value={form.regionName}
                       onChange={(value) => setForm({ ...form, regionName: value })}
                       onSelect={selectRegion}
-                      className="h-8 w-full rounded-lg border border-normal bg-normal px-2.5 text-xs text-strong focus:border-primary outline-none"
+                      className="h-10 w-full rounded-lg border border-normal bg-normal px-2.5 text-base sm:text-sm text-strong focus:border-primary outline-none"
                     />
                     {resolvedRegionName && lawdCode && (
                       <p className="flex items-center gap-1 text-[10px] text-primary font-semibold mt-0.5">
@@ -164,7 +164,7 @@ export function RuleForm(props: RuleFormProps) {
                     type="button"
                     onClick={handleSearch}
                     disabled={searching || !form.regionName.trim()}
-                    className="h-8 rounded-lg bg-primary px-3 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50 transition-all flex items-center gap-1.5 shadow-sm shadow-blue-500/20"
+                    className="h-10 shrink-0 whitespace-nowrap rounded-lg bg-primary px-3 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50 transition-all flex items-center gap-1.5 shadow-sm shadow-blue-500/20"
                   >
                     {searching ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
                     {t.searchButton}
@@ -195,12 +195,12 @@ export function RuleForm(props: RuleFormProps) {
 
         {step === 3 && (
           <div className="space-y-5 animate-in fade-in slide-in-from-right-2 duration-300">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2">
               <label className="space-y-1.5">
                 <span className="text-sm font-semibold text-strong">{t.priceRangeLabel}</span>
                 <div className="flex items-center gap-2">
                   <input
-                    className="w-full rounded-lg border border-normal bg-normal px-4 py-2 text-sm text-strong focus:border-primary outline-none"
+                    className="w-full rounded-lg border border-normal bg-normal px-3 py-2 text-sm text-strong focus:border-primary outline-none"
                     type="number"
                     step="0.1"
                     value={form.minPriceEok ?? ""}
@@ -211,7 +211,7 @@ export function RuleForm(props: RuleFormProps) {
                   />
                   <span className="text-neutral">~</span>
                   <input
-                    className="w-full rounded-lg border border-normal bg-normal px-4 py-2 text-sm text-strong focus:border-primary outline-none"
+                    className="w-full rounded-lg border border-normal bg-normal px-3 py-2 text-sm text-strong focus:border-primary outline-none"
                     type="number"
                     step="0.1"
                     value={form.maxPriceEok ?? ""}
@@ -233,7 +233,7 @@ export function RuleForm(props: RuleFormProps) {
                 </div>
                 <div className="flex items-center gap-2">
                   <input
-                    className="w-full rounded-lg border border-normal bg-normal px-4 py-2 text-sm text-strong focus:border-primary outline-none"
+                    className="w-full rounded-lg border border-normal bg-normal px-3 py-2 text-sm text-strong focus:border-primary outline-none"
                     type="number"
                     step="1"
                     value={form.minArea ?? ""}
@@ -244,7 +244,7 @@ export function RuleForm(props: RuleFormProps) {
                   />
                   <span className="text-neutral">~</span>
                   <input
-                    className="w-full rounded-lg border border-normal bg-normal px-4 py-2 text-sm text-strong focus:border-primary outline-none"
+                    className="w-full rounded-lg border border-normal bg-normal px-3 py-2 text-sm text-strong focus:border-primary outline-none"
                     type="number"
                     step="1"
                     value={form.maxArea ?? ""}
@@ -344,8 +344,8 @@ export function RuleForm(props: RuleFormProps) {
                     <span>설정 가이드</span>
                   </button>
                 </div>
-                <div className="flex gap-4 p-3 rounded-lg border border-normal/30 bg-alternative/50">
-                  <label className="flex items-center gap-2 text-sm text-neutral cursor-pointer select-none">
+                <div className="flex flex-wrap gap-3 sm:gap-4 p-3 rounded-lg border border-normal/30 bg-alternative/50">
+                  <label className="flex items-center gap-2 text-sm text-neutral cursor-not-allowed select-none">
                     <input type="checkbox" checked readOnly disabled className="h-4 w-4 rounded text-primary" />
                     {t.channelTelegram}
                   </label>

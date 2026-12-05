@@ -47,7 +47,7 @@ export function ComplexCompareSection({
 }: ComplexCompareSectionProps) {
   const { t } = useLocale();
   const { isNarrow } = useBreakpoint();
-  const { xAxisProps, yAxisProps, secondaryYAxisProps } = useChartResponsive();
+  const { tier, xAxisProps, yAxisProps, secondaryYAxisProps } = useChartResponsive();
 
   const [activeRegionFilter, setActiveRegionFilter] = React.useState<string>("all");
   const [complexVisible, setComplexVisible] = React.useState<BoxVisible>(DEFAULT_VISIBLE);
@@ -177,8 +177,8 @@ export function ComplexCompareSection({
   const hasSeries = Object.values(complexVisible).some(Boolean);
 
   const headerControls = (
-    <div className="flex flex-wrap items-center justify-end gap-1.5">
-      <div className="flex flex-wrap gap-1 max-w-[260px] md:max-w-none justify-end">
+    <div className="flex flex-wrap items-center justify-start sm:justify-end gap-1.5">
+      <div className="flex flex-wrap gap-1 max-w-full sm:max-w-[260px] md:max-w-none justify-start sm:justify-end">
         <button
           key="all"
           type="button"
@@ -255,10 +255,15 @@ export function ComplexCompareSection({
             ? "max(100%, 1100px)"
             : complexLimit === 20
             ? "max(100%, 650px)"
+            : tier === "mobile"
+            ? "max(100%, 440px)"
             : "100%",
       }}
     >
-      <ComposedChart data={complexChartData} margin={{ top: 8, right: 6, left: -12, bottom: 0 }}>
+      <ComposedChart
+        data={complexChartData}
+        margin={{ top: 8, right: 6, left: tier === "mobile" ? -4 : -8, bottom: 0 }}
+      >
         <CartesianGrid {...chartGridProps} />
         <XAxis
           dataKey="name"
@@ -268,8 +273,12 @@ export function ComplexCompareSection({
           tick={(props: any) => {
             const { x, y, payload, index } = props;
             const item = complexChartData[index];
+            const rawName = String(payload.value || "");
+            const maxChars = tier === "mobile" ? 7 : 10;
+            const displayName = rawName.length > maxChars ? `${rawName.slice(0, maxChars)}…` : rawName;
             return (
               <g transform={`translate(${x},${y})`}>
+                <title>{rawName}</title>
                 <text
                   x={0}
                   y={0}
@@ -283,7 +292,7 @@ export function ComplexCompareSection({
                   className="cursor-pointer hover:fill-primary transition-colors"
                   onClick={() => onSelectComplex && item && onSelectComplex(item.name, item.lawdCode)}
                 >
-                  {payload.value}
+                  {displayName}
                 </text>
               </g>
             );

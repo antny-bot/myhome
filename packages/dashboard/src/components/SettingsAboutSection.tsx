@@ -99,15 +99,15 @@ export function SettingsAboutSection() {
           </div>
 
           {/* Git Commit */}
-          <div className="p-4 rounded-xl border border-normal bg-alternative/30 flex flex-col justify-between">
+          <div className="p-4 rounded-xl border border-normal bg-alternative/30 flex flex-col justify-between min-w-0">
             <div className="flex items-center justify-between text-neutral mb-2">
               <span className="text-xs font-medium flex items-center gap-1.5">
                 <GitCommit size={14} />
                 {t.aboutCommit || "커밋 해시"}
               </span>
             </div>
-            <div className="flex items-baseline justify-between">
-              <span className="text-lg font-bold text-strong font-mono truncate mr-2" title={COMMIT_HASH}>
+            <div className="flex items-baseline justify-between min-w-0 gap-2">
+              <span className="text-lg font-bold text-strong font-mono truncate mr-2 min-w-0" title={COMMIT_HASH}>
                 {COMMIT_HASH}
               </span>
               <button
@@ -122,21 +122,21 @@ export function SettingsAboutSection() {
           </div>
 
           {/* Build Date */}
-          <div className="p-4 rounded-xl border border-normal bg-alternative/30 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+          <div className="p-4 rounded-xl border border-normal bg-alternative/30 flex flex-col justify-between sm:col-span-2 lg:col-span-1 min-w-0">
             <div className="flex items-center justify-between text-neutral mb-2">
               <span className="text-xs font-medium flex items-center gap-1.5">
                 <Calendar size={14} />
                 {t.aboutBuildDate || "빌드 일시"}
               </span>
             </div>
-            <div className="flex items-baseline justify-between">
-              <span className="text-sm font-bold text-strong font-mono">
+            <div className="flex items-baseline justify-between min-w-0 gap-2">
+              <span className="text-sm font-bold text-strong font-mono truncate min-w-0">
                 {formatBuildDate(BUILD_TIME)}
               </span>
               <button
                 type="button"
                 onClick={() => handleCopy(formatBuildDate(BUILD_TIME), "buildTime")}
-                className="text-neutral hover:text-strong p-1 rounded hover:bg-alternative transition-colors"
+                className="text-neutral hover:text-strong p-1 rounded hover:bg-alternative transition-colors shrink-0"
                 title={t.aboutCopy || "복사"}
               >
                 {copiedKey === "buildTime" ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}

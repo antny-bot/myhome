@@ -19,7 +19,7 @@ import { EmptyState } from "../components/common/EmptyState";
 const locale = "ko";
 const t = copy[locale];
 
-export function AllowedAccountsPage({ onChanged, currentUserEmail }: { onChanged?: () => void; currentUserEmail?: string }) {
+export function AllowedAccountsPage({ onChanged, currentUserEmail, embedded = false }: { onChanged?: () => void; currentUserEmail?: string; embedded?: boolean }) {
   const toast = useToast();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -210,11 +210,12 @@ export function AllowedAccountsPage({ onChanged, currentUserEmail }: { onChanged
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t.allowedAccountsTitle}
-
-        icon={UserCheck}
-      />
+      {!embedded && (
+        <PageHeader
+          title={t.allowedAccountsTitle}
+          icon={UserCheck}
+        />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 이메일 추가 폼 */}
@@ -280,7 +281,7 @@ export function AllowedAccountsPage({ onChanged, currentUserEmail }: { onChanged
                       setTimeout(() => setCopied(false), 2000);
                     }}
                     leftIcon={copied ? Check : Copy}
-                    className="text-xs"
+                    className="text-xs shrink-0 whitespace-nowrap"
                   >
                     {copied ? t.copySuccess : t.copyTempPassword}
                   </Button>
@@ -313,7 +314,7 @@ export function AllowedAccountsPage({ onChanged, currentUserEmail }: { onChanged
                   return (
                     <div
                       key={email}
-                      className="flex items-center justify-between px-4 py-3.5 hover:bg-alternative/40 transition duration-150"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5 hover:bg-alternative/40 transition duration-150"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="bg-primary-light text-primary p-2 rounded-lg shrink-0">

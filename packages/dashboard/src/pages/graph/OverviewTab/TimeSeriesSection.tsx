@@ -50,7 +50,7 @@ export function TimeSeriesSection({
   setSizeFilter,
 }: TimeSeriesSectionProps) {
   const { t } = useLocale();
-  const { xAxisProps, yAxisProps, secondaryYAxisProps } = useChartResponsive();
+  const { tier, xAxisProps, yAxisProps, secondaryYAxisProps } = useChartResponsive();
 
   const [monthlyVisible, setMonthlyVisible] = React.useState<BoxVisible>(DEFAULT_VISIBLE);
 
@@ -127,7 +127,10 @@ export function TimeSeriesSection({
           : (t as Record<string, string>).chartSelectSeries || "표시할 지표를 하나 이상 선택하세요"
       }
     >
-      <ComposedChart data={monthlyChartData} margin={{ top: 8, right: 6, left: -12, bottom: 0 }}>
+      <ComposedChart
+        data={monthlyChartData}
+        margin={{ top: 8, right: 6, left: tier === "mobile" ? -4 : -8, bottom: 0 }}
+      >
         <CartesianGrid {...chartGridProps} />
         <XAxis
           dataKey="name"
@@ -153,7 +156,12 @@ export function TimeSeriesSection({
           domain={[0, (dataMax: number) => Math.ceil(dataMax * 1.3)]}
           hide={!monthlyVisible.volume}
         />
-        <Tooltip content={<BoxPlotTooltip />} cursor={{ stroke: "var(--color-semantic-line-normal-normal)" }} />
+        <Tooltip
+          content={<BoxPlotTooltip />}
+          cursor={{ stroke: "var(--color-semantic-line-normal-normal)" }}
+          allowEscapeViewBox={{ x: false, y: true }}
+          wrapperStyle={{ zIndex: 50, maxWidth: "calc(100vw - 32px)" }}
+        />
         <Area
           yAxisId="right"
           type="monotone"

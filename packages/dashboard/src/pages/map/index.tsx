@@ -166,7 +166,12 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
           loadMoreScroll={loadMoreScroll}
           isFlowLayout={isListFlowMode}
           selectedComplex={selectedComplex}
-          onFocusComplex={handleFocusComplex}
+          onFocusComplex={(complex) => {
+            handleFocusComplex(complex);
+            if (!isDesktop) {
+              setMobileTab("map");
+            }
+          }}
           onSelectComplex={onSelectComplex}
           onNavigateToRules={onNavigateToRules}
           onOpenAuction={(c) => setAuctionModalComplex(c)}

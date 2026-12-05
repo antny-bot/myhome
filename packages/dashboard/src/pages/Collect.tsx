@@ -20,7 +20,6 @@ import { DailyCollectStat, RegionCollectStat } from "@myhome/shared";
 import { PageHeader } from "../components/PageHeader";
 import { SectionCard } from "../components/SectionCard";
 import { StatCard } from "../components/StatCard";
-import { useBreakpoint } from "../useBreakpoint";
 import { formatNumber, formatPrice } from "../lib/format";
 import { useLocale } from "../lib/i18n";
 import { Database, MapPin, Calendar, ClipboardList, TrendingUp, BarChart2, Building2, ChevronRight } from "lucide-react";
@@ -33,9 +32,8 @@ import {
   tooltipContentStyle,
 } from "../components/charts/index.js";
 
-export function CollectPage() {
+export function CollectPage({ embedded = false }: { embedded?: boolean }) {
   const { t, locale } = useLocale();
-  const { isMobile } = useBreakpoint();
   const [periodTab, setPeriodTab] = useState<"recent30" | "all">("recent30");
   const [viewType, setViewType] = useState<"daily" | "monthly">("daily");
   const [chartData, setChartData] = useState<DailyCollectStat[]>([]);
@@ -155,81 +153,88 @@ export function CollectPage() {
     </div>
   );
 
+  const headerActions = (
+    <div className="flex flex-wrap items-center gap-2">
+      {/* 기간 필터 탭 (최근 30일 / 전체) */}
+      <div className="flex bg-alternative p-1 rounded-xl w-fit shadow-sm">
+        <button
+          onClick={() => {
+            setPeriodTab("recent30");
+            setSelectedDate(null);
+            setRegionData([]);
+          }}
+          className={`whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+            periodTab === "recent30"
+              ? "bg-elevated text-primary shadow-xs"
+              : "text-neutral hover:text-strong"
+          }`}
+        >
+          {t.periodRecent30}
+        </button>
+        <button
+          onClick={() => {
+            setPeriodTab("all");
+            setSelectedDate(null);
+            setRegionData([]);
+          }}
+          className={`whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+            periodTab === "all"
+              ? "bg-elevated text-primary shadow-xs"
+              : "text-neutral hover:text-strong"
+          }`}
+        >
+          {t.periodAll}
+        </button>
+      </div>
+
+      {/* 보기 방식 탭 (일자별 / 등록월별) */}
+      <div className="flex bg-alternative p-1 rounded-xl w-fit shadow-sm">
+        <button
+          onClick={() => {
+            setViewType("daily");
+            setSelectedDate(null);
+            setRegionData([]);
+          }}
+          className={`whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+            viewType === "daily"
+              ? "bg-elevated text-primary shadow-xs"
+              : "text-neutral hover:text-strong"
+          }`}
+        >
+          {t.dailyView}
+        </button>
+        <button
+          onClick={() => {
+            setViewType("monthly");
+            setSelectedDate(null);
+            setRegionData([]);
+          }}
+          className={`whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+            viewType === "monthly"
+              ? "bg-elevated text-primary shadow-xs"
+              : "text-neutral hover:text-strong"
+          }`}
+        >
+          {t.monthlyView}
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="space-y-6">
       {/* Title Header */}
-      <PageHeader
-        title={t.collectTitle}
-
-        icon={ClipboardList}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            {/* 기간 필터 탭 (최근 30일 / 전체) */}
-            <div className="flex bg-alternative p-1 rounded-xl w-fit shadow-sm">
-              <button
-                onClick={() => {
-                  setPeriodTab("recent30");
-                  setSelectedDate(null);
-                  setRegionData([]);
-                }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                  periodTab === "recent30"
-                    ? "bg-elevated text-primary shadow-xs"
-                    : "text-neutral hover:text-strong"
-                }`}
-              >
-                {t.periodRecent30}
-              </button>
-              <button
-                onClick={() => {
-                  setPeriodTab("all");
-                  setSelectedDate(null);
-                  setRegionData([]);
-                }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                  periodTab === "all"
-                    ? "bg-elevated text-primary shadow-xs"
-                    : "text-neutral hover:text-strong"
-                }`}
-              >
-                {t.periodAll}
-              </button>
-            </div>
-
-            {/* 보기 방식 탭 (일자별 / 등록월별) */}
-            <div className="flex bg-alternative p-1 rounded-xl w-fit shadow-sm">
-              <button
-                onClick={() => {
-                  setViewType("daily");
-                  setSelectedDate(null);
-                  setRegionData([]);
-                }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                  viewType === "daily"
-                    ? "bg-elevated text-primary shadow-xs"
-                    : "text-neutral hover:text-strong"
-                }`}
-              >
-                {t.dailyView}
-              </button>
-              <button
-                onClick={() => {
-                  setViewType("monthly");
-                  setSelectedDate(null);
-                  setRegionData([]);
-                }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                  viewType === "monthly"
-                    ? "bg-elevated text-primary shadow-xs"
-                    : "text-neutral hover:text-strong"
-                }`}
-              >
-                {t.monthlyView}
-              </button>
-            </div>
-          </div>
-        }
-      />
+      {!embedded ? (
+        <PageHeader
+          title={t.collectTitle}
+          icon={ClipboardList}
+          actions={headerActions}
+        />
+      ) : (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {headerActions}
+        </div>
+      )}
 
       {/* KPI 카드 3종 */}
       {chartData.length > 0 && (
@@ -254,9 +259,9 @@ export function CollectPage() {
       )}
 
       {/* Main Grid */}
-      <div className={`grid ${isMobile ? "grid-cols-1" : "grid-cols-12"} gap-6`}>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* 복합 차트 섹션 */}
-        <div className={isMobile ? "" : "col-span-8"}>
+        <div className="lg:col-span-8">
           <SectionCard
             title={viewType === "daily" ? t.dailyCollectChart : t.monthlyCollectChart}
             subtitle={selectedDate ? `${locale === "ko" ? (viewType === "daily" ? "선택일" : "선택월") : (viewType === "daily" ? "Date" : "Month")}: ${selectedDate}` : undefined}
@@ -346,7 +351,7 @@ export function CollectPage() {
         </div>
 
         {/* 지역별 상세 통계 섹션 */}
-        <div className={isMobile ? "" : "col-span-4"}>
+        <div className="lg:col-span-4">
           <SectionCard
             title={selectedDate ? `${selectedDate} ${viewType === "daily" ? t.selectedDateStats : t.selectedMonthStats}` : (viewType === "daily" ? t.selectedDateStats : t.selectedMonthStats)}
             right={<ClipboardList size={16} className="text-neutral" />}

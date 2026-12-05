@@ -54,10 +54,10 @@ export function AdminPage({ state, onChanged, initialTab = "collect" }: AdminPag
 
       {/* 탭 콘텐츠 */}
       <div className="pt-2">
-        {activeTab === "collect" && <CollectPage />}
-        {activeTab === "dbAdmin" && <DatabaseAdminPage />}
-        {activeTab === "allowedAccounts" && <AllowedAccountsPage />}
-        {activeTab === "activityLog" && <ActivityLogPage />}
+        {activeTab === "collect" && <CollectPage embedded />}
+        {activeTab === "dbAdmin" && <DatabaseAdminPage embedded />}
+        {activeTab === "allowedAccounts" && <AllowedAccountsPage embedded />}
+        {activeTab === "activityLog" && <ActivityLogPage embedded />}
       </div>
     </div>
   );

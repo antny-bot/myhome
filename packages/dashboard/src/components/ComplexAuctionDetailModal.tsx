@@ -81,7 +81,7 @@ export function ComplexAuctionDetailModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors"
+            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors shrink-0"
             aria-label={t.close || "Close"}
           >
             <X size={18} />
@@ -89,8 +89,8 @@ export function ComplexAuctionDetailModal({
         </div>
 
         {/* 단지 실거래 요약 바 */}
-        <div className="bg-slate-50 dark:bg-slate-800/50 px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="bg-slate-50 dark:bg-slate-800/50 px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-slate-500">
               {t.latestDealPrice}:{" "}
               <strong className="text-slate-900 dark:text-slate-100">

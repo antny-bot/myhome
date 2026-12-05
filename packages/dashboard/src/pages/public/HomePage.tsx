@@ -204,7 +204,7 @@ export function HomePage({ onNavigate, isAuthenticated }: HomePageProps) {
                   "MyHome은 Google API Services User Data Policy를 엄격히 준수합니다. 사용자의 인증 정보는 오직 로그인 및 맞춤 알림을 위해서만 사용되며, 제3자 제공, 판매 또는 AI 모델 학습에 일절 활용되지 않습니다."}
               </p>
             </div>
-            <div className="flex items-center gap-3 shrink-0 pt-2 sm:pt-0">
+            <div className="flex flex-wrap items-center gap-3 shrink-0 pt-2 sm:pt-0">
               <button
                 type="button"
                 onClick={() => onNavigate("privacy")}

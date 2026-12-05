@@ -101,7 +101,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {/* Toast viewport */}
       <div
         aria-live="polite"
-        className="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"
+        className="fixed inset-x-4 sm:inset-x-auto sm:right-4 top-[calc(1rem+env(safe-area-inset-top,0px))] z-[9999] flex flex-col gap-2 w-auto sm:w-full sm:max-w-sm pointer-events-none"
       >
         {toasts.map((toast) => {
           const Icon = iconMap[toast.type];
@@ -125,7 +125,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
-                className="shrink-0 text-assistive hover:text-strong p-1 rounded-md transition-colors"
+                className="shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center -mr-1 -mt-1 text-assistive hover:text-strong rounded-md transition-colors"
                 aria-label="닫기"
               >
                 <X size={14} />

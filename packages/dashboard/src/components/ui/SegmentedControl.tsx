@@ -25,13 +25,13 @@ export function SegmentedControl<T extends string | number>({
   disabled = false,
 }: SegmentedControlProps<T>) {
   const containerPadding = size === "sm" ? "p-0.5 gap-0.5" : "p-1 gap-1";
-  const itemSizes = size === "sm" ? "h-6 px-2.5 text-xs" : "h-8 px-3.5 text-sm";
+  const itemSizes = size === "sm" ? "min-h-[32px] px-2.5 text-xs" : "min-h-[36px] px-3.5 text-sm";
 
   return (
     <div
       role="group"
       className={classNames(
-        "inline-flex items-center bg-alternative rounded-lg border border-normal/50 select-none",
+        "inline-flex max-w-full overflow-x-auto scrollbar-none items-center bg-alternative rounded-lg border border-normal/50 select-none",
         containerPadding,
         disabled && "opacity-50 pointer-events-none",
         className
@@ -47,7 +47,7 @@ export function SegmentedControl<T extends string | number>({
             onClick={() => onChange(opt.value)}
             aria-pressed={isSelected}
             className={classNames(
-              "inline-flex items-center justify-center font-medium rounded-md transition-all duration-150 cursor-pointer",
+              "inline-flex shrink-0 whitespace-nowrap items-center justify-center font-medium rounded-md transition-all duration-150 cursor-pointer",
               "focus-visible:ring-2 focus-visible:ring-primary/40 focus:outline-none",
               itemSizes,
               isSelected
