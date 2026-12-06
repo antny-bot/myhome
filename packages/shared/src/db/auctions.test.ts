@@ -237,3 +237,19 @@ test("usage codes & region codes 캐시", () => {
   assert.equal(reg.sggCd, "117");
 });
 
+test("mapRowToAuction: DB에 저장된 <br/> 태그 조회 시 정리", () => {
+  const dirtyDocId = "B0002102024013005240011";
+  upsertAuction({
+    ...sampleAuction,
+    docid: dirtyDocId,
+    srnSaNo: "서울동부지방법원<br/>2024타경52400<br/>2024타경1594<br/>(중복)",
+    addrFull: "서울특별시 송파구<br />올림픽로 123",
+  });
+
+  const found = getAuctionByDocId(dirtyDocId);
+  assert.ok(found);
+  assert.equal(found.srnSaNo, "서울동부지방법원 2024타경52400 2024타경1594 (중복)");
+  assert.equal(found.caseNo, "서울동부지방법원 2024타경52400 2024타경1594 (중복)");
+  assert.equal(found.addrFull, "서울특별시 송파구 올림픽로 123");
+});
+

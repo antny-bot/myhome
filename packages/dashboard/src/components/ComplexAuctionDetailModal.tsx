@@ -2,6 +2,7 @@ import React from "react";
 import { ExternalLink, Gavel, Calendar, Building2, Phone, AlertCircle, TrendingDown } from "lucide-react";
 import type { AuctionWithMatch, RegionMapComplexItem } from "@myhome/shared";
 import { useLocale } from "../lib/i18n.js";
+import { stripHtmlBreaks } from "../lib/format.js";
 import { ResponsiveModal } from "./ui/ResponsiveModal.js";
 import { Button } from "./ui/Button.js";
 
@@ -119,17 +120,23 @@ export function ComplexAuctionDetailModal({
           ) : (
             <div className="space-y-3">
               {complexAuctions.map((item, idx) => {
-                const caseNumber = item.srnSaNo || item.caseNo || item.saNo || t.auctionCaseNoUnknown;
+                const caseNumber =
+                  stripHtmlBreaks(item.srnSaNo || item.caseNo || item.saNo) || t.auctionCaseNoUnknown;
                 const itemNo = item.maemulSer || item.itemNo;
                 const appraisalVal = item.appraisalAmt ?? item.appraisalPrice ?? null;
                 const failedCnt = item.failedCount ?? item.bidCount ?? 0;
                 const areaVal = item.areaM2 ?? (item.areaKey ? Number((item.areaKey / 100).toFixed(2)) : null);
-                const addrText =
+                const rawAddrText =
                   item.addrFull ||
                   item.address ||
                   [item.addrSido, item.addrSigu, item.addrDong, item.addrLotno].filter(Boolean).join(" ") ||
                   complex.regionName;
-                const telText = item.courtTel || item.contact;
+                const addrText = stripHtmlBreaks(rawAddrText);
+                const dongHoText = stripHtmlBreaks(item.dongHo);
+                const courtText = stripHtmlBreaks(item.courtName) || t.auctionCourt;
+                const deptText = stripHtmlBreaks(item.deptName);
+                const remarksText = stripHtmlBreaks(item.salePlace || item.remarks);
+                const telText = stripHtmlBreaks(item.courtTel || item.contact);
                 const linkHref = item.linkUrl || DEFAULT_COURT_AUCTION_URL;
 
                 const discountFromAppraisal =
@@ -177,7 +184,7 @@ export function ComplexAuctionDetailModal({
                       <Building2 size={13} className="text-assistive shrink-0" />
                       <span className="truncate max-w-full">
                         {addrText}
-                        {item.dongHo && !addrText.includes(item.dongHo) ? ` ${item.dongHo}` : ""}
+                        {dongHoText && !addrText.includes(dongHoText) ? ` ${dongHoText}` : ""}
                       </span>
                       {areaVal != null && (
                         <span className="text-[11px] px-1.5 py-0.5 rounded bg-primary-light text-primary shrink-0 font-medium tabular-nums">
@@ -228,8 +235,8 @@ export function ComplexAuctionDetailModal({
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span>{item.courtName || t.auctionCourt}</span>
-                        {item.deptName && <span>· {item.deptName}</span>}
+                        <span>{courtText}</span>
+                        {deptText && <span>· {deptText}</span>}
                         {telText && (
                           <span className="flex items-center gap-0.5 tabular-nums">
                             <Phone size={10} />
@@ -239,9 +246,9 @@ export function ComplexAuctionDetailModal({
                       </div>
                     </div>
 
-                    {(item.salePlace || item.remarks) && (
+                    {remarksText && (
                       <div className="text-[11px] text-neutral bg-alternative/70 p-2 rounded-lg">
-                        {item.salePlace || item.remarks}
+                        {remarksText}
                       </div>
                     )}
 

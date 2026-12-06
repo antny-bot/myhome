@@ -29,6 +29,7 @@ import type {
   ComplexSearchResult,
 } from "../../../types.js";
 import { useLocale } from "../../../lib/i18n.js";
+import { stripHtmlBreaks } from "../../../lib/format.js";
 import { BentoGrid, BentoItem, ScrollSentinel } from "../../../components/common/index.js";
 import { CardListSkeleton, useToast } from "../../../components/ui/index.js";
 import { useInfiniteSlice } from "../../../hooks/useInfiniteSlice.js";
@@ -351,14 +352,14 @@ export function DbAuctionTab() {
                     <div className="space-y-1 flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs font-black text-strong">
-                          {item.srnSaNo || item.caseNo || item.saNo || docid}
+                          {stripHtmlBreaks(item.srnSaNo || item.caseNo || item.saNo) || docid}
                         </span>
                         {item.maemulSer && (
                           <span className="text-[10px] px-1.5 py-0.2 rounded bg-alternative text-neutral">
                             {t.auctionItemNo.replace("{no}", String(item.maemulSer))}
                           </span>
                         )}
-                        <span className="text-[10px] text-neutral">{item.courtName}</span>
+                        <span className="text-[10px] text-neutral">{stripHtmlBreaks(item.courtName)}</span>
                         {item.saleDate && (
                           <span className="text-[10px] text-rose-500 font-bold flex items-center gap-0.5">
                             <Calendar size={10} />
@@ -370,7 +371,7 @@ export function DbAuctionTab() {
                       <div className="text-xs text-strong flex items-center gap-1.5 flex-wrap">
                         <Building2 size={12} className="text-neutral shrink-0" />
                         <span className="font-semibold">
-                          {item.buldName || item.addrFull || item.address || t.auctionAddressUnknown}
+                          {stripHtmlBreaks(item.buldName || item.addrFull || item.address) || t.auctionAddressUnknown}
                         </span>
                         {areaVal != null && (
                           <span className="text-[10px] px-1.5 py-0.2 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">

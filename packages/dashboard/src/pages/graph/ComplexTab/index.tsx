@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Home, Gavel } from "lucide-react";
 import { useLocale } from "../../../lib/i18n.js";
+import { stripHtmlBreaks } from "../../../lib/format.js";
 import type { ComplexTabProps } from "./types.js";
 import { useComplexData } from "./useComplexData.js";
 import { ComplexHeaderCard } from "./ComplexHeaderCard.js";
@@ -112,7 +113,7 @@ export function ComplexTab(props: ComplexTabProps) {
                 )}
               </div>
               <p className="text-[11px] text-neutral tabular-nums">
-                {auctions[0]?.srnSaNo || auctions[0]?.saNo}
+                {stripHtmlBreaks(auctions[0]?.srnSaNo || auctions[0]?.saNo)}
                 {auctions[0]?.saleDate ? ` · ${t.auctionSaleDate}: ${auctions[0].saleDate}` : ""}
               </p>
             </div>

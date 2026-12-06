@@ -290,6 +290,15 @@ export function upsertAuctions(records: AuctionRecord[]): void {
 const COURT_AUCTION_SEARCH_URL =
   "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml&pgjId=151F00";
 
+function cleanAuctionText(val: unknown): string | null {
+  if (val == null) return null;
+  const cleaned = String(val)
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned || null;
+}
+
 /**
  * DB row -> AuctionRecord 매핑
  */
@@ -300,31 +309,43 @@ function mapRowToAuction(row: any): AuctionWithMatch {
   const failedCount = row.failed_count != null ? Number(row.failed_count) : null;
   const areaM2 = row.area_m2 != null ? Number(row.area_m2) : null;
   const areaKey = row.area_key != null ? Number(row.area_key) : null;
+  const srnSaNo = cleanAuctionText(row.srn_sa_no) ?? "";
+  const courtName = cleanAuctionText(row.court_name);
+  const deptName = cleanAuctionText(row.dept_name);
+  const addrFull = cleanAuctionText(row.addr_full);
+  const buldName = cleanAuctionText(row.buld_name);
+  const dongHo = cleanAuctionText(row.dong_ho);
+  const salePlace = cleanAuctionText(row.sale_place);
+  const fallbackAddr =
+    [row.addr_sido, row.addr_sigu, row.addr_dong, row.addr_lotno]
+      .map((v) => cleanAuctionText(v))
+      .filter(Boolean)
+      .join(" ") || null;
 
   return {
     docid: row.docid,
     boCd: row.bo_cd,
     saNo: row.sa_no,
-    srnSaNo: row.srn_sa_no,
+    srnSaNo,
     maemulSer: row.maemul_ser,
     mokmulSer: row.mokmul_ser,
     lawdCode: row.lawd_code,
-    courtName: row.court_name,
-    deptName: row.dept_name,
-    courtTel: row.court_tel,
+    courtName,
+    deptName,
+    courtTel: cleanAuctionText(row.court_tel),
     usageL: row.usage_l,
     usageM: row.usage_m,
     usageS: row.usage_s,
-    usageName: row.usage_name,
-    addrSido: row.addr_sido,
-    addrSigu: row.addr_sigu,
-    addrDong: row.addr_dong,
-    addrLotno: row.addr_lotno,
-    addrRoad: row.addr_road,
-    addrBuldNo: row.addr_buld_no,
-    addrFull: row.addr_full,
-    buldName: row.buld_name,
-    dongHo: row.dong_ho,
+    usageName: cleanAuctionText(row.usage_name),
+    addrSido: cleanAuctionText(row.addr_sido),
+    addrSigu: cleanAuctionText(row.addr_sigu),
+    addrDong: cleanAuctionText(row.addr_dong),
+    addrLotno: cleanAuctionText(row.addr_lotno),
+    addrRoad: cleanAuctionText(row.addr_road),
+    addrBuldNo: cleanAuctionText(row.addr_buld_no),
+    addrFull,
+    buldName,
+    dongHo,
     areaM2,
     areaKey,
     appraisalAmt,
@@ -333,7 +354,7 @@ function mapRowToAuction(row: any): AuctionWithMatch {
     failedCount,
     saleDate: row.sale_date,
     saleTime: row.sale_time,
-    salePlace: row.sale_place,
+    salePlace,
     statusCd: row.status_cd,
     progressCd: row.progress_cd,
     bidTypeCd: row.bid_type_cd,
@@ -347,15 +368,15 @@ function mapRowToAuction(row: any): AuctionWithMatch {
     lastSeenAt: row.last_seen_at,
     closedAt: row.closed_at,
     // Convenience & UI aliases
-    caseNo: row.srn_sa_no || row.sa_no || null,
+    caseNo: srnSaNo || row.sa_no || null,
     itemNo: row.maemul_ser || null,
     appraisalPrice: appraisalAmt,
     bidCount: failedCount,
-    address: row.addr_full || [row.addr_sido, row.addr_sigu, row.addr_dong, row.addr_lotno].filter(Boolean).join(" ") || null,
-    contact: row.court_tel || null,
+    address: addrFull || fallbackAddr,
+    contact: cleanAuctionText(row.court_tel),
     linkUrl: COURT_AUCTION_SEARCH_URL,
     status: row.status_cd === "01" ? "진행" : row.status_cd,
-    remarks: row.sale_place || null,
+    remarks: salePlace,
     complexId: row.match_complex_id ?? null,
     complexName: row.match_complex_name ?? null,
     matchMethod: row.match_method ?? null,

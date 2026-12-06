@@ -49,13 +49,27 @@ export function formatSaleTime(rawTime?: string | null): string | null {
 }
 
 /**
+ * 대법원 API 문자열 내 <br/> 등 HTML 줄바꿈 태그 및 연속 공백을 정리합니다.
+ * 예: "서울동부지방법원<br/>2024타경52400<br/>2024타경1594<br/>(중복)"
+ *   -> "서울동부지방법원 2024타경52400 2024타경1594 (중복)"
+ */
+export function cleanAuctionText(val: unknown): string | null {
+  if (val == null) return null;
+  const cleaned = String(val)
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned || null;
+}
+
+/**
  * 대법원 법원경매 원본 검색 결과 아이템을 정규화된 AuctionRecord 로 변환합니다.
  */
 export function normalizeAuctionItem(item: Record<string, any>, now = new Date().toISOString()): AuctionRecord {
   const docid = String(item.docid || "");
   const boCd = String(item.bo_cd ?? item.boCd ?? "");
   const saNo = String(item.sa_no ?? item.saNo ?? "");
-  const srnSaNo = String(item.srn_sa_no ?? item.printCsNo ?? "");
+  const srnSaNo = cleanAuctionText(item.srn_sa_no ?? item.printCsNo) ?? "";
   const maemulSer = String(item.maemulSer ?? item.maemul_ser ?? "1");
   const mokmulSer = String(item.mokmulSer ?? item.mokmul_ser ?? "1");
 
@@ -64,25 +78,25 @@ export function normalizeAuctionItem(item: Record<string, any>, now = new Date()
   const siguCd = String(item.daepyoSiguCd ?? "").trim();
   const lawdCode = sidoCd && siguCd ? `${sidoCd}${siguCd}` : null;
 
-  const courtName = item.jiwonNm ? String(item.jiwonNm).trim() : null;
-  const deptName = item.jpDeptNm ? String(item.jpDeptNm).trim() : null;
-  const courtTel = item.tel ? String(item.tel).trim() : null;
+  const courtName = cleanAuctionText(item.jiwonNm);
+  const deptName = cleanAuctionText(item.jpDeptNm);
+  const courtTel = cleanAuctionText(item.tel);
 
   const usageL = item.lclsUtilCd ? String(item.lclsUtilCd).trim() : null;
   const usageM = item.mclsUtilCd ? String(item.mclsUtilCd).trim() : null;
   const usageS = item.sclsUtilCd ? String(item.sclsUtilCd).trim() : null;
-  const usageName = item.dspslUsgNm ? String(item.dspslUsgNm).trim() : null;
+  const usageName = cleanAuctionText(item.dspslUsgNm);
 
-  const addrSido = item.hjguSido ? String(item.hjguSido).trim() : null;
-  const addrSigu = item.hjguSigu ? String(item.hjguSigu).trim() : null;
-  const addrDong = item.hjguDong ? String(item.hjguDong).trim() : null;
-  const addrLotno = item.daepyoLotno ? String(item.daepyoLotno).trim() : null;
-  const addrRoad = item.rdNm ?? item.rd1Nm ? String(item.rdNm ?? item.rd1Nm).trim() : null;
-  const addrBuldNo = item.buldNo ? String(item.buldNo).trim() : null;
-  const addrFull = item.printSt ? String(item.printSt).trim() : null;
+  const addrSido = cleanAuctionText(item.hjguSido);
+  const addrSigu = cleanAuctionText(item.hjguSigu);
+  const addrDong = cleanAuctionText(item.hjguDong);
+  const addrLotno = cleanAuctionText(item.daepyoLotno);
+  const addrRoad = cleanAuctionText(item.rdNm ?? item.rd1Nm);
+  const addrBuldNo = cleanAuctionText(item.buldNo);
+  const addrFull = cleanAuctionText(item.printSt);
 
-  const buldName = item.buldNm ? String(item.buldNm).trim() : null;
-  const dongHo = item.buldList ? String(item.buldList).trim() : null;
+  const buldName = cleanAuctionText(item.buldNm);
+  const dongHo = cleanAuctionText(item.buldList);
 
   // 면적 파싱
   const areaM2 = parseAreaM2(item.areaList) ?? parseAreaM2(item.minArea) ?? parseAreaM2(item.maxArea);
@@ -107,7 +121,7 @@ export function normalizeAuctionItem(item: Record<string, any>, now = new Date()
 
   const saleDate = formatSaleDate(item.maeGiil);
   const saleTime = formatSaleTime(item.maeHh1);
-  const salePlace = item.maePlace ? String(item.maePlace).trim() : null;
+  const salePlace = cleanAuctionText(item.maePlace);
 
   const statusCd = String(item.mulStatcd ?? "01");
   const progressCd = item.jinstatCd ? String(item.jinstatCd).trim() : null;

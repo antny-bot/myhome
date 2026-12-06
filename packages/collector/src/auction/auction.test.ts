@@ -152,6 +152,18 @@ test("normalize: PoC 실측 fixture 2건 정규화 검증", () => {
   assert.equal(bundangRecord.minPrice, 2980000000);
   assert.equal(bundangRecord.failedCount, 0);
   assert.equal(bundangRecord.saleDate, "2026-12-07");
+
+  // 중복사건 <br/> 태그 포함 케이스
+  const dupCaseRecord = normalizeAuctionItem({
+    docid: "B0002102024013005240011",
+    boCd: "B000210",
+    saNo: "20240130052400",
+    printCsNo: "서울동부지방법원<br/>2024타경52400<br/>2024타경1594<br/>(중복)",
+    printSt: "서울특별시 송파구<br>올림픽로 123",
+    mulJinYn: "Y",
+  });
+  assert.equal(dupCaseRecord.srnSaNo, "서울동부지방법원 2024타경52400 2024타경1594 (중복)");
+  assert.equal(dupCaseRecord.addrFull, "서울특별시 송파구 올림픽로 123");
 });
 
 test("client: ipcheck: false 감지 시 BlockedError throw", async () => {

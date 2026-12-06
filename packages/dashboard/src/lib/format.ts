@@ -104,3 +104,14 @@ export function formatPercent(rate?: number | null): string {
   const sign = rate > 0 ? "+" : "";
   return `${sign}${rate.toFixed(1)}%`;
 }
+
+/**
+ * 대법원 API 등 외부 문자열에 포함된 <br/> HTML 줄바꿈 태그를 공백으로 정리
+ */
+export function stripHtmlBreaks(value?: string | null): string {
+  if (!value) return "";
+  return value
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
