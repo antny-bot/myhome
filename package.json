@@ -1,6 +1,6 @@
 {
   "name": "myhome-monorepo",
-  "version": "0.6.4",
+  "version": "0.7.0",
   "private": true,
   "engines": {
     "node": ">=22.12.0"
@@ -20,7 +20,6 @@
     "test:collector": "npm run test --workspace=packages/collector",
     "test:dashboard": "npm run test --workspace=packages/dashboard",
     "test": "npm run test:shared && npm run test:collector && npm run test:dashboard",
-
     "check:i18n": "node --import tsx scripts/check-i18n.ts"
   },
   "devDependencies": {
