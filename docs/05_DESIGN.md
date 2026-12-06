@@ -166,3 +166,18 @@
   - iOS 가이드 모달: 사파리 공유 버튼 → "홈 화면에 추가" 3단계 직관적 안내.
   - `PWAInstallButton`: 사이드바 프로필 메뉴 및 전체 메뉴 드로어 내 상시 설치 및 실행 상태 배지 제공.
 
+## 10. 반응형·오버레이·점진적 노출 규격 (v0.6.x UI Overhaul)
+
+- **3단계 반응형 브레이크포인트 (`useBreakpoint()`)**:
+  - `isMobile` (`< 768px`), `isTablet` (`768px ~ 1023px`), `isDesktop` (`>= 1024px`), `isWide` (`>= 1280px`).
+  - `BentoGrid` / `BentoItem`을 통해 `md`(1~6) / `lg`(1~12) 컬럼을 분리 지정한다.
+- **통합 오버레이 (`ResponsiveModal`)**:
+  - 모바일(`isMobile`)에서는 `BottomSheet`, 태블릿·데스크톱에서는 중앙 `Modal`로 자동 전환되며 모든 오버레이는 `createPortal(..., document.body)` + `z-50`/`z-[55]`를 준수한다.
+  - 파괴적 확인은 브라우저 네이티브 `confirm`/`alert`/`prompt` 대신 `ConfirmDialog`(필요 시 `requireConfirmText` 텍스트 검증 포함)와 `useToast()`를 사용한다.
+- **스켈레톤 & 스태거 모션**:
+  - 초기 로딩 시 `StatCardSkeleton`, `ChartSkeleton`, `TableRowsSkeleton`, `CardListSkeleton`, `AppShellSkeleton`으로 레이아웃 밀림(CLS)과 빈 화면 깜빡임을 방지한다.
+  - 카드·그리드·목록 진입 시 `.animate-stagger-in` + `--stagger-idx`(최대 12)를 적용하고 `prefers-reduced-motion: reduce`를 준수한다.
+- **무한 스크롤 슬라이싱 (`useInfiniteSlice` + `ScrollSentinel`)**:
+  - 대량 테이블·목록은 페이지네이션 바 대신 `useInfiniteSlice`와 `IntersectionObserver` 기반 `ScrollSentinel`로 점진적 렌더링한다.
+- **정보 위계 다이어트 (Progressive Disclosure)**:
+  - 핵심 요약 KPI·차트·목록만 즉시 노출하고, 저빈도 상세 필터·대형 생성 폼·관리자 인프라 설정(시스템 API 키, 수동 좌표 지도, 모바일 스키마 트리/로그 필터)은 `ResponsiveModal` 또는 `BottomSheet`로 분리한다.
