@@ -31,7 +31,7 @@ export function AlertHistorySection({
       }
     >
       {isOpen ? (
-        <div className="space-y-4 animate-in fade-in duration-200">
+        <div className="space-y-4 animate-fade-in">
           {notifications.slice(0, 4).map((item) => {
             let statusText: string = t.alertSuccess;
             let statusColor = "bg-primary-50/50 text-primary border border-primary-200/30";

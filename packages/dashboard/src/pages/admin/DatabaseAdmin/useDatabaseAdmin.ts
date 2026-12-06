@@ -7,11 +7,13 @@ import {
   loadAdminDbTables,
   searchComplexNames,
 } from "../../../api.js";
+import { useToast } from "../../../components/ui/index.js";
 import type { RegionSearchResult } from "../../../types.js";
 import type { QueryResult, SchemaInfo } from "./types.js";
 import { useAdminGeocoding } from "./useAdminGeocoding.js";
 
 export function useDatabaseAdmin() {
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState<"sql" | "geocode" | "manage" | "auction">(() => {
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get("tab");
@@ -56,6 +58,7 @@ export function useDatabaseAdmin() {
   const [resultFilter, setResultFilter] = useState<string>("");
   const [isWrapText, setIsWrapText] = useState<boolean>(false);
   const [selectedRowDetail, setSelectedRowDetail] = useState<Record<string, any> | null>(null);
+  const [writeConfirmOpen, setWriteConfirmOpen] = useState(false);
 
   async function loadSchemaData() {
     setLoadingSchema(true);
@@ -77,16 +80,7 @@ export function useDatabaseAdmin() {
     void loadSchemaData();
   }, []);
 
-  async function handleExecute() {
-    if (!sql.trim()) return;
-    const isWrite = /\b(INSERT|UPDATE|DELETE|REPLACE|ALTER|CREATE)\b/i.test(sql);
-    let confirmWrite = false;
-    if (isWrite) {
-      if (!window.confirm("데이터를 변경하는 쓰기 쿼리입니다. 정말 실행하시겠습니까?")) {
-        return;
-      }
-      confirmWrite = true;
-    }
+  async function runQuery(confirmWrite: boolean) {
     setExecuting(true);
     setQueryError("");
     setQueryResult(null);
@@ -99,6 +93,21 @@ export function useDatabaseAdmin() {
     } finally {
       setExecuting(false);
     }
+  }
+
+  async function handleExecute() {
+    if (!sql.trim()) return;
+    const isWrite = /\b(INSERT|UPDATE|DELETE|REPLACE|ALTER|CREATE)\b/i.test(sql);
+    if (isWrite) {
+      setWriteConfirmOpen(true);
+      return;
+    }
+    await runQuery(false);
+  }
+
+  async function confirmExecuteWrite() {
+    setWriteConfirmOpen(false);
+    await runQuery(true);
   }
 
   function injectTemplate(query: string) {
@@ -163,63 +172,80 @@ export function useDatabaseAdmin() {
     return () => clearTimeout(timer);
   }, [complexQuery]);
 
-  const handleDeleteRegion = async () => {
+  const [deleteRegionConfirmOpen, setDeleteRegionConfirmOpen] = useState(false);
+  const [deleteComplexConfirmTarget, setDeleteComplexConfirmTarget] = useState<string | null>(null);
+  const [clearDbConfirmOpen, setClearDbConfirmOpen] = useState(false);
+  const [managingLoading, setManagingLoading] = useState(false);
+
+  const handleDeleteRegion = () => {
     if (!deleteRegion) {
-      alert("삭제할 지역을 검색하여 선택해 주세요.");
+      toast.warning("삭제할 지역을 검색하여 선택해 주세요.");
       return;
     }
-    const regionName = deleteRegion.displayName;
-    const confirmMsg = `정말 '${regionName}' (${deleteRegion.lawdCode}) 지역의 모든 실거래 및 수집 설정을 완전히 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`;
-    if (!confirm(confirmMsg)) return;
+    setDeleteRegionConfirmOpen(true);
+  };
 
+  const confirmDeleteRegion = async () => {
+    if (!deleteRegion) return;
+    const regionName = deleteRegion.displayName;
+    setManagingLoading(true);
     try {
       await deleteDbRegion(deleteRegion.lawdCode);
-      alert(`'${regionName}' 지역 데이터가 성공적으로 삭제되었습니다.`);
+      toast.success(`'${regionName}' 지역 데이터가 성공적으로 삭제되었습니다.`);
       setDeleteRegion(null);
       setDeleteRegionName("");
+      setDeleteRegionConfirmOpen(false);
       void loadSchemaData();
     } catch (err: any) {
-      alert(`삭제 실패: ${err.message || "오류가 발생했습니다."}`);
+      toast.error(`삭제 실패: ${err.message || "오류가 발생했습니다."}`);
+    } finally {
+      setManagingLoading(false);
     }
   };
 
-  const handleDeleteComplex = async (complexName: string) => {
+  const handleDeleteComplex = (complexName: string) => {
     if (!complexName.trim()) {
-      alert("삭제할 단지명을 입력하거나 선택해 주세요.");
+      toast.warning("삭제할 단지명을 입력하거나 선택해 주세요.");
       return;
     }
-    const confirmMsg = `정말 '${complexName}' 단지의 모든 실거래 데이터를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`;
-    if (!confirm(confirmMsg)) return;
+    setDeleteComplexConfirmTarget(complexName.trim());
+  };
 
+  const confirmDeleteComplex = async () => {
+    if (!deleteComplexConfirmTarget) return;
+    setManagingLoading(true);
     try {
-      await deleteDbComplex(complexName);
-      alert(`'${complexName}' 단지 데이터가 성공적으로 삭제되었습니다.`);
+      await deleteDbComplex(deleteComplexConfirmTarget);
+      toast.success(`'${deleteComplexConfirmTarget}' 단지 데이터가 성공적으로 삭제되었습니다.`);
       setComplexQuery("");
       setShowComplexDropdown(false);
+      setDeleteComplexConfirmTarget(null);
       void loadSchemaData();
     } catch (err: any) {
-      alert(`삭제 실패: ${err.message || "오류가 발생했습니다."}`);
+      toast.error(`삭제 실패: ${err.message || "오류가 발생했습니다."}`);
+    } finally {
+      setManagingLoading(false);
     }
   };
 
-  const handleClearAllDatabase = async () => {
-    const input = prompt(
-      "경고: 데이터베이스 내 모든 실거래, 단지, 통계 데이터가 영구적으로 삭제됩니다!\n진행하시려면 '초기화'를 입력해 주세요."
-    );
-    if (input !== "초기화") {
-      alert("입력값이 일치하지 않아 데이터베이스 초기화가 취소되었습니다.");
-      return;
-    }
+  const handleClearAllDatabase = () => {
+    setClearDbConfirmOpen(true);
+  };
 
+  const confirmClearAllDatabase = async () => {
+    setManagingLoading(true);
     try {
       await clearDatabase();
-      alert("데이터베이스 전체 초기화가 완료되었습니다.");
+      toast.success("데이터베이스 전체 초기화가 완료되었습니다.");
       setDeleteRegion(null);
       setDeleteRegionName("");
       setComplexQuery("");
+      setClearDbConfirmOpen(false);
       void loadSchemaData();
     } catch (err: any) {
-      alert(`초기화 실패: ${err.message || "오류가 발생했습니다."}`);
+      toast.error(`초기화 실패: ${err.message || "오류가 발생했습니다."}`);
+    } finally {
+      setManagingLoading(false);
     }
   };
 
@@ -244,7 +270,10 @@ export function useDatabaseAdmin() {
     setIsWrapText,
     selectedRowDetail,
     setSelectedRowDetail,
+    writeConfirmOpen,
+    setWriteConfirmOpen,
     handleExecute,
+    confirmExecuteWrite,
     handleQueryTableDirect,
     injectTemplate,
     // Geocode (forwarded from useAdminGeocoding)
@@ -262,8 +291,18 @@ export function useDatabaseAdmin() {
     setActiveAptIndex,
     filteredApartments,
     searchingComplexes,
+    managingLoading,
     handleDeleteRegion,
+    confirmDeleteRegion,
+    deleteRegionConfirmOpen,
+    setDeleteRegionConfirmOpen,
     handleDeleteComplex,
+    confirmDeleteComplex,
+    deleteComplexConfirmTarget,
+    setDeleteComplexConfirmTarget,
     handleClearAllDatabase,
+    confirmClearAllDatabase,
+    clearDbConfirmOpen,
+    setClearDbConfirmOpen,
   };
 }

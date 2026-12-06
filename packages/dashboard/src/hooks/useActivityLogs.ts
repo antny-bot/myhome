@@ -9,6 +9,7 @@ export function useActivityLogs(initialLimit: number = 15) {
   const [stats, setStats] = useState<ActivityStats | null>(null);
 
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loadingStats, setLoadingStats] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -45,9 +46,14 @@ export function useActivityLogs(initialLimit: number = 15) {
     }
   }, []);
 
-  // 로그 리스트 조회
+  // 로그 리스트 조회 (page === 1이면 교체, page > 1이면 누적)
   const loadLogs = useCallback(async () => {
-    setLoading(true);
+    const isInitial = page === 1;
+    if (isInitial) {
+      setLoading(true);
+    } else {
+      setLoadingMore(true);
+    }
     setErrorMsg("");
     try {
       const offset = (page - 1) * limit;
@@ -58,13 +64,14 @@ export function useActivityLogs(initialLimit: number = 15) {
         activityType: filterType || undefined,
         date: filterDate || undefined,
       });
-      setLogs(data.logs);
+      setLogs((prev) => (isInitial ? data.logs : [...prev, ...data.logs]));
       setTotal(data.total);
     } catch (err: any) {
       console.error("Failed to load activity logs:", err);
       setErrorMsg(err.message || "로그 데이터를 불러오지 못했습니다.");
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   }, [page, limit, debouncedUser, filterType, filterDate]);
 
@@ -78,8 +85,12 @@ export function useActivityLogs(initialLimit: number = 15) {
 
   const handleRefresh = useCallback(() => {
     void loadStats();
-    void loadLogs();
-  }, [loadStats, loadLogs]);
+    if (page === 1) {
+      void loadLogs();
+    } else {
+      setPage(1);
+    }
+  }, [loadStats, loadLogs, page]);
 
   const handleDateClick = useCallback((clickedDate: string) => {
     if (!clickedDate) return;
@@ -88,12 +99,20 @@ export function useActivityLogs(initialLimit: number = 15) {
   }, []);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
+  const hasMore = logs.length < total;
+
+  const loadMore = useCallback(() => {
+    if (!loading && !loadingMore && hasMore) {
+      setPage((prev) => prev + 1);
+    }
+  }, [loading, loadingMore, hasMore]);
 
   return {
     logs,
     total,
     stats,
     loading,
+    loadingMore,
     loadingStats,
     errorMsg,
     filterUser,
@@ -106,6 +125,8 @@ export function useActivityLogs(initialLimit: number = 15) {
     setPage,
     limit,
     totalPages,
+    hasMore,
+    loadMore,
     selectedPayload,
     setSelectedPayload,
     handleRefresh,

@@ -1,6 +1,15 @@
-import React, { useMemo } from "react";
-import { AlertCircle, CheckCircle2, Database, Play, RefreshCw, Search, WrapText, X } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { AlertCircle, CheckCircle2, Database, Play, RefreshCw, Search, Table2, WrapText, X } from "lucide-react";
 import { SectionCard } from "../../../components/SectionCard.js";
+import { ScrollSentinel } from "../../../components/common/index.js";
+import {
+  Button,
+  ConfirmDialog,
+  ResponsiveModal,
+  TableRowsSkeleton,
+  CardListSkeleton,
+} from "../../../components/ui/index.js";
+import { useInfiniteSlice } from "../../../hooks/useInfiniteSlice.js";
 import { classNames } from "../../../lib/format.js";
 import { useLocale } from "../../../lib/i18n.js";
 import { useBreakpoint } from "../../../useBreakpoint.js";
@@ -25,7 +34,10 @@ interface DbSqlConsoleTabProps {
   setIsWrapText: React.Dispatch<React.SetStateAction<boolean>>;
   selectedRowDetail: Record<string, any> | null;
   setSelectedRowDetail: (row: Record<string, any> | null) => void;
+  writeConfirmOpen: boolean;
+  setWriteConfirmOpen: (open: boolean) => void;
   handleExecute: () => Promise<void>;
+  confirmExecuteWrite: () => Promise<void>;
   handleQueryTableDirect: (tableName: string) => Promise<void>;
   injectTemplate: (query: string) => void;
 }
@@ -49,13 +61,17 @@ export function DbSqlConsoleTab(props: DbSqlConsoleTabProps) {
     setIsWrapText,
     selectedRowDetail,
     setSelectedRowDetail,
+    writeConfirmOpen,
+    setWriteConfirmOpen,
     handleExecute,
+    confirmExecuteWrite,
     handleQueryTableDirect,
     injectTemplate,
   } = props;
 
   const { t } = useLocale();
-  const { isMobile } = useBreakpoint();
+  const { isMobile, isDesktop } = useBreakpoint();
+  const [schemaModalOpen, setSchemaModalOpen] = useState(false);
 
   const resultHeaders =
     queryResult?.rows && queryResult.rows.length > 0 ? Object.keys(queryResult.rows[0]) : [];
@@ -69,101 +85,116 @@ export function DbSqlConsoleTab(props: DbSqlConsoleTabProps) {
     );
   }, [queryResult?.rows, resultFilter]);
 
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 xl:grid-cols-[280px_1fr] gap-6 items-start">
-        {/* 좌측: 스키마 트리 */}
-        <div className="min-w-0">
-          <SectionCard
-            title={t.tablesList}
-            right={
+  const {
+    visibleItems: visibleRows,
+    hasMore: hasMoreRows,
+    loadMore: loadMoreRows,
+  } = useInfiniteSlice(filteredRows, { initialCount: 50, step: 50 });
+
+  const renderSchemaContent = () => {
+    if (loadingSchema && tables.length === 0) {
+      return <CardListSkeleton count={3} />;
+    }
+    if (tables.length === 0) {
+      return <p className="text-xs text-neutral py-4 text-center">테이블이 존재하지 않습니다.</p>;
+    }
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-1.5 max-h-[160px] overflow-y-auto p-1 border border-normal rounded-lg bg-alternative/20">
+          {tables.map((tbl) => (
+            <button
+              key={tbl}
+              type="button"
+              onClick={() => setSelectedTable(tbl)}
+              className={classNames(
+                "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all border",
+                selectedTable === tbl
+                  ? "bg-primary text-white border-primary shadow-sm"
+                  : "bg-elevated border-normal text-strong hover:bg-alternative"
+              )}
+            >
+              <Database className="h-3 w-3" />
+              <span>{tbl}</span>
+            </button>
+          ))}
+        </div>
+
+        {selectedTable && schemas[selectedTable] && (
+          <div className="border-t border-normal/50 pt-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-bold text-assistive tracking-wide uppercase">
+                {t.schemaInfo}: {selectedTable}
+              </p>
               <button
                 type="button"
-                onClick={() => void loadSchemaData()}
-                disabled={loadingSchema}
-                className="p-1 rounded hover:bg-alternative text-neutral hover:text-strong transition-colors"
-                title="테이블 및 스키마 새로고침"
+                onClick={() => {
+                  setSchemaModalOpen(false);
+                  void handleQueryTableDirect(selectedTable);
+                }}
+                className="text-[10px] text-primary font-bold hover:underline flex items-center gap-0.5"
               >
-                <RefreshCw className={classNames("h-3.5 w-3.5", loadingSchema ? "animate-spin" : "")} />
+                <Play className="h-2.5 w-2.5" /> 20건 조회
               </button>
-            }
-          >
-            {loadingSchema && tables.length === 0 ? (
-              <div className="flex items-center justify-center py-8 text-neutral">
-                <RefreshCw className="h-5 w-5 animate-spin" />
-              </div>
-            ) : tables.length === 0 ? (
-              <p className="text-xs text-neutral py-4 text-center">테이블이 존재하지 않습니다.</p>
-            ) : (
-              <div className="space-y-4">
-                <div className="flex flex-wrap gap-1.5 max-h-[160px] overflow-y-auto p-1 border border-normal rounded-lg bg-alternative/20">
-                  {tables.map((tbl) => (
-                    <button
-                      key={tbl}
-                      type="button"
-                      onClick={() => setSelectedTable(tbl)}
-                      className={classNames(
-                        "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all border",
-                        selectedTable === tbl
-                          ? "bg-primary text-white border-primary shadow-sm"
-                          : "bg-elevated border-normal text-strong hover:bg-alternative"
-                      )}
+            </div>
+            <div className="overflow-x-auto max-h-[190px] overflow-y-auto border border-normal rounded-lg bg-alternative/10">
+              <table className="w-full text-[11px] leading-normal border-collapse">
+                <thead className="sticky top-0 z-10">
+                  <tr className="border-b border-normal text-left text-neutral">
+                    <th className="sticky top-0 z-10 px-2.5 py-1.5 font-bold bg-alternative border-b border-normal">
+                      컬럼명
+                    </th>
+                    <th className="sticky top-0 z-10 px-2.5 py-1.5 font-bold bg-alternative border-b border-normal">
+                      타입
+                    </th>
+                    <th className="sticky top-0 z-10 px-2.5 py-1.5 font-bold text-center bg-alternative border-b border-normal">
+                      PK
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {schemas[selectedTable].map((col) => (
+                    <tr
+                      key={col.cid}
+                      className="border-b border-normal/30 last:border-b-0 hover:bg-alternative/30"
                     >
-                      <Database className="h-3 w-3" />
-                      <span>{tbl}</span>
-                    </button>
+                      <td className="px-2.5 py-1.5 font-semibold text-strong">{col.name}</td>
+                      <td className="px-2.5 py-1.5 text-neutral">{col.type}</td>
+                      <td className="px-2.5 py-1.5 text-center font-bold text-primary">{col.pk ? "✓" : ""}</td>
+                    </tr>
                   ))}
-                </div>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
 
-                {selectedTable && schemas[selectedTable] && (
-                  <div className="border-t border-normal/50 pt-3 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold text-assistive tracking-wide uppercase">
-                        {t.schemaInfo}: {selectedTable}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => void handleQueryTableDirect(selectedTable)}
-                        className="text-[10px] text-primary font-bold hover:underline flex items-center gap-0.5"
-                      >
-                        <Play className="h-2.5 w-2.5" /> 20건 조회
-                      </button>
-                    </div>
-                    <div className="overflow-x-auto max-h-[190px] overflow-y-auto border border-normal rounded-lg bg-alternative/10">
-                      <table className="w-full text-[11px] leading-normal border-collapse">
-                        <thead className="sticky top-0 z-10">
-                          <tr className="border-b border-normal text-left text-neutral">
-                            <th className="sticky top-0 z-10 px-2.5 py-1.5 font-bold bg-alternative border-b border-normal">
-                              컬럼명
-                            </th>
-                            <th className="sticky top-0 z-10 px-2.5 py-1.5 font-bold bg-alternative border-b border-normal">
-                              타입
-                            </th>
-                            <th className="sticky top-0 z-10 px-2.5 py-1.5 font-bold text-center bg-alternative border-b border-normal">
-                              PK
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {schemas[selectedTable].map((col) => (
-                            <tr
-                              key={col.cid}
-                              className="border-b border-normal/30 last:border-b-0 hover:bg-alternative/30"
-                            >
-                              <td className="px-2.5 py-1.5 font-semibold text-strong">{col.name}</td>
-                              <td className="px-2.5 py-1.5 text-neutral">{col.type}</td>
-                              <td className="px-2.5 py-1.5 text-center font-bold text-primary">{col.pk ? "✓" : ""}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </SectionCard>
-        </div>
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
+        {/* 좌측: 스키마 트리 (1024px 이상에서만 인라인 표시) */}
+        {isDesktop && (
+          <div className="min-w-0">
+            <SectionCard
+              title={t.tablesList}
+              right={
+                <button
+                  type="button"
+                  onClick={() => void loadSchemaData()}
+                  disabled={loadingSchema}
+                  className="p-1 rounded hover:bg-alternative text-neutral hover:text-strong transition-colors"
+                  title="테이블 및 스키마 새로고침"
+                >
+                  <RefreshCw className={classNames("h-3.5 w-3.5", loadingSchema ? "animate-spin" : "")} />
+                </button>
+              }
+            >
+              {renderSchemaContent()}
+            </SectionCard>
+          </div>
+        )}
 
         {/* 우측: SQL 콘솔 */}
         <div className="min-w-0">
@@ -171,6 +202,16 @@ export function DbSqlConsoleTab(props: DbSqlConsoleTabProps) {
             title="SQL 콘솔"
             right={
               <div className="flex flex-wrap gap-1 sm:gap-1.5 justify-end items-center">
+                {!isDesktop && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    leftIcon={Table2}
+                    onClick={() => setSchemaModalOpen(true)}
+                  >
+                    {t.tablesList} ({tables.length})
+                  </Button>
+                )}
                 <button
                   type="button"
                   onClick={() => injectTemplate("SELECT * FROM transactions LIMIT 20;")}
@@ -223,8 +264,18 @@ export function DbSqlConsoleTab(props: DbSqlConsoleTabProps) {
       </div>
 
       {/* 하단 2층: 에러 또는 실행 결과 */}
-      {(queryError || queryResult) && (
+      {(executing || queryError || queryResult) && (
         <SectionCard title={t.queryResult} className="min-w-0 overflow-hidden">
+          {executing && (
+            <div className="w-full overflow-x-auto border border-normal rounded-xl bg-elevated">
+              <table className="w-full text-xs border-collapse">
+                <tbody>
+                  <TableRowsSkeleton rows={6} columns={4} />
+                </tbody>
+              </table>
+            </div>
+          )}
+
           {queryError && (
             <div className="flex gap-2 rounded-xl border border-red-200/50 bg-red-500/10 p-4 text-sm text-red-600">
               <AlertCircle className="h-5 w-5 shrink-0" />
@@ -329,7 +380,7 @@ export function DbSqlConsoleTab(props: DbSqlConsoleTabProps) {
                             </tr>
                           </thead>
                           <tbody>
-                            {filteredRows.map((row, index) => (
+                            {visibleRows.map((row, index) => (
                               <tr
                                 key={index}
                                 onClick={() => setSelectedRowDetail(row)}
@@ -366,6 +417,12 @@ export function DbSqlConsoleTab(props: DbSqlConsoleTabProps) {
                             ))}
                           </tbody>
                         </table>
+                        <ScrollSentinel
+                          hasMore={hasMoreRows}
+                          onLoadMore={loadMoreRows}
+                          loadedCount={visibleRows.length}
+                          totalCount={filteredRows.length}
+                        />
                       </div>
                     ) : (
                       <p className="text-center py-10 text-xs text-neutral bg-alternative/20 rounded-xl border border-dashed border-normal">
@@ -387,6 +444,33 @@ export function DbSqlConsoleTab(props: DbSqlConsoleTabProps) {
       {selectedRowDetail && (
         <RowDetailModal selectedRowDetail={selectedRowDetail} onClose={() => setSelectedRowDetail(null)} />
       )}
+
+      <ResponsiveModal
+        isOpen={schemaModalOpen}
+        onClose={() => setSchemaModalOpen(false)}
+        title={t.tablesList}
+        size="lg"
+        footer={
+          <div className="flex justify-end w-full">
+            <Button variant="primary" size="sm" onClick={() => setSchemaModalOpen(false)}>
+              닫기
+            </Button>
+          </div>
+        }
+      >
+        {renderSchemaContent()}
+      </ResponsiveModal>
+
+      <ConfirmDialog
+        isOpen={writeConfirmOpen}
+        onClose={() => setWriteConfirmOpen(false)}
+        onConfirm={() => void confirmExecuteWrite()}
+        title="쓰기 쿼리 실행 확인"
+        message="데이터를 변경하는 쓰기 쿼리입니다. 정말 실행하시겠습니까?"
+        confirmText="실행"
+        tone="danger"
+        loading={executing}
+      />
     </div>
   );
 }

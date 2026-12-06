@@ -36,5 +36,10 @@ export const admin = {
   "sqlTemplate": "SQL 템플릿",
   "dbTabSql": "SQL 탐색기",
   "dbTabGeocoding": "위치/좌표 관리",
-  "dbTabManagement": "데이터 관리"
+  "dbTabManagement": "데이터 관리",
+  "manageCollectRegions": "수집 지역 관리",
+  "noCollectRecords": "수집 기록이 없습니다.",
+  "noDateRegionRecords": "이 날짜의 지역별 수집 기록이 없습니다.",
+  "avgDealPriceLabel": "평균 거래가",
+  "complexCountLabel": "단지 수"
 } as const;

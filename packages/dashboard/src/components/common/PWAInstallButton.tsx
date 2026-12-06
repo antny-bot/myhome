@@ -34,7 +34,7 @@ export function PWAInstallButton({ className = "", variant = "button" }: PWAInst
 
   const handleInstall = async () => {
     if (isIOS) {
-      alert(t.pwaIosGuideDesc || "Safari 공유 버튼을 누른 후 '홈 화면에 추가'를 선택해 주세요.");
+      toast.info(t.pwaIosGuideDesc || "Safari 공유 버튼을 누른 후 '홈 화면에 추가'를 선택해 주세요.");
       return;
     }
 

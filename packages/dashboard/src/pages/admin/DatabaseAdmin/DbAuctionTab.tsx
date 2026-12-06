@@ -29,6 +29,9 @@ import type {
   ComplexSearchResult,
 } from "../../../types.js";
 import { useLocale } from "../../../lib/i18n.js";
+import { BentoGrid, BentoItem, ScrollSentinel } from "../../../components/common/index.js";
+import { CardListSkeleton, useToast } from "../../../components/ui/index.js";
+import { useInfiniteSlice } from "../../../hooks/useInfiniteSlice.js";
 
 interface UnmatchedItem {
   auction: AuctionRecord;
@@ -37,6 +40,7 @@ interface UnmatchedItem {
 
 export function DbAuctionTab() {
   const { t, locale } = useLocale();
+  const toast = useToast();
 
   // 1. 통계 & 이력 상태
   const [summary, setSummary] = useState<AuctionSummary | null>(null);
@@ -103,7 +107,7 @@ export function DbAuctionTab() {
       const res = await updateAuctionConfig({ enabled: next });
       setAuctionEnabled(res.enabled);
     } catch (e: any) {
-      alert(e.message || "Failed to update auction config");
+      toast.error(e.message || "Failed to update auction config");
     } finally {
       setTogglingEnabled(false);
     }
@@ -159,7 +163,7 @@ export function DbAuctionTab() {
   const handleConfirmMatch = async (docid: string) => {
     const target = selectedMatch[docid];
     if (!target || !target.id) {
-      alert(locale === "ko" ? "매칭할 단지를 선택해 주세요." : "Please select a complex to match.");
+      toast.warning(locale === "ko" ? "매칭할 단지를 선택해 주세요." : "Please select a complex to match.");
       return;
     }
 
@@ -169,7 +173,7 @@ export function DbAuctionTab() {
       setUnmatched((prev) => prev.filter((item) => item.auction.docid !== docid));
       await refreshData();
     } catch (e: any) {
-      alert(
+      toast.error(
         locale === "ko"
           ? `매칭 실패: ${e.message || "오류가 발생했습니다."}`
           : `Match failed: ${e.message || "An error occurred."}`
@@ -185,77 +189,87 @@ export function DbAuctionTab() {
     return `${eok}${t.eokUnit}`;
   };
 
+  const {
+    visibleItems: visibleUnmatched,
+    hasMore: hasMoreUnmatched,
+    loadMore: loadMoreUnmatched,
+  } = useInfiniteSlice(unmatched, { initialCount: 20, step: 20 });
+
   return (
     <div className="space-y-6">
-      {/* 1. 상단 통계 & 즉시 수집 바 */}
-      <div className="bg-elevated border border-normal rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-              <Gavel size={20} />
+      {/* 1. 상단 통계 & 즉시 수집 바 (BentoGrid) */}
+      <BentoGrid stagger>
+        <BentoItem md={6} lg={12}>
+          <div className="bg-elevated border border-normal rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <Gavel size={20} />
+                </div>
+                <div>
+                  <h2 className="text-sm sm:text-base font-black text-strong flex items-center gap-2 flex-wrap">
+                    <span>{t.auctionAdminTitle}</span>
+                    {blockedUntil && (
+                      <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 font-bold border border-rose-200">
+                        <ShieldAlert size={10} />
+                        {t.auctionBlocked} (~{blockedUntil})
+                      </span>
+                    )}
+                    {lastSuccessDate && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-normal border border-normal text-neutral font-medium">
+                        {t.auctionLastSuccess}: {lastSuccessDate}
+                      </span>
+                    )}
+                  </h2>
+                  <p className="text-xs text-neutral">{t.auctionAdminDesc}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                {/* 자동 수집 활성화 토글 */}
+                <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-normal bg-normal text-xs font-semibold text-strong cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={auctionEnabled}
+                    disabled={togglingEnabled}
+                    onChange={handleToggleEnabled}
+                    className="h-3.5 w-3.5 rounded text-primary focus:ring-primary"
+                  />
+                  <span>{t.auctionAutoCollectToggle}</span>
+                </label>
+
+                <button
+                  onClick={() => refreshData()}
+                  disabled={loadingSummary}
+                  className="p-2 rounded-xl border border-normal text-neutral hover:text-strong hover:bg-normal transition-colors"
+                  title={locale === "ko" ? "새로고침" : "Refresh"}
+                >
+                  <RefreshCw size={14} className={loadingSummary ? "animate-spin" : ""} />
+                </button>
+                <button
+                  onClick={handleManualCollect}
+                  disabled={collecting || !auctionEnabled}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover shadow-sm transition-all active:scale-95 disabled:opacity-50"
+                >
+                  {collecting ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
+                  <span>{collecting ? t.auctionCollecting : t.manualCollectBtn}</span>
+                </button>
+              </div>
             </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-black text-strong flex items-center gap-2 flex-wrap">
-                <span>{t.auctionAdminTitle}</span>
-                {blockedUntil && (
-                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 font-bold border border-rose-200">
-                    <ShieldAlert size={10} />
-                    {t.auctionBlocked} (~{blockedUntil})
-                  </span>
-                )}
-                {lastSuccessDate && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-normal border border-normal text-neutral font-medium">
-                    {t.auctionLastSuccess}: {lastSuccessDate}
-                  </span>
-                )}
-              </h2>
-              <p className="text-xs text-neutral">{t.auctionAdminDesc}</p>
-            </div>
+
+            {/* 수집 결과 피드백 알림 */}
+            {collectResult && (
+              <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 text-xs text-primary flex items-start gap-2">
+                <CheckCircle2 size={15} className="text-primary shrink-0 mt-0.5" />
+                <span>{collectResult}</span>
+              </div>
+            )}
           </div>
+        </BentoItem>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* 자동 수집 활성화 토글 */}
-            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-normal bg-normal text-xs font-semibold text-strong cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={auctionEnabled}
-                disabled={togglingEnabled}
-                onChange={handleToggleEnabled}
-                className="h-3.5 w-3.5 rounded text-primary focus:ring-primary"
-              />
-              <span>{t.auctionAutoCollectToggle}</span>
-            </label>
-
-            <button
-              onClick={() => refreshData()}
-              disabled={loadingSummary}
-              className="p-2 rounded-xl border border-normal text-neutral hover:text-strong hover:bg-normal transition-colors"
-              title={locale === "ko" ? "새로고침" : "Refresh"}
-            >
-              <RefreshCw size={14} className={loadingSummary ? "animate-spin" : ""} />
-            </button>
-            <button
-              onClick={handleManualCollect}
-              disabled={collecting || !auctionEnabled}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover shadow-sm transition-all active:scale-95 disabled:opacity-50"
-            >
-              {collecting ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
-              <span>{collecting ? t.auctionCollecting : t.manualCollectBtn}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* 수집 결과 피드백 알림 */}
-        {collectResult && (
-          <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-xs text-blue-900 dark:text-blue-200 flex items-start gap-2">
-            <CheckCircle2 size={15} className="text-blue-600 shrink-0 mt-0.5" />
-            <span>{collectResult}</span>
-          </div>
-        )}
-
-        {/* 4대 KPI 카드 그리드 */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-          <div className="p-3 rounded-xl bg-normal border border-normal">
+        {/* 4대 KPI 카드 */}
+        <BentoItem md={3} lg={3}>
+          <div className="p-4 rounded-2xl bg-elevated border border-normal shadow-sm h-full">
             <span className="text-[11px] text-neutral">
               {locale === "ko" ? "총 수집 경매 물건" : "Total Active Auctions"}
             </span>
@@ -263,7 +277,9 @@ export function DbAuctionTab() {
               {summary ? `${(summary.totalAuctions ?? summary.totalCount ?? 0).toLocaleString()}${t.countUnit}` : "-"}
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-normal border border-normal">
+        </BentoItem>
+        <BentoItem md={3} lg={3}>
+          <div className="p-4 rounded-2xl bg-elevated border border-normal shadow-sm h-full">
             <span className="text-[11px] text-neutral">
               {locale === "ko" ? "경매 물건 단지 수" : "Matched Complexes"}
             </span>
@@ -273,21 +289,25 @@ export function DbAuctionTab() {
                 : "-"}
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-normal border border-normal">
+        </BentoItem>
+        <BentoItem md={3} lg={3}>
+          <div className="p-4 rounded-2xl bg-elevated border border-normal shadow-sm h-full">
             <span className="text-[11px] text-neutral">{t.auctionRate}</span>
             <div className="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
               {summary ? `${Math.round((summary.avgMinPriceRate || 0) * 10) / 10}%` : "-"}
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-normal border border-normal">
+        </BentoItem>
+        <BentoItem md={3} lg={3}>
+          <div className="p-4 rounded-2xl bg-elevated border border-normal shadow-sm h-full">
             <span className="text-[11px] text-neutral">{t.auctionUnmatchedQueue}</span>
             <div className="text-base sm:text-lg font-black text-amber-600 dark:text-amber-400 mt-0.5">
               {unmatched.length.toLocaleString()}
               {t.countUnit}
             </div>
           </div>
-        </div>
-      </div>
+        </BentoItem>
+      </BentoGrid>
 
       {/* 2. 미매핑 큐 수동 매칭 섹션 */}
       <div className="bg-elevated border border-normal rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
@@ -303,10 +323,7 @@ export function DbAuctionTab() {
         </div>
 
         {loadingUnmatched ? (
-          <div className="py-12 flex flex-col items-center justify-center text-neutral">
-            <Loader2 size={24} className="animate-spin text-primary mb-2" />
-            <span className="text-xs">{t.loading}</span>
-          </div>
+          <CardListSkeleton count={3} />
         ) : unmatched.length === 0 ? (
           <div className="py-10 text-center text-neutral flex flex-col items-center justify-center">
             <CheckCircle2 size={32} className="text-emerald-500 opacity-60 mb-2" />
@@ -314,7 +331,7 @@ export function DbAuctionTab() {
           </div>
         ) : (
           <div className="space-y-3 divide-y divide-normal">
-            {unmatched.map(({ auction: item, candidates }) => {
+            {visibleUnmatched.map(({ auction: item, candidates }, idx) => {
               const docid = item.docid;
               const curSearch = manualSearches[docid] || "";
               const curResults = searchResults[docid] || [];
@@ -324,7 +341,11 @@ export function DbAuctionTab() {
               const failedCnt = item.failedCount ?? item.bidCount ?? 0;
 
               return (
-                <div key={docid} className="pt-3 first:pt-0">
+                <div
+                  key={docid}
+                  className="pt-3 first:pt-0 animate-stagger-in"
+                  style={{ "--stagger-idx": Math.min(idx, 12) } as React.CSSProperties}
+                >
                   <div className="p-3.5 rounded-xl bg-normal border border-normal flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     {/* 좌측: 물건 기본 정보 */}
                     <div className="space-y-1 flex-1 min-w-0">
@@ -333,7 +354,7 @@ export function DbAuctionTab() {
                           {item.srnSaNo || item.caseNo || item.saNo || docid}
                         </span>
                         {item.maemulSer && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-alternative text-neutral">
                             {t.auctionItemNo.replace("{no}", String(item.maemulSer))}
                           </span>
                         )}
@@ -445,6 +466,12 @@ export function DbAuctionTab() {
                 </div>
               );
             })}
+            <ScrollSentinel
+              hasMore={hasMoreUnmatched}
+              onLoadMore={loadMoreUnmatched}
+              loadedCount={visibleUnmatched.length}
+              totalCount={unmatched.length}
+            />
           </div>
         )}
       </div>

@@ -2,6 +2,7 @@ import { Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import { deleteCheckRun } from "../api";
 import { SectionCard } from "./SectionCard";
+import { ConfirmDialog, useToast } from "./ui";
 import { classNames, formatDate } from "../lib/format";
 import type { CheckRun } from "../types";
 
@@ -16,6 +17,7 @@ export function RecentRuns({
   isOpen: boolean;
   onToggle: () => void;
 }) {
+  const toast = useToast();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function RecentRuns({
       await deleteCheckRun(id);
       onChanged?.();
     } catch {
-      alert("삭제에 실패했습니다.");
+      toast.error("삭제에 실패했습니다.");
     } finally {
       setBusyId("");
     }
@@ -54,7 +56,7 @@ export function RecentRuns({
         }
       >
         {isOpen ? (
-          <div className="space-y-4 animate-in fade-in duration-200">
+          <div className="space-y-4 animate-fade-in">
             {runs.slice(0, 5).map((run) => (
               <div key={run.id} className="group flex flex-col gap-2 p-3 rounded-xl border border-normal/40 bg-alternative/40 hover:border-primary/40 transition-all">
                 <div className="flex items-start justify-between gap-3">
@@ -82,7 +84,7 @@ export function RecentRuns({
                     </button>
 
                     {expandedId === run.id && (
-                      <div className="mt-2 space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
+                      <div className="mt-2 space-y-2 animate-fade-in">
                         {run.matches.map((m, idx) => (
                           <div key={idx} className="bg-elevated/70 p-2 rounded-lg border border-normal/40 text-[11px] flex justify-between items-center">
                             <div>
@@ -127,36 +129,17 @@ export function RecentRuns({
         )}
       </SectionCard>
 
-      {/* Custom Confirm Modal Dialog */}
-      {confirmDeleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-          {/* Backdrop */}
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={closeConfirmModal} />
-          {/* Modal Content */}
-          <div className="relative bg-elevated border border-normal rounded-2xl p-6 shadow-xl max-w-sm w-full animate-in zoom-in-95 duration-200">
-            <h3 className="text-lg font-bold text-strong">이력 삭제</h3>
-            <p className="mt-2 text-sm text-neutral leading-relaxed">
-              이 체크 실행 결과를 삭제하시겠습니까? 삭제 후에는 복구할 수 없습니다.
-            </p>
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={closeConfirmModal}
-                className="px-4 py-2 text-sm font-bold text-neutral hover:bg-alternative rounded-lg transition-colors border border-normal"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                className="px-4 py-2 text-sm font-bold text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors shadow-sm shadow-red-500/20"
-              >
-                삭제하기
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={Boolean(confirmDeleteId)}
+        onClose={closeConfirmModal}
+        onConfirm={() => void handleConfirmDelete()}
+        title="이력 삭제"
+        message="이 체크 실행 결과를 삭제하시겠습니까? 삭제 후에는 복구할 수 없습니다."
+        confirmText="삭제하기"
+        cancelText="취소"
+        tone="danger"
+        loading={Boolean(busyId)}
+      />
     </>
   );
 }

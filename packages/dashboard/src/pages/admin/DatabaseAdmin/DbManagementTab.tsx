@@ -2,6 +2,7 @@ import React from "react";
 import { AlertCircle, Building2, MapPin, RefreshCw } from "lucide-react";
 import { RegionSearchInput } from "../../../components/RegionSearchInput.js";
 import { SectionCard } from "../../../components/SectionCard.js";
+import { ConfirmDialog } from "../../../components/ui/index.js";
 import { classNames } from "../../../lib/format.js";
 import type { RegionSearchResult } from "../../../types.js";
 
@@ -18,9 +19,19 @@ interface DbManagementTabProps {
   setActiveAptIndex: React.Dispatch<React.SetStateAction<number>>;
   filteredApartments: string[];
   searchingComplexes: boolean;
-  handleDeleteRegion: () => Promise<void>;
-  handleDeleteComplex: (complexName: string) => Promise<void>;
-  handleClearAllDatabase: () => Promise<void>;
+  handleDeleteRegion: () => void;
+  confirmDeleteRegion: () => Promise<void>;
+  deleteRegionConfirmOpen: boolean;
+  setDeleteRegionConfirmOpen: (open: boolean) => void;
+  handleDeleteComplex: (complexName: string) => void;
+  confirmDeleteComplex: () => Promise<void>;
+  deleteComplexConfirmTarget: string | null;
+  setDeleteComplexConfirmTarget: (target: string | null) => void;
+  handleClearAllDatabase: () => void;
+  confirmClearAllDatabase: () => Promise<void>;
+  clearDbConfirmOpen: boolean;
+  setClearDbConfirmOpen: (open: boolean) => void;
+  managingLoading: boolean;
 }
 
 export function DbManagementTab({
@@ -37,8 +48,18 @@ export function DbManagementTab({
   filteredApartments,
   searchingComplexes,
   handleDeleteRegion,
+  confirmDeleteRegion,
+  deleteRegionConfirmOpen,
+  setDeleteRegionConfirmOpen,
   handleDeleteComplex,
+  confirmDeleteComplex,
+  deleteComplexConfirmTarget,
+  setDeleteComplexConfirmTarget,
   handleClearAllDatabase,
+  confirmClearAllDatabase,
+  clearDbConfirmOpen,
+  setClearDbConfirmOpen,
+  managingLoading,
 }: DbManagementTabProps) {
   return (
     <div className="max-w-2xl mx-auto">
@@ -194,6 +215,50 @@ export function DbManagementTab({
           </div>
         </div>
       </SectionCard>
+
+      <ConfirmDialog
+        isOpen={deleteRegionConfirmOpen}
+        onClose={() => setDeleteRegionConfirmOpen(false)}
+        onConfirm={() => void confirmDeleteRegion()}
+        title="지역별 실거래 삭제"
+        message={
+          deleteRegion
+            ? `정말 '${deleteRegion.displayName}' (${deleteRegion.lawdCode}) 지역의 모든 실거래 및 수집 설정을 완전히 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`
+            : ""
+        }
+        confirmText="삭제"
+        tone="danger"
+        loading={managingLoading}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteComplexConfirmTarget)}
+        onClose={() => setDeleteComplexConfirmTarget(null)}
+        onConfirm={() => void confirmDeleteComplex()}
+        title="아파트 단지별 실거래 삭제"
+        message={
+          deleteComplexConfirmTarget
+            ? `정말 '${deleteComplexConfirmTarget}' 단지의 모든 실거래 데이터를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`
+            : ""
+        }
+        confirmText="삭제"
+        tone="danger"
+        loading={managingLoading}
+      />
+
+      <ConfirmDialog
+        isOpen={clearDbConfirmOpen}
+        onClose={() => setClearDbConfirmOpen(false)}
+        onConfirm={() => void confirmClearAllDatabase()}
+        title="데이터베이스 전체 초기화"
+        message="경고: 데이터베이스 내 모든 실거래, 단지, 통계 데이터가 영구적으로 삭제됩니다! 이 작업은 되돌릴 수 없습니다."
+        confirmText="전체 초기화"
+        tone="danger"
+        requireConfirmText="초기화"
+        confirmInputLabel="진행하려면 '초기화'를 입력하세요"
+        confirmPlaceholder="초기화"
+        loading={managingLoading}
+      />
     </div>
   );
 }
