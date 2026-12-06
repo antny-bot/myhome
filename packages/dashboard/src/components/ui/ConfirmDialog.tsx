@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { AlertTriangle, Info } from "lucide-react";
 import { Modal } from "./Modal";
 import { Button } from "./Button";
+import { Input } from "./Input";
 
 export interface ConfirmDialogProps {
   isOpen: boolean;
@@ -13,6 +14,10 @@ export interface ConfirmDialogProps {
   cancelText?: string;
   tone?: "danger" | "primary";
   loading?: boolean;
+  /** 설정 시 사용자가 해당 문구를 정확히 입력해야 확인 버튼이 활성화됩니다 */
+  requireConfirmText?: string;
+  confirmInputLabel?: string;
+  confirmPlaceholder?: string;
 }
 
 export function ConfirmDialog({
@@ -25,8 +30,21 @@ export function ConfirmDialog({
   cancelText = "취소",
   tone = "primary",
   loading = false,
+  requireConfirmText,
+  confirmInputLabel,
+  confirmPlaceholder,
 }: ConfirmDialogProps) {
+  const [typedText, setTypedText] = useState("");
   const Icon = tone === "danger" ? AlertTriangle : Info;
+
+  useEffect(() => {
+    if (!isOpen) {
+      setTypedText("");
+    }
+  }, [isOpen]);
+
+  const isConfirmDisabled =
+    loading || (requireConfirmText !== undefined && typedText.trim() !== requireConfirmText);
 
   const footer = (
     <>
@@ -37,6 +55,7 @@ export function ConfirmDialog({
         variant={tone === "danger" ? "danger" : "primary"}
         size="md"
         loading={loading}
+        disabled={isConfirmDisabled}
         onClick={onConfirm}
       >
         {confirmText}
@@ -64,9 +83,26 @@ export function ConfirmDialog({
         >
           <Icon size={20} />
         </div>
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <h3 className="text-base font-bold text-strong mb-1">{title}</h3>
           <div className="text-xs sm:text-sm text-neutral leading-relaxed">{message}</div>
+          {requireConfirmText !== undefined && (
+            <div className="mt-3 space-y-1.5">
+              {confirmInputLabel && (
+                <label className="block text-xs font-semibold text-strong">
+                  {confirmInputLabel}
+                </label>
+              )}
+              <Input
+                value={typedText}
+                onChange={(e) => setTypedText(e.target.value)}
+                placeholder={confirmPlaceholder || requireConfirmText}
+                disabled={loading}
+                autoFocus
+                className="font-mono text-sm"
+              />
+            </div>
+          )}
         </div>
       </div>
     </Modal>

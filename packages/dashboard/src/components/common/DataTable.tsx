@@ -1,7 +1,7 @@
 import React from "react";
 import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { classNames } from "../../lib/format";
-import { LoadingState } from "./LoadingState";
+import { TableRowsSkeleton } from "../ui/Skeleton";
 import { EmptyState } from "./EmptyState";
 
 export type SortDirection = "asc" | "desc";
@@ -46,11 +46,7 @@ export function DataTable<T>({
   stickyHeader = false,
 }: DataTableProps<T>) {
   if (loading) {
-    return (
-      <div className="rounded-xl border border-normal bg-elevated overflow-hidden">
-        <LoadingState />
-      </div>
-    );
+    return <TableRowsSkeleton columns={Math.max(1, columns.length)} rows={6} className={className} />;
   }
 
   if (data.length === 0) {

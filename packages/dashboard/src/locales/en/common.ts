@@ -144,5 +144,8 @@ export const common = {
   "aboutHomepage": "Home (About)",
   "aboutPrivacy": "Privacy Policy",
   "aboutTerms": "Terms of Service",
-  "aboutSystemInfo": "System Status"
+  "aboutSystemInfo": "System Status",
+  "loadMore": "Load more",
+  "allLoaded": "All items loaded",
+  "showingCount": "Showing {loaded} of {total}"
 } as const;
