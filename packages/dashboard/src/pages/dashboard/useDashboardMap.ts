@@ -9,7 +9,7 @@ interface UseDashboardMapProps {
   isAdmin: boolean;
   onNavigate?: (view: any) => void;
   openCollectModal: (lawdCode: string, regionName: string, existingRegion?: RegionSummary) => void;
-  onDeleteRegion?: (target: { lawdCode: string; regionName: string }) => Promise<void>;
+  onDeleteRegion?: (target: { lawdCode: string; regionName: string }) => void | Promise<void>;
   setUiFeedback: (feedback: { message: string; type: "success" | "error" } | null) => void;
 }
 

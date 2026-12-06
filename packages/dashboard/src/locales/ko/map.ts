@@ -163,5 +163,15 @@ export const map = {
   "progressStatsTitle": "진행 수치",
   "collectFailuresTitle": "실거래 수집 실패 목록",
   "monthLabel": "대상월",
-  "reasonLabel": "실패 사유"
+  "reasonLabel": "실패 사유",
+  "detailFilterBtn": "상세 필터",
+  "detailFilterModalTitle": "단지 상세 필터",
+  "detailFilterModalDesc": "세대수, 주차 여건, 준공 연식, 경매 진행 여부로 단지를 좁혀보세요.",
+  "filterApplyBtn": "적용하기",
+  "filterResetAllBtn": "전체 초기화",
+  "batchManageBtn": "데이터 수집",
+  "batchManageTitle": "단지 좌표 · 건축물대장 수집",
+  "batchManageDesc": "미확보된 단지 위치 좌표와 건축물대장 정보를 일괄 수집합니다.",
+  "batchGeocodeBtn": "좌표 일괄 수집",
+  "batchBuildingMetaBtn": "대장 정보 일괄 수집"
 } as const;

@@ -97,7 +97,7 @@ export function MobileDashboardView({
         {uiFeedback && (
           <div
             className={classNames(
-              "m-2 px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-3 animate-in fade-in duration-200 z-10 relative shrink-0",
+              "m-2 px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-3 animate-fade-in z-10 relative shrink-0",
               uiFeedback.type === "success"
                 ? "bg-primary-50/90 border-primary-200/50 text-primary dark:bg-primary-900/90 dark:border-primary-900/30 backdrop-blur-sm"
                 : "bg-warn-50/90 border-warn-200/50 text-warn dark:bg-warn-900/90 dark:border-warn-900/30 backdrop-blur-sm"
@@ -207,7 +207,7 @@ export function MobileDashboardView({
             </div>
 
             {isBottomSheetOpen && (
-              <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 animate-in fade-in duration-200">
+              <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 animate-fade-in">
                 <DashboardStatCards state={state} stats={stats} onNavigate={onNavigate} isMobile={true} />
                 <RecentRuns
                   runs={state.checkRuns ?? []}

@@ -23,6 +23,7 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
     selectedLawdCode,
     handleSelectRegion,
     selectedRegionSummary,
+    loading,
     mapData,
     selectedComplex,
     setSelectedComplex,
@@ -91,17 +92,17 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
         />
 
         {/* 2. 상단 적재 지역 선택 바 */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 sm:p-3.5 shadow-sm">
+        <div className="bg-elevated border border-normal rounded-2xl p-2 sm:p-3.5 shadow-sm">
           <div className="flex items-center justify-between gap-2 mb-1 px-1">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <Layers size={14} className="text-primary" />
-              <span className="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+              <span className="text-[11px] sm:text-xs font-bold text-strong uppercase tracking-wider">
                 {t.loadedRegions || "적재 지역 선택"}
               </span>
             </div>
             {selectedRegionSummary && (
-              <span className="text-[10px] sm:text-[11px] text-slate-500 font-mono">
-                {selectedRegionSummary.transactionCount.toLocaleString()}건 수집됨
+              <span className="text-[10px] sm:text-[11px] text-neutral font-mono tabular-nums">
+                {selectedRegionSummary.transactionCount.toLocaleString("ko-KR")}건 수집됨
               </span>
             )}
           </div>
@@ -118,14 +119,14 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
         </div>
 
         {/* 모바일 뷰 전환 탭 (지도 ↔ 목록) */}
-        <div className="flex lg:hidden bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm shrink-0">
+        <div className="flex lg:hidden bg-alternative p-1 rounded-xl border border-normal shadow-sm shrink-0">
           <button
             type="button"
             onClick={() => setMobileTab("map")}
             className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
               mobileTab === "map"
                 ? "bg-primary text-white shadow-sm font-black"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                : "text-neutral hover:text-strong"
             }`}
           >
             <MapIcon size={14} />
@@ -137,11 +138,11 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
             className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
               mobileTab === "list"
                 ? "bg-primary text-white shadow-sm font-black"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                : "text-neutral hover:text-strong"
             }`}
           >
             <List size={14} />
-            <span>
+            <span className="tabular-nums">
               {t.listViewToggle || "목록 보기"} ({filteredComplexes.length})
             </span>
           </button>
@@ -158,6 +159,7 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
         className="flex flex-col lg:grid lg:grid-cols-12 gap-3 flex-1 min-h-0 mt-2.5 sm:mt-3 w-full"
       >
         <ComplexListSection
+          loading={loading}
           mapData={mapData}
           filteredComplexes={filteredComplexes}
           paginatedComplexes={paginatedComplexes}

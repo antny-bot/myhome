@@ -233,17 +233,17 @@ export function useRegionCollector({ isAdmin = false, onChanged }: UseRegionColl
     }
   };
 
-  const handleRegionDelete = async (target?: { lawdCode: string; regionName: string }) => {
+  const [deleteTarget, setDeleteTarget] = useState<{ lawdCode: string; regionName: string } | null>(null);
+
+  const requestRegionDelete = (target?: { lawdCode: string; regionName: string }) => {
     const targetData = target || (modalData ? { lawdCode: modalData.lawdCode, regionName: modalData.regionName } : null);
     if (!targetData) return;
+    setDeleteTarget(targetData);
+  };
 
-    if (
-      !window.confirm(
-        `${targetData.regionName} (${targetData.lawdCode}) 지역의 수집을 중단하고 적재된 실거래 데이터를 모두 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`
-      )
-    ) {
-      return;
-    }
+  const confirmRegionDelete = async () => {
+    if (!deleteTarget) return;
+    const targetData = deleteTarget;
 
     setLoadingCollect(true);
     setModalError("");
@@ -263,6 +263,7 @@ export function useRegionCollector({ isAdmin = false, onChanged }: UseRegionColl
       if (modalData?.lawdCode === targetData.lawdCode) {
         setIsModalOpen(false);
       }
+      setDeleteTarget(null);
       void loadRegions();
       if (onChanged) onChanged();
     } catch (err: any) {
@@ -291,10 +292,13 @@ export function useRegionCollector({ isAdmin = false, onChanged }: UseRegionColl
     endMonth,
     setEndMonth,
     modalError,
+    deleteTarget,
+    setDeleteTarget,
     loadRegions,
     openCollectModal,
     handleStopCollect,
     handleCollectSubmit,
-    handleRegionDelete,
+    handleRegionDelete: requestRegionDelete,
+    confirmRegionDelete,
   };
 }

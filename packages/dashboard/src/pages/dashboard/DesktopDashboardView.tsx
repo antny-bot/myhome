@@ -58,10 +58,10 @@ export function DesktopDashboardView({
       {uiFeedback && (
         <div
           className={classNames(
-            "px-4 py-2.5 rounded-xl border text-xs flex items-center justify-between gap-3 animate-in fade-in duration-200",
+            "px-4 py-2.5 rounded-xl border text-xs flex items-center justify-between gap-3 animate-fade-in",
             uiFeedback.type === "success"
-              ? "bg-primary-50/50 border-primary-200/50 text-primary dark:bg-primary-900/10 dark:border-primary-900/30"
-              : "bg-warn-50/50 border-warn-200/50 text-warn dark:bg-warn-900/10 dark:border-warn-900/30"
+              ? "bg-primary-light border-primary/20 text-primary"
+              : "bg-warn-light border-warn/30 text-warn"
           )}
         >
           <div className="flex items-center gap-2">
@@ -122,7 +122,7 @@ export function DesktopDashboardView({
           <DashboardStatCards state={state} stats={stats} onNavigate={onNavigate} isMobile={false} fill />
         </BentoItem>
 
-        <BentoItem md={6} lg={6}>
+        <BentoItem md={3} lg={6}>
           <RecentRuns
             runs={state.checkRuns ?? []}
             onChanged={onChanged}
@@ -130,7 +130,7 @@ export function DesktopDashboardView({
             onToggle={() => setRecentRunsOpen(!recentRunsOpen)}
           />
         </BentoItem>
-        <BentoItem md={6} lg={6}>
+        <BentoItem md={3} lg={6}>
           <AlertHistorySection
             notifications={state.notifications ?? []}
             isOpen={alertHistoryOpen}
