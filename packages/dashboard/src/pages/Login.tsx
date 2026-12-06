@@ -75,11 +75,12 @@ export interface LoginPageProps {
 }
 
 export function LoginPage({ onNavigate }: LoginPageProps = {}) {
-  const { locale } = useLocale();
+  const { locale, setLocale } = useLocale();
   const t = copy[locale];
   const [email, setEmail] = useState(() => localStorage.getItem(SAVE_EMAIL_KEY) || "");
   const [password, setPassword] = useState("");
   const [rememberEmail, setRememberEmail] = useState(() => localStorage.getItem(REMEMBER_KEY) === "true");
+  const [showLocalForm, setShowLocalForm] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [trustDevice, setTrustDevice] = useState(false);
   const [isMfaRequired, setIsMfaRequired] = useState(false);
@@ -153,17 +154,27 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
   return (
     <div className="relative font-app-ui flex min-h-dvh flex-col items-center justify-center p-4 py-12 overflow-x-hidden">
       <ShaderBackground />
-      <div className="absolute inset-0 bg-white/40 dark:bg-slate-950/60 pointer-events-none -z-10" />
+      <div className="absolute inset-0 bg-normal/40 pointer-events-none -z-10" />
 
-      {/* 다크모드 토글 버튼 */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label={isDark ? (locale === "ko" ? "라이트 모드로 전환" : "Switch to light mode") : (locale === "ko" ? "다크 모드로 전환" : "Switch to dark mode")}
-        className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top,0px))] min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200/50 bg-white/50 text-slate-600 shadow-md backdrop-blur-md transition-all hover:bg-white/80 dark:border-slate-800/50 dark:bg-slate-900/50 dark:text-slate-400 dark:hover:bg-slate-800/80"
-      >
-        {isDark ? <Sun size={18} /> : <Moon size={18} />}
-      </button>
+      {/* 우측 상단: 언어 전환(KO/EN) & 다크모드 토글 */}
+      <div className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top,0px))] flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setLocale(locale === "ko" ? "en" : "ko")}
+          aria-label="Switch language"
+          className="min-w-[44px] min-h-[44px] px-3 flex items-center justify-center rounded-xl border border-normal bg-elevated/80 text-xs font-bold text-neutral shadow-md backdrop-blur-md transition-colors hover:text-strong hover:bg-elevated cursor-pointer"
+        >
+          {locale === "ko" ? "EN" : "KO"}
+        </button>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDark ? (locale === "ko" ? "라이트 모드로 전환" : "Switch to light mode") : (locale === "ko" ? "다크 모드로 전환" : "Switch to dark mode")}
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-normal bg-elevated/80 text-neutral shadow-md backdrop-blur-md transition-colors hover:text-strong hover:bg-elevated cursor-pointer"
+        >
+          {isDark ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+      </div>
 
       <div className="w-full max-w-sm relative z-10">
         {/* 서비스 타이틀 & 로고 */}
@@ -171,23 +182,23 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
           <img
             src="/logo.svg"
             alt="MyHome Logo"
-            className="mb-4 h-16 w-16 rounded-2xl shadow-xl shadow-blue-500/25 ring-2 ring-white/20 dark:ring-slate-800"
+            className="mb-4 h-16 w-16 rounded-2xl shadow-xl shadow-primary/20 ring-2 ring-normal"
           />
-          <h1 className="text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-300 drop-shadow-sm">
+          <h1 className="text-3xl font-extrabold tracking-tight text-strong drop-shadow-sm">
             {t.title}
           </h1>
-          <p className="mt-2 text-sm font-medium text-slate-600 dark:text-slate-400/80">
+          <p className="mt-2 text-sm font-medium text-neutral">
             {t.subtitle}
           </p>
         </div>
 
         {/* 로그인 카드 */}
-        <div 
-          className="animate-fade-in-up rounded-2xl border border-white/40 bg-white/30 p-6 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl ring-1 ring-white/10 dark:border-slate-700/40 dark:bg-slate-900/30 dark:shadow-blue-950/30"
+        <div
+          className="animate-fade-in-up rounded-2xl border border-normal bg-elevated/80 p-6 shadow-2xl backdrop-blur-2xl"
           style={{ animationDelay: "80ms" }}
         >
           {error && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700 dark:border-rose-800/30 dark:bg-rose-950/20 dark:text-rose-400 animate-fade-in">
+            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-warn/30 bg-warn-light p-3.5 text-sm text-warn animate-fade-in">
               <AlertCircle size={16} className="shrink-0 mt-0.5" />
               <span className="font-medium leading-relaxed">{error}</span>
             </div>
@@ -196,7 +207,7 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
           {isMfaRequired ? (
             <form onSubmit={handleMfaSubmit} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-sm font-medium text-strong">
                   {t.otpLabel}
                 </label>
                 <input
@@ -207,12 +218,12 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
                   maxLength={6}
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200/60 bg-white/50 px-3.5 py-2.5 text-center text-lg font-bold tracking-widest text-slate-900 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 dark:border-slate-800/60 dark:bg-slate-950/40 dark:text-slate-100 dark:focus:ring-blue-400/50 dark:focus:border-blue-400/50"
+                  className="w-full rounded-xl border border-normal bg-normal px-3.5 py-2.5 text-center text-lg font-bold tracking-widest text-strong transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
                   placeholder={t.otpPlaceholder}
                   autoComplete="one-time-code"
                   autoFocus
                 />
-                <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-2 text-center text-xs text-neutral">
                   {t.otpHint}
                 </p>
               </div>
@@ -223,9 +234,9 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
                   id="trustDevice"
                   checked={trustDevice}
                   onChange={(e) => setTrustDevice(e.target.checked)}
-                  className="h-4 w-4 cursor-pointer rounded border-slate-300/80 bg-white/50 text-blue-600 transition-colors focus:ring-blue-500 dark:border-slate-800/80 dark:bg-slate-950/40 dark:focus:ring-blue-400"
+                  className="h-4 w-4 cursor-pointer rounded border-normal text-primary focus:ring-primary"
                 />
-                <label htmlFor="trustDevice" className="cursor-pointer select-none text-xs text-slate-600 dark:text-slate-400">
+                <label htmlFor="trustDevice" className="cursor-pointer select-none text-xs text-neutral">
                   {t.trustDevice}
                 </label>
               </div>
@@ -233,7 +244,7 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-2 w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-medium text-white shadow-lg shadow-blue-500/20 transition-all hover:from-blue-500 hover:to-indigo-500 hover:shadow-blue-500/30 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none"
+                className="mt-2 w-full rounded-xl bg-primary py-2.5 text-sm font-bold text-white shadow-lg shadow-primary/20 transition-opacity hover:opacity-90 disabled:opacity-60 disabled:pointer-events-none cursor-pointer"
               >
                 {loading ? t.mfaVerifying : t.mfaButton}
               </button>
@@ -245,88 +256,107 @@ export function LoginPage({ onNavigate }: LoginPageProps = {}) {
                   setOtpCode("");
                   setError(null);
                 }}
-                className="mt-2 block w-full py-2 text-center text-xs text-slate-500 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+                className="mt-2 block w-full py-2 text-center text-xs text-neutral transition-colors hover:text-primary cursor-pointer"
               >
                 {t.goBack}
               </button>
             </form>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                  {t.email}
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200/60 bg-white/50 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 dark:border-slate-800/60 dark:bg-slate-950/40 dark:text-slate-100 dark:focus:ring-blue-400/50 dark:focus:border-blue-400/50"
-                  placeholder="admin@example.com"
-                  autoComplete="email"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                  {t.password}
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200/60 bg-white/50 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 dark:border-slate-800/60 dark:bg-slate-950/40 dark:text-slate-100 dark:focus:ring-blue-400/50 dark:focus:border-blue-400/50"
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                />
-              </div>
-
-              <div className="flex items-center gap-2 px-1">
-                <input
-                  type="checkbox"
-                  id="rememberEmail"
-                  checked={rememberEmail}
-                  onChange={(e) => setRememberEmail(e.target.checked)}
-                  className="h-4 w-4 cursor-pointer rounded border-slate-300/80 bg-white/50 text-blue-600 transition-colors focus:ring-blue-500 dark:border-slate-800/80 dark:bg-slate-950/40 dark:focus:ring-blue-400"
-                />
-                <label htmlFor="rememberEmail" className="cursor-pointer select-none text-xs text-slate-600 dark:text-slate-400">
-                  {t.rememberEmail}
-                </label>
-              </div>
-
+            <>
+              {/* 주 인증 수단: Google OAuth 최상단 Primary CTA */}
               <button
-                type="submit"
-                disabled={loading}
-                className="mt-2 w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-medium text-white shadow-lg shadow-blue-500/20 transition-all hover:from-blue-500 hover:to-indigo-500 hover:shadow-blue-500/30 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none"
+                type="button"
+                onClick={handleGoogleLogin}
+                className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-primary py-3 text-sm font-bold text-white shadow-lg shadow-primary/25 transition-opacity hover:opacity-95 cursor-pointer"
               >
-                {loading ? t.loggingIn : t.login}
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white">
+                  <svg width="14" height="14" viewBox="0 0 48 48" aria-hidden="true" className="shrink-0">
+                    <path fill="#4285F4" d="M44.5 20H24v8.5h11.9C34.2 33.5 29.6 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 2.9l6.4-6.4C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20c11 0 19.6-7.7 19.6-20 0-1.3-.1-2.7-.1-4z" />
+                    <path fill="#34A853" d="M6.3 14.7l7 5.1C15 16.5 19.2 14 24 14c3.1 0 5.8 1.1 8 2.9l6.4-6.4C34.5 6.1 29.5 4 24 4c-7.8 0-14.4 4.6-17.7 10.7z" />
+                    <path fill="#FBBC05" d="M24 44c5.4 0 10.3-1.8 14.1-4.9l-6.5-5.4C29.6 35.4 27 36 24 36c-5.5 0-10.1-2.5-12-6.5l-7 5.4C8.6 41.3 15.8 44 24 44z" />
+                    <path fill="#EA4335" d="M44.5 20H24v8.5h11.9c-1 2.7-2.9 4.9-5.4 6.5l6.5 5.4C41.4 36.4 44 30.9 44 24c0-1.3-.1-2.7-.5-4z" />
+                  </svg>
+                </span>
+                <span>{t.googleLogin}</span>
               </button>
-            </form>
+
+              <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-normal" />
+                </div>
+                <div className="relative flex justify-center text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setShowLocalForm((prev) => !prev)}
+                    className="bg-elevated px-2.5 py-0.5 rounded-full border border-normal text-neutral hover:text-strong transition-colors cursor-pointer"
+                  >
+                    {locale === "ko"
+                      ? showLocalForm
+                        ? "이메일 로그인 접기"
+                        : "이메일 · 임시비밀번호 로그인"
+                      : showLocalForm
+                        ? "Hide email login"
+                        : "Sign in with Email"}
+                  </button>
+                </div>
+              </div>
+
+              {showLocalForm && (
+                <form onSubmit={handleSubmit} className="space-y-3.5 animate-fade-in">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-strong">
+                      {t.email}
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full rounded-xl border border-normal bg-normal px-3.5 py-2.5 text-base sm:text-sm text-strong transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
+                      placeholder="admin@example.com"
+                      autoComplete="email"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-strong">
+                      {t.password}
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full rounded-xl border border-normal bg-normal px-3.5 py-2.5 text-base sm:text-sm text-strong transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
+                      placeholder="••••••••"
+                      autoComplete="current-password"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2 px-1">
+                    <input
+                      type="checkbox"
+                      id="rememberEmail"
+                      checked={rememberEmail}
+                      onChange={(e) => setRememberEmail(e.target.checked)}
+                      className="h-4 w-4 cursor-pointer rounded border-normal text-primary focus:ring-primary"
+                    />
+                    <label htmlFor="rememberEmail" className="cursor-pointer select-none text-xs text-neutral">
+                      {t.rememberEmail}
+                    </label>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full rounded-xl border border-normal bg-normal hover:bg-alternative py-2.5 text-sm font-bold text-strong transition-colors disabled:opacity-60 disabled:pointer-events-none cursor-pointer"
+                  >
+                    {loading ? t.loggingIn : t.login}
+                  </button>
+                </form>
+              )}
+            </>
           )}
-
-          <div className="relative my-4">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200/50 dark:border-slate-800/50" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-white/30 px-2 text-slate-500 backdrop-blur-sm dark:bg-slate-900/30 dark:text-slate-400">{t.or}</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200/60 bg-white/40 py-2.5 text-sm font-medium text-slate-700 transition-all hover:bg-white/60 dark:border-slate-800/60 dark:bg-slate-950/20 dark:text-slate-200 dark:hover:bg-slate-950/50 active:scale-[0.98] shadow-sm"
-          >
-            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" className="shrink-0">
-              <path fill="#4285F4" d="M44.5 20H24v8.5h11.9C34.2 33.5 29.6 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 2.9l6.4-6.4C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20c11 0 19.6-7.7 19.6-20 0-1.3-.1-2.7-.1-4z" />
-              <path fill="#34A853" d="M6.3 14.7l7 5.1C15 16.5 19.2 14 24 14c3.1 0 5.8 1.1 8 2.9l6.4-6.4C34.5 6.1 29.5 4 24 4c-7.8 0-14.4 4.6-17.7 10.7z" />
-              <path fill="#FBBC05" d="M24 44c5.4 0 10.3-1.8 14.1-4.9l-6.5-5.4C29.6 35.4 27 36 24 36c-5.5 0-10.1-2.5-12-6.5l-7 5.4C8.6 41.3 15.8 44 24 44z" />
-              <path fill="#EA4335" d="M44.5 20H24v8.5h11.9c-1 2.7-2.9 4.9-5.4 6.5l6.5 5.4C41.4 36.4 44 30.9 44 24c0-1.3-.1-2.7-.5-4z" />
-            </svg>
-            {t.googleLogin}
-          </button>
         </div>
 
         {/* 법적 고지 및 공개 링크 (홈, 개인정보, 이용약관) */}
