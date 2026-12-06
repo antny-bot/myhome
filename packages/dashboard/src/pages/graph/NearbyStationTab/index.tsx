@@ -1,6 +1,8 @@
 import React, { useRef } from "react";
 import { Compass } from "lucide-react";
 import { PageHeader } from "../../../components/PageHeader.js";
+import { BentoGrid, BentoItem } from "../../../components/common/BentoGrid.js";
+import { CardListSkeleton, ChartSkeleton } from "../../../components/ui/Skeleton.js";
 import { useLocale } from "../../../lib/i18n.js";
 import type { NearbyStationTabProps } from "./types.js";
 import { useNearbyStationData } from "./useNearbyStationData.js";
@@ -36,30 +38,39 @@ export function NearbyStationTab({
       {/* 1. 역세권 검색 & 설정 카드 */}
       <StationSearchCard state={state} />
 
-      {/* 2. 검색 결과: 지도 및 단지 목록 그리드 */}
-      {state.searchResult && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          {/* 단지 목록 (1/3) */}
-          <div className="lg:col-span-1 order-2 lg:order-1 h-full">
+      {/* 2. 검색 결과: BentoGrid (단지 목록 + 지도) */}
+      {state.loading ? (
+        <BentoGrid stagger={false}>
+          <BentoItem md={6} lg={4} className="order-2 lg:order-1">
+            <CardListSkeleton count={4} />
+          </BentoItem>
+          <BentoItem md={6} lg={8} className="order-1 lg:order-2">
+            <div className="rounded-2xl border border-normal bg-elevated p-4">
+              <ChartSkeleton heightClassName="h-[360px] lg:h-[520px]" />
+            </div>
+          </BentoItem>
+        </BentoGrid>
+      ) : state.searchResult ? (
+        <BentoGrid>
+          <BentoItem md={6} lg={4} className="order-2 lg:order-1">
             <StationComplexList
               state={state}
               onSelectComplex={onSelectComplex}
               onNavigateToRules={onNavigateToRules}
               onPanTo={handlePanTo}
             />
-          </div>
+          </BentoItem>
 
-          {/* 지도 (2/3) */}
-          <div className="lg:col-span-2 order-1 lg:order-2 h-full">
+          <BentoItem md={6} lg={8} className="order-1 lg:order-2">
             <StationMapView
               searchResult={state.searchResult}
               mergedComplexes={state.mergedComplexes}
               onSelectComplex={onSelectComplex}
               mapRef={mapRef}
             />
-          </div>
-        </div>
-      )}
+          </BentoItem>
+        </BentoGrid>
+      ) : null}
     </div>
   );
 }

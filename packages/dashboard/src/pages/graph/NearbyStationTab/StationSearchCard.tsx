@@ -10,6 +10,8 @@ import {
   Play,
 } from "lucide-react";
 import { SectionCard } from "../../../components/SectionCard.js";
+import { ResponsiveModal } from "../../../components/ui/ResponsiveModal.js";
+import { Button } from "../../../components/ui/Button.js";
 import { useLocale } from "../../../lib/i18n.js";
 import type { NearbyStationDataState } from "./useNearbyStationData.js";
 
@@ -190,56 +192,64 @@ export function StationSearchCard({ state }: StationSearchCardProps) {
         </form>
       </SectionCard>
 
-      {/* Geocoding 관리 카드 */}
-      {state.showGeocodeAdmin && (
-        <SectionCard
-          title={t.geocodeStatsTitle || "Geocoding 좌표 캐싱 관리"}
-          right={<Settings size={15} className="text-neutral" />}
-        >
-          <div className="space-y-4">
-            <div className="flex justify-between items-center text-xs font-bold">
-              <span className="text-neutral">{t.geocodePercentageOfTotal || "좌표 데이터 현황"}</span>
-              <span className="text-strong">
-                {state.geocodeStats?.geocoded || 0} / {state.geocodeStats?.total || 0} 단지 (
-                {geocodePercentage}%)
-              </span>
-            </div>
-            <div className="w-full h-2 rounded-full bg-alternative overflow-hidden border border-normal">
-              <div
-                className="h-full bg-emerald-500 transition-all duration-500"
-                style={{ width: `${geocodePercentage}%` }}
-              />
-            </div>
-
-            {state.geocodeStats && state.geocodeStats.pending > 0 && (
-              <div className="flex items-center justify-between pt-2">
-                <span className="text-xs text-neutral">
-                  미변환 단지: <strong>{state.geocodeStats.pending}개</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={state.batchLoading ? state.handleStopBatch : state.handleGeocodeBatch}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 ${
-                    state.batchLoading ? "bg-red-500 hover:bg-red-600" : "bg-primary hover:opacity-90"
-                  }`}
-                >
-                  {state.batchLoading ? (
-                    <>
-                      <X size={13} />
-                      <span>중단하기</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play size={13} />
-                      <span>일괄 변환 시작</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
+      {/* Geocoding 관리 모달 */}
+      <ResponsiveModal
+        isOpen={state.showGeocodeAdmin}
+        onClose={() => state.setShowGeocodeAdmin(false)}
+        size="md"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <Settings size={16} className="text-primary" />
+            <span>{t.geocodeStatsTitle || "Geocoding 좌표 캐싱 관리"}</span>
+          </span>
+        }
+        footer={
+          <Button variant="secondary" size="sm" onClick={() => state.setShowGeocodeAdmin(false)}>
+            {t.close || "닫기"}
+          </Button>
+        }
+      >
+        <div className="space-y-4">
+          <div className="flex justify-between items-center text-xs font-bold">
+            <span className="text-neutral">{t.geocodePercentageOfTotal || "좌표 데이터 현황"}</span>
+            <span className="text-strong tabular-nums">
+              {state.geocodeStats?.geocoded || 0} / {state.geocodeStats?.total || 0} 단지 (
+              {geocodePercentage}%)
+            </span>
           </div>
-        </SectionCard>
-      )}
+          <div className="w-full h-2 rounded-full bg-alternative overflow-hidden border border-normal">
+            <div
+              className="h-full bg-signal transition-all duration-500"
+              style={{ width: `${geocodePercentage}%` }}
+            />
+          </div>
+
+          {state.geocodeStats && state.geocodeStats.pending > 0 && (
+            <div className="flex items-center justify-between pt-2 border-t border-normal/50">
+              <span className="text-xs text-neutral">
+                미변환 단지: <strong className="text-strong tabular-nums">{state.geocodeStats.pending}개</strong>
+              </span>
+              <Button
+                size="sm"
+                variant={state.batchLoading ? "danger" : "primary"}
+                onClick={state.batchLoading ? state.handleStopBatch : state.handleGeocodeBatch}
+              >
+                {state.batchLoading ? (
+                  <>
+                    <X size={13} />
+                    <span>중단하기</span>
+                  </>
+                ) : (
+                  <>
+                    <Play size={13} />
+                    <span>일괄 변환 시작</span>
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
+        </div>
+      </ResponsiveModal>
     </div>
   );
 }

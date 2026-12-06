@@ -9,6 +9,12 @@ import { ComplexChartsSection } from "./ComplexChartsSection.js";
 import { ComplexRecentTradesTable } from "./ComplexRecentTradesTable.js";
 import { InfraModal } from "./InfraModal.js";
 import { ComplexAuctionDetailModal } from "../../../components/ComplexAuctionDetailModal.js";
+import { BentoGrid, BentoItem } from "../../../components/common/BentoGrid.js";
+import {
+  ChartSkeleton,
+  StatCardSkeleton,
+  TableRowsSkeleton,
+} from "../../../components/ui/Skeleton.js";
 
 export function ComplexTab(props: ComplexTabProps) {
   const { t } = useLocale();
@@ -42,16 +48,28 @@ export function ComplexTab(props: ComplexTabProps) {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 bg-elevated border border-normal rounded-xl text-neutral">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-3" />
-        <p className="text-sm font-semibold">{t.loading || "단지 상세 데이터를 불러오는 중..."}</p>
+      <div className="space-y-4">
+        <StatCardSkeleton count={4} />
+        <BentoGrid stagger={false}>
+          <BentoItem md={6} lg={8}>
+            <div className="rounded-2xl border border-normal bg-elevated p-4">
+              <ChartSkeleton />
+            </div>
+          </BentoItem>
+          <BentoItem md={6} lg={4}>
+            <div className="rounded-2xl border border-normal bg-elevated p-4">
+              <ChartSkeleton />
+            </div>
+          </BentoItem>
+        </BentoGrid>
+        <TableRowsSkeleton columns={6} rows={6} />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 bg-elevated border border-normal rounded-xl text-red-500">
+      <div className="flex flex-col items-center justify-center py-20 bg-elevated border border-normal rounded-xl text-warn">
         <p className="text-sm font-bold">{error}</p>
       </div>
     );
@@ -78,22 +96,22 @@ export function ComplexTab(props: ComplexTabProps) {
 
       {/* 경매 진행 물건 배너 (진행 경매가 있을 때만 표시) */}
       {auctions.length > 0 && (
-        <div className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/70 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-warn-light border border-warn/30 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-warn/15 text-warn flex items-center justify-center shrink-0">
               <Gavel size={16} />
             </div>
             <div>
-              <div className="text-xs sm:text-sm font-black text-rose-900 dark:text-rose-200 flex items-center gap-2">
+              <div className="text-xs sm:text-sm font-black text-strong flex items-center gap-2">
                 <span>{t.auctionCount.replace("{count}", String(auctions.length))}</span>
                 {auctions[0]?.minPrice && (
-                  <span className="text-xs font-bold text-rose-600 dark:text-rose-400">
+                  <span className="text-xs font-bold text-warn tabular-nums">
                     · {t.auctionMinPrice} {(auctions[0].minPrice / 100000000).toFixed(2)}
                     {t.eokUnit}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-rose-700/80 dark:text-rose-300/80">
+              <p className="text-[11px] text-neutral tabular-nums">
                 {auctions[0]?.srnSaNo || auctions[0]?.saNo}
                 {auctions[0]?.saleDate ? ` · ${t.auctionSaleDate}: ${auctions[0].saleDate}` : ""}
               </p>
@@ -102,7 +120,7 @@ export function ComplexTab(props: ComplexTabProps) {
           <button
             type="button"
             onClick={() => setShowAuctionModal(true)}
-            className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95"
+            className="px-3 py-1.5 rounded-xl bg-warn hover:opacity-90 text-white text-xs font-bold shadow-xs transition-opacity cursor-pointer"
           >
             {t.viewAuctionDetail}
           </button>

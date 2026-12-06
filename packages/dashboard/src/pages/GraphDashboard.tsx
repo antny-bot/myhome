@@ -11,7 +11,7 @@ import { useLocale } from "../lib/i18n";
 import { PageHeader } from "../components/PageHeader";
 import { classNames } from "../lib/format";
 import { ResponsiveTabs } from "../components/common/ResponsiveTabs";
-import { LoadingSpinner } from "../components/common/LoadingSpinner";
+import { CardListSkeleton, ChartSkeleton, StatCardSkeleton } from "../components/ui/Skeleton";
 import type { AppConfig } from "../types";
 
 interface GraphDashboardProps {
@@ -157,68 +157,25 @@ export default function GraphDashboard({
         icon={BarChart3}
       />
 
-      {/* 탭 네비게이션 & 면적/단위 토글 (최상단 고정) */}
+      {/* 탭 네비게이션 */}
       <ResponsiveTabs
         tabs={tabs}
         activeTab={activeTab}
         onChange={(tabId) => setActiveTab(tabId as "overview" | "complex" | "nearby" | "insight")}
         rightAction={
           (activeTab === "overview" || activeTab === "complex") ? (
-            <div className="flex items-center gap-2 pb-1 sm:pb-0">
-              <div className="flex items-center gap-0.5 rounded-lg border border-normal p-0.5 bg-alternative">
-                <button
-                  type="button"
-                  onClick={() => setAreaType("supply")}
-                  className={classNames(
-                    "min-h-[32px] rounded-md px-2.5 py-1 text-[10px] font-bold transition-colors",
-                    areaType === "supply"
-                      ? "bg-primary text-white"
-                      : "text-neutral hover:text-strong"
-                  )}
-                >
-                  분양
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAreaType("dedicated")}
-                  className={classNames(
-                    "min-h-[32px] rounded-md px-2.5 py-1 text-[10px] font-bold transition-colors",
-                    areaType === "dedicated"
-                      ? "bg-primary text-white"
-                      : "text-neutral hover:text-strong"
-                  )}
-                >
-                  전용
-                </button>
-              </div>
-
-              <div className="flex items-center gap-0.5 rounded-lg border border-normal p-0.5 bg-alternative">
-                <button
-                  type="button"
-                  onClick={() => setAreaUnit("pyeong")}
-                  className={classNames(
-                    "min-h-[32px] rounded-md px-2.5 py-1 text-[10px] font-bold transition-colors",
-                    areaUnit === "pyeong"
-                      ? "bg-primary text-white"
-                      : "text-neutral hover:text-strong"
-                  )}
-                >
-                  평
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAreaUnit("m2")}
-                  className={classNames(
-                    "min-h-[32px] rounded-md px-2.5 py-1 text-[10px] font-bold transition-colors",
-                    areaUnit === "m2"
-                      ? "bg-primary text-white"
-                      : "text-neutral hover:text-strong"
-                  )}
-                >
-                  ㎡
-                </button>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => setAreaUnit((prev) => (prev === "pyeong" ? "m2" : "pyeong"))}
+              className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-normal bg-alternative text-[11px] font-semibold text-neutral hover:text-strong transition-colors whitespace-nowrap cursor-pointer"
+              title={t.areaDisplaySettingsTitle}
+            >
+              <span>{areaType === "supply" ? t.areaTypeSupply : t.areaTypeDedicated}</span>
+              <span className="text-assistive">·</span>
+              <span className="text-primary font-bold">
+                {areaUnit === "pyeong" ? t.areaUnitPyeong : t.areaUnitM2}
+              </span>
+            </button>
           ) : undefined
         }
       />
@@ -231,6 +188,10 @@ export default function GraphDashboard({
           onFilterChange={handleFilterChange}
           onApply={handleApply}
           hideComplexSearch={activeTab === "overview"}
+          areaType={areaType}
+          onAreaTypeChange={setAreaType}
+          areaUnit={areaUnit}
+          onAreaUnitChange={setAreaUnit}
         />
       )}
 
@@ -238,8 +199,12 @@ export default function GraphDashboard({
         {activeTab === "overview" && (
           <>
             {loading ? (
-              <div className="py-12 bg-elevated border border-normal rounded-xl">
-                <LoadingSpinner message={t.loading || "실거래 데이터를 불러오는 중..."} />
+              <div className="space-y-4">
+                <StatCardSkeleton count={4} />
+                <div className="rounded-2xl border border-normal bg-elevated p-4">
+                  <ChartSkeleton />
+                </div>
+                <CardListSkeleton count={3} />
               </div>
             ) : (
               <OverviewTab
