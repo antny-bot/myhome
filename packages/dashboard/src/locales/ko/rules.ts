@@ -49,5 +49,18 @@ export const rules = {
   "ruleResume": "활성화",
   "ruleRunNow": "지금 실행",
   "ruleRunProgress": "진행 중",
-  "deleteConfirm": "정말 삭제하시겠습니까?"
+  "deleteConfirm": "정말 삭제하시겠습니까?",
+  "addRuleBtn": "새 알림 규칙 추가",
+  "ruleFilterAll": "전체",
+  "ruleFilterActive": "활성",
+  "ruleFilterPaused": "일시정지",
+  "ruleSummaryActive": "활성 규칙",
+  "ruleSummaryPaused": "일시정지",
+  "ruleSummaryQuota": "등록 한도",
+  "ruleSummaryUnlimited": "무제한",
+  "ruleSummaryChannel": "알림 채널",
+  "ruleChannelConnected": "연동 완료",
+  "ruleChannelUnconfigured": "미설정",
+  "ruleDeleteTitle": "알림 규칙 삭제",
+  "ruleKeywordsModalTitle": "대상 단지 목록"
 } as const;

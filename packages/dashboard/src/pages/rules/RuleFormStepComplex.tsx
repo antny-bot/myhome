@@ -36,7 +36,7 @@ export function RuleFormStepComplex({
   const { t } = useLocale();
 
   return (
-    <div className="space-y-4 animate-in fade-in slide-in-from-right-2 duration-300">
+    <div className="space-y-4 animate-fade-in">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h3 className="text-sm font-bold text-strong">
@@ -52,7 +52,7 @@ export function RuleFormStepComplex({
           {form.apartmentKeywords.map((name) => (
             <span
               key={name}
-              className="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20 animate-in fade-in zoom-in-95 duration-150"
+              className="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-bold bg-primary-light text-primary border border-primary/20 animate-fade-in"
             >
               {name}
               <button
