@@ -1,7 +1,7 @@
 import React from "react";
 import { ResponsiveContainer } from "recharts";
 import { classNames } from "../../lib/format";
-import { LoadingState } from "../common/LoadingState";
+import { ChartSkeleton } from "../ui/Skeleton";
 import { EmptyState } from "../common/EmptyState";
 import { chartHeightClassName } from "./chartStyles.js";
 
@@ -33,7 +33,7 @@ export function ChartFrame({
   headerRight,
   legend,
   loading = false,
-  loadingMessage,
+  loadingMessage: _loadingMessage,
   empty = false,
   emptyMessage = "차트를 표시할 데이터가 없습니다",
   contentClassName,
@@ -72,13 +72,7 @@ export function ChartFrame({
           style={contentStyle}
         >
           {loading ? (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <LoadingState
-                message={loadingMessage}
-                minHeight="h-full"
-                className="w-full !p-0"
-              />
-            </div>
+            <ChartSkeleton heightClassName="h-full" />
           ) : empty ? (
             <div className="absolute inset-0 flex items-center justify-center">
               <EmptyState title={emptyMessage} className="border-none bg-transparent w-full" />

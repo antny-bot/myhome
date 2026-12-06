@@ -36,5 +36,10 @@ export const admin = {
   "sqlTemplate": "SQL Templates",
   "dbTabSql": "SQL Explorer",
   "dbTabGeocoding": "Location & Coordinates",
-  "dbTabManagement": "Data Management"
+  "dbTabManagement": "Data Management",
+  "manageCollectRegions": "Manage Regions",
+  "noCollectRecords": "No collection records found.",
+  "noDateRegionRecords": "No regional collection records for this date.",
+  "avgDealPriceLabel": "Avg Price",
+  "complexCountLabel": "Complexes"
 } as const;

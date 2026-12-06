@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { classNames } from "../../lib/format";
 import { IconButton } from "./IconButton";
@@ -75,9 +76,9 @@ export function Modal({
     };
   }, [isOpen, handleKeyDown]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -85,7 +86,7 @@ export function Modal({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-opacity"
         onClick={() => {
           if (closeOnOverlayClick) onClose();
         }}
@@ -95,26 +96,26 @@ export function Modal({
       {/* Dialog card */}
       <div
         className={classNames(
-          "relative my-auto w-full rounded-2xl bg-elevated border border-normal shadow-xl flex flex-col max-h-[90dvh] z-10 animate-fade-in-up",
+          "relative my-auto w-full rounded-2xl bg-elevated border border-normal shadow-xl flex flex-col max-h-[90dvh] z-[55] animate-fade-in-up",
           sizeClasses[size],
           className
         )}
       >
         {/* Header */}
         {(title || showCloseButton) && (
-          <div className="flex items-start justify-between p-5 border-b border-normal">
-            <div>
+          <div className="flex items-start justify-between p-5 border-b border-normal gap-3">
+            <div className="min-w-0">
               {title && <h2 className="text-base sm:text-lg font-bold text-strong leading-tight">{title}</h2>}
               {description && <p className="text-xs text-neutral mt-1">{description}</p>}
             </div>
             {showCloseButton && (
               <IconButton
-                aria-label="닫기"
+                aria-label="Close"
                 icon={X}
                 variant="ghost"
                 size="sm"
                 onClick={onClose}
-                className="-mr-1 -mt-1 min-w-[40px] min-h-[40px] text-neutral hover:text-strong"
+                className="-mr-1 -mt-1 shrink-0 min-w-[40px] min-h-[40px] text-neutral hover:text-strong"
               />
             )}
           </div>
@@ -130,6 +131,7 @@ export function Modal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

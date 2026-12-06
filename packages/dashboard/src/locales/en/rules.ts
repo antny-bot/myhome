@@ -49,5 +49,18 @@ export const rules = {
   "ruleResume": "Resume",
   "ruleRunNow": "Run Now",
   "ruleRunProgress": "Running...",
-  "deleteConfirm": "Are you sure you want to delete this rule?"
+  "deleteConfirm": "Are you sure you want to delete this rule?",
+  "addRuleBtn": "New Alert Rule",
+  "ruleFilterAll": "All",
+  "ruleFilterActive": "Active",
+  "ruleFilterPaused": "Paused",
+  "ruleSummaryActive": "Active Rules",
+  "ruleSummaryPaused": "Paused",
+  "ruleSummaryQuota": "Quota",
+  "ruleSummaryUnlimited": "Unlimited",
+  "ruleSummaryChannel": "Alert Channel",
+  "ruleChannelConnected": "Connected",
+  "ruleChannelUnconfigured": "Not Set",
+  "ruleDeleteTitle": "Delete Alert Rule",
+  "ruleKeywordsModalTitle": "Target Complexes"
 } as const;

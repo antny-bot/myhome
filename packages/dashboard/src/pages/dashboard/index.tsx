@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo } from "react";
 import { useBreakpoint } from "../../useBreakpoint.js";
 import type { DashboardState } from "../../types.js";
+import { BentoGrid, BentoItem } from "../../components/common/BentoGrid.js";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog.js";
+import { CardListSkeleton, ChartSkeleton, StatCardSkeleton } from "../../components/ui/Skeleton.js";
 import { DesktopDashboardView } from "./DesktopDashboardView.js";
 import { MobileDashboardView } from "./MobileDashboardView.js";
 import { RegionCollectModal } from "./RegionCollectModal.js";
@@ -36,11 +39,14 @@ export function DashboardPage({ state, onChanged, onNavigate, isAdmin = false }:
     endMonth,
     setEndMonth,
     modalError,
+    deleteTarget,
+    setDeleteTarget,
     loadRegions,
     openCollectModal,
     handleStopCollect,
     handleCollectSubmit,
     handleRegionDelete,
+    confirmRegionDelete,
   } = collector;
 
   useEffect(() => {
@@ -79,39 +85,22 @@ export function DashboardPage({ state, onChanged, onNavigate, isAdmin = false }:
 
   if (!state) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <header className="flex flex-col gap-1">
-          <div className="h-4 w-12 bg-neutral/15 rounded-md" />
-          <div className="h-8 w-48 bg-neutral/20 rounded-md mt-1" />
-          <div className="h-4 w-72 bg-neutral/10 rounded-md mt-1" />
-        </header>
-
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div
-              key={i}
-              className="h-24 bg-elevated border border-normal rounded-xl p-5 flex flex-col justify-between"
-            >
-              <div className="flex justify-between items-center">
-                <div className="h-4 w-16 bg-neutral/15 rounded-md" />
-                <div className="h-6 w-6 bg-neutral/15 rounded-full" />
-              </div>
-              <div className="h-6 w-12 bg-neutral/25 rounded-md" />
-            </div>
-          ))}
-        </section>
-
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_0.8fr] gap-6">
-          <div className="bg-elevated border border-normal rounded-xl p-5 space-y-4">
-            <div className="h-6 w-32 bg-neutral/20 rounded-md" />
-            <div className="space-y-3">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="h-16 bg-neutral/5 rounded-lg" />
-              ))}
-            </div>
+      <BentoGrid stagger={false}>
+        <BentoItem md={6} lg={7} rows={2}>
+          <div className="rounded-2xl border border-normal bg-elevated p-4 h-full">
+            <ChartSkeleton heightClassName="h-[360px] lg:h-[468px]" />
           </div>
-        </div>
-      </div>
+        </BentoItem>
+        <BentoItem md={6} lg={5} rows={2}>
+          <StatCardSkeleton count={4} className="lg:grid-cols-2 lg:h-full" />
+        </BentoItem>
+        <BentoItem md={3} lg={6}>
+          <CardListSkeleton count={3} />
+        </BentoItem>
+        <BentoItem md={3} lg={6}>
+          <CardListSkeleton count={3} />
+        </BentoItem>
+      </BentoGrid>
     );
   }
 
@@ -163,6 +152,21 @@ export function DashboardPage({ state, onChanged, onNavigate, isAdmin = false }:
         onSubmit={handleCollectSubmit}
         onDelete={handleRegionDelete}
         isAdmin={isAdmin}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmRegionDelete()}
+        title="수집 지역 삭제"
+        message={
+          deleteTarget
+            ? `${deleteTarget.regionName} (${deleteTarget.lawdCode}) 지역의 수집을 중단하고 적재된 실거래 데이터를 모두 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`
+            : ""
+        }
+        confirmText="수집 중지 및 삭제"
+        tone="danger"
+        loading={loadingCollect}
       />
     </div>
   );

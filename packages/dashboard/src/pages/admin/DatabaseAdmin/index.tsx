@@ -28,6 +28,7 @@ export function DatabaseAdminPage({ embedded = false }: { embedded?: boolean }) 
         tabs={tabs}
         activeTab={adminState.activeTab}
         onChange={(tabId) => adminState.handleTabChange(tabId as "sql" | "geocode" | "manage" | "auction")}
+        variant="segmented"
       />
 
       {adminState.activeTab === "sql" && <DbSqlConsoleTab {...adminState} />}

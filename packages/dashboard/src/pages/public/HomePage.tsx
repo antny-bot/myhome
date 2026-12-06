@@ -12,6 +12,7 @@ import {
   ChevronRight
 } from "lucide-react";
 import { PublicLayout } from "../../components/public/PublicLayout";
+import { BentoGrid, BentoItem } from "../../components/common/BentoGrid";
 import { useLocale } from "../../lib/i18n";
 
 interface HomePageProps {
@@ -86,107 +87,117 @@ export function HomePage({ onNavigate, isAuthenticated }: HomePageProps) {
           </div>
         </section>
 
-        {/* 2. Key Highlights Cards */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="h-12 w-12 rounded-xl bg-blue-100 dark:bg-blue-950/80 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                <TrendingUp size={24} />
+        {/* 2. Key Highlights Bento Showcase */}
+        <section>
+          <BentoGrid>
+            <BentoItem md={6} lg={7}>
+              <div className="rounded-2xl border border-normal bg-elevated p-6 sm:p-8 shadow-xs flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="h-12 w-12 rounded-xl bg-primary-light flex items-center justify-center text-primary">
+                    <TrendingUp size={24} />
+                  </div>
+                  <h2 className="text-xl font-bold text-strong">
+                    {t.feature1Title || "실시간 시계열 실거래가 분석"}
+                  </h2>
+                  <p className="text-sm text-neutral leading-relaxed">
+                    {t.feature1Desc ||
+                      "국토교통부 실거래가 오픈 API를 매일 동기화하여 단지별·면적별 신고가, 평단가 추이, 거래량 변화를 정밀한 차트로 시각화합니다."}
+                  </p>
+                </div>
+                <ul className="mt-6 space-y-2 text-xs text-neutral border-t border-normal/60 pt-4">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-primary" />
+                    <span>단지별 전용면적(㎡)별 시계열 차트 및 평단가 추세선</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-primary" />
+                    <span>최고가/최저가 갭 및 월별 거래 빈도 집계</span>
+                  </li>
+                </ul>
               </div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                {t.feature1Title || "실시간 시계열 실거래가 분석"}
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {t.feature1Desc ||
-                  "국토교통부 실거래가 오픈 API를 매일 동기화하여 단지별·면적별 신고가, 평단가 추이, 거래량 변화를 정밀한 차트로 시각화합니다."}
-              </p>
-            </div>
-            <ul className="mt-6 space-y-2 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-4">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-blue-500" />
-                <span>단지별 전용면적(㎡)별 시계열 차트 및 평단가 추세선</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-blue-500" />
-                <span>최고가/최저가 갭 및 월별 거래 빈도 집계</span>
-              </li>
-            </ul>
-          </div>
+            </BentoItem>
 
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="h-12 w-12 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                <MapPin size={24} />
+            <BentoItem md={6} lg={5}>
+              <div className="rounded-2xl border border-normal bg-elevated p-6 sm:p-8 shadow-xs flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="h-12 w-12 rounded-xl bg-signal-light flex items-center justify-center text-signal">
+                    <MapPin size={24} />
+                  </div>
+                  <h2 className="text-xl font-bold text-strong">
+                    {t.feature2Title || "카카오맵 기반 인터랙티브 지도 탐색"}
+                  </h2>
+                  <p className="text-sm text-neutral leading-relaxed">
+                    {t.feature2Desc ||
+                      "지도를 통해 주변 단지들의 시세 분포, 역세권 반경 내 거래가 현황 및 단지별 상세 건축물대장 정보를 직관적으로 탐색합니다."}
+                  </p>
+                </div>
+                <ul className="mt-6 space-y-2 text-xs text-neutral border-t border-normal/60 pt-4">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-signal" />
+                    <span>지하철역 반경(500m~1km) 내 아파트 실거래 비교</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-signal" />
+                    <span>건축HUB 건축물대장 연동 (세대수, 주차대수, 용적률)</span>
+                  </li>
+                </ul>
               </div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                {t.feature2Title || "카카오맵 기반 인터랙티브 지도 탐색"}
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {t.feature2Desc ||
-                  "지도를 통해 주변 단지들의 시세 분포, 역세권 반경 내 거래가 현황 및 단지별 상세 건축물대장 정보를 직관적으로 탐색합니다."}
-              </p>
-            </div>
-            <ul className="mt-6 space-y-2 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-4">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-emerald-500" />
-                <span>지하철역 반경(500m~1km) 내 아파트 실거래 비교</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-emerald-500" />
-                <span>건축HUB 건축물대장 연동 (세대수, 주차대수, 용적률)</span>
-              </li>
-            </ul>
-          </div>
+            </BentoItem>
 
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="h-12 w-12 rounded-xl bg-amber-100 dark:bg-amber-950/80 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                <BellRing size={24} />
+            <BentoItem md={6} lg={5}>
+              <div className="rounded-2xl border border-normal bg-elevated p-6 sm:p-8 shadow-xs flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="h-12 w-12 rounded-xl bg-warning-light flex items-center justify-center text-warning">
+                    <BellRing size={24} />
+                  </div>
+                  <h2 className="text-xl font-bold text-strong">
+                    {t.feature3Title || "스마트 관심 매물 & 맞춤 알림"}
+                  </h2>
+                  <p className="text-sm text-neutral leading-relaxed">
+                    {t.feature3Desc ||
+                      "원하는 지역, 가격대, 전용면적 조건을 설정해 두면 신규 실거래가 등록될 때 텔레그램 등으로 실시간 알림을 발송합니다."}
+                  </p>
+                </div>
+                <ul className="mt-6 space-y-2 text-xs text-neutral border-t border-normal/60 pt-4">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-warning" />
+                    <span>새벽 자동 수집 엔진을 통한 무중단 감시</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-warning" />
+                    <span>신고가 갱신 및 급매 거래 발생 시 즉각 포착</span>
+                  </li>
+                </ul>
               </div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                {t.feature3Title || "스마트 관심 매물 & 맞춤 알림"}
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {t.feature3Desc ||
-                  "원하는 지역, 가격대, 전용면적 조건을 설정해 두면 신규 실거래가 등록될 때 텔레그램, 디스코드 등으로 실시간 알림을 발송합니다."}
-              </p>
-            </div>
-            <ul className="mt-6 space-y-2 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-4">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-amber-500" />
-                <span>새벽 자동 수집 엔진을 통한 무중단 감시</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-amber-500" />
-                <span>신고가 갱신 및 급매 거래 발생 시 즉각 포착</span>
-              </li>
-            </ul>
-          </div>
+            </BentoItem>
 
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="h-12 w-12 rounded-xl bg-indigo-100 dark:bg-indigo-950/80 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-                <ShieldCheck size={24} />
+            <BentoItem md={6} lg={7}>
+              <div className="rounded-2xl border border-normal bg-elevated p-6 sm:p-8 shadow-xs flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="h-12 w-12 rounded-xl bg-primary-light flex items-center justify-center text-primary">
+                    <ShieldCheck size={24} />
+                  </div>
+                  <h2 className="text-xl font-bold text-strong">
+                    {t.feature4Title || "철저한 데이터 보안 & 무광고 환경"}
+                  </h2>
+                  <p className="text-sm text-neutral leading-relaxed">
+                    {t.feature4Desc ||
+                      "Google OAuth 기반의 안전한 2차 인증과 사용자 데이터 보호 원칙을 준수하며, 불필요한 광고나 상업적 스팸 없이 순수한 데이터만 제공합니다."}
+                  </p>
+                </div>
+                <ul className="mt-6 space-y-2 text-xs text-neutral border-t border-normal/60 pt-4">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-primary" />
+                    <span>Google API 사용자 데이터 정책 100% 준수</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-primary" />
+                    <span>2차 인증(OTP) 지원 및 강력한 세션 보안</span>
+                  </li>
+                </ul>
               </div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                {t.feature4Title || "철저한 데이터 보안 & 무광고 환경"}
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {t.feature4Desc ||
-                  "Google OAuth 기반의 안전한 2차 인증과 사용자 데이터 보호 원칙을 준수하며, 불필요한 광고나 상업적 스팸 없이 순수한 데이터만 제공합니다."}
-              </p>
-            </div>
-            <ul className="mt-6 space-y-2 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-4">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-indigo-500" />
-                <span>Google API 사용자 데이터 정책 100% 준수</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-indigo-500" />
-                <span>2차 인증(OTP) 지원 및 강력한 세션 보안</span>
-              </li>
-            </ul>
-          </div>
+            </BentoItem>
+          </BentoGrid>
         </section>
 
         {/* 3. Google User Data Policy Compliance Banner */}

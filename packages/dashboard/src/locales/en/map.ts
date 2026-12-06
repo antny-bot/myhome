@@ -163,5 +163,15 @@ export const map = {
   "progressStatsTitle": "Progress Metrics",
   "collectFailuresTitle": "Transaction Collection Failures",
   "monthLabel": "Target Month",
-  "reasonLabel": "Failure Reason"
+  "reasonLabel": "Failure Reason",
+  "detailFilterBtn": "Filters",
+  "detailFilterModalTitle": "Complex Detail Filters",
+  "detailFilterModalDesc": "Narrow down complexes by households, parking, building age, or active auctions.",
+  "filterApplyBtn": "Apply",
+  "filterResetAllBtn": "Reset All",
+  "batchManageBtn": "Data Sync",
+  "batchManageTitle": "Sync Coordinates & Building Info",
+  "batchManageDesc": "Batch-fetch missing complex coordinates and building registry metadata.",
+  "batchGeocodeBtn": "Sync Coordinates",
+  "batchBuildingMetaBtn": "Sync Building Info"
 } as const;

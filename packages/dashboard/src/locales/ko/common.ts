@@ -144,5 +144,8 @@ export const common = {
   "aboutHomepage": "홈페이지 (소개)",
   "aboutPrivacy": "개인정보처리방침",
   "aboutTerms": "이용약관",
-  "aboutSystemInfo": "시스템 상태"
+  "aboutSystemInfo": "시스템 상태",
+  "loadMore": "더 보기",
+  "allLoaded": "모든 항목을 불러왔습니다",
+  "showingCount": "{loaded} / {total}건 표시 중"
 } as const;

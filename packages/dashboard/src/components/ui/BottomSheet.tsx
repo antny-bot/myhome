@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { classNames } from "../../lib/format";
 import { IconButton } from "./IconButton";
@@ -7,10 +8,12 @@ export interface BottomSheetProps {
   isOpen: boolean;
   onClose: () => void;
   title?: React.ReactNode;
+  description?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
   closeOnOverlayClick?: boolean;
   closeOnEsc?: boolean;
+  showCloseButton?: boolean;
   className?: string;
   maxHeight?: string;
 }
@@ -19,10 +22,12 @@ export function BottomSheet({
   isOpen,
   onClose,
   title,
+  description,
   children,
   footer,
   closeOnOverlayClick = true,
   closeOnEsc = true,
+  showCloseButton = true,
   className,
   maxHeight = "max-h-[85dvh]",
 }: BottomSheetProps) {
@@ -60,9 +65,9 @@ export function BottomSheet({
     };
   }, [isOpen, handleKeyDown]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -70,7 +75,7 @@ export function BottomSheet({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-opacity"
         onClick={() => {
           if (closeOnOverlayClick) onClose();
         }}
@@ -80,7 +85,7 @@ export function BottomSheet({
       {/* Sheet card */}
       <div
         className={classNames(
-          "relative w-full sm:max-w-lg bg-elevated border-t sm:border border-normal shadow-2xl z-10 flex flex-col",
+          "relative w-full sm:max-w-lg bg-elevated border-t sm:border border-normal shadow-2xl z-[55] flex flex-col",
           "rounded-t-2xl sm:rounded-2xl safe-bottom animate-fade-in-up",
           maxHeight,
           className
@@ -92,17 +97,24 @@ export function BottomSheet({
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-normal">
-          <div className="font-bold text-base text-strong">{title}</div>
-          <IconButton
-            aria-label="닫기"
-            icon={X}
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="-mr-1 min-w-[40px] min-h-[40px] text-neutral hover:text-strong"
-          />
-        </div>
+        {(title || description || showCloseButton) && (
+          <div className="flex items-start justify-between px-5 py-3 border-b border-normal gap-3">
+            <div className="min-w-0">
+              {title && <div className="font-bold text-base text-strong">{title}</div>}
+              {description && <p className="text-xs text-neutral mt-0.5">{description}</p>}
+            </div>
+            {showCloseButton && (
+              <IconButton
+                aria-label="Close"
+                icon={X}
+                variant="ghost"
+                size="sm"
+                onClick={onClose}
+                className="-mr-1 shrink-0 min-w-[40px] min-h-[40px] text-neutral hover:text-strong"
+              />
+            )}
+          </div>
+        )}
 
         {/* Content */}
         <div className="p-5 overflow-y-auto flex-1">{children}</div>
@@ -114,6 +126,7 @@ export function BottomSheet({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -7,9 +7,11 @@ import {
   triggerGeocodeBatch,
   updateComplexCoords,
 } from "../../../api.js";
+import { useToast } from "../../../components/ui/index.js";
 import type { BatchProgress, GeocodeStats } from "./types.js";
 
 export function useAdminGeocoding() {
+  const toast = useToast();
   const [geocodeStats, setGeocodeStats] = useState<GeocodeStats | null>(null);
   const [batchLoading, setBatchLoading] = useState(false);
   const [batchResult, setBatchResult] = useState<{ total: number; success: number; failed: number } | null>(null);
@@ -65,7 +67,7 @@ export function useAdminGeocoding() {
     }
 
     if (currentPending === 0) {
-      alert("수집할 미확보 단지가 없습니다.");
+      toast.info("수집할 미확보 단지가 없습니다.");
       return;
     }
 
@@ -153,6 +155,7 @@ export function useAdminGeocoding() {
   const [editLat, setEditLat] = useState("");
   const [editLng, setEditLng] = useState("");
   const [coordsUpdating, setCoordsUpdating] = useState(false);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
   useEffect(() => {
     const q = coordsQuery.trim();
@@ -187,48 +190,52 @@ export function useAdminGeocoding() {
 
   const handleUpdateCoords = async () => {
     if (!selectedComplex || !selectedComplex.id) {
-      alert("선택된 단지의 식별자(ID)가 누락되었습니다. 단지를 다시 검색하여 선택해 주세요.");
+      toast.warning("선택된 단지의 식별자(ID)가 누락되었습니다. 단지를 다시 검색하여 선택해 주세요.");
       return;
     }
     const latNum = parseFloat(editLat);
     const lngNum = parseFloat(editLng);
     if (isNaN(latNum) || isNaN(lngNum)) {
-      alert("위도와 경도는 올바른 숫자여야 합니다.");
+      toast.warning("위도와 경도는 올바른 숫자여야 합니다.");
       return;
     }
 
     setCoordsUpdating(true);
     try {
       await updateComplexCoords(selectedComplex.id, latNum, lngNum);
-      alert(`'${selectedComplex.name}' 단지의 좌표가 성공적으로 수정되었습니다.`);
+      toast.success(`'${selectedComplex.name}' 단지의 좌표가 성공적으로 수정되었습니다.`);
       setSelectedComplex({ ...selectedComplex, lat: latNum, lng: lngNum });
       void fetchGeocodeStats();
       void fetchPendingComplexes();
     } catch (err: any) {
-      alert(`좌표 수정 실패: ${err.message || "오류가 발생했습니다."}`);
+      toast.error(`좌표 수정 실패: ${err.message || "오류가 발생했습니다."}`);
     } finally {
       setCoordsUpdating(false);
     }
   };
 
-  const handleResetCoords = async () => {
+  const handleResetCoords = () => {
     if (!selectedComplex || !selectedComplex.id) {
-      alert("선택된 단지의 식별자(ID)가 누락되었습니다. 단지를 다시 검색하여 선택해 주세요.");
+      toast.warning("선택된 단지의 식별자(ID)가 누락되었습니다. 단지를 다시 검색하여 선택해 주세요.");
       return;
     }
-    if (!confirm(`'${selectedComplex.name}' 단지의 좌표를 초기화하고 다시 Geocoding 하도록 설정하시겠습니까?`)) return;
+    setResetConfirmOpen(true);
+  };
 
+  const confirmResetCoords = async () => {
+    if (!selectedComplex || !selectedComplex.id) return;
     setCoordsUpdating(true);
     try {
       await resetComplexCoords(selectedComplex.id);
-      alert(`'${selectedComplex.name}' 단지의 좌표가 초기화되었습니다.`);
+      toast.success(`'${selectedComplex.name}' 단지의 좌표가 초기화되었습니다.`);
       setSelectedComplex({ ...selectedComplex, lat: null, lng: null });
       setEditLat("");
       setEditLng("");
+      setResetConfirmOpen(false);
       void fetchGeocodeStats();
       void fetchPendingComplexes();
     } catch (err: any) {
-      alert(`좌표 초기화 실패: ${err.message || "오류가 발생했습니다."}`);
+      toast.error(`좌표 초기화 실패: ${err.message || "오류가 발생했습니다."}`);
     } finally {
       setCoordsUpdating(false);
     }
@@ -262,8 +269,11 @@ export function useAdminGeocoding() {
     editLng,
     setEditLng,
     coordsUpdating,
+    resetConfirmOpen,
+    setResetConfirmOpen,
     handleSelectCoordsComplex,
     handleUpdateCoords,
     handleResetCoords,
+    confirmResetCoords,
   };
 }

@@ -6,6 +6,7 @@ import {
 import { Calendar, X } from "lucide-react";
 import type { ActivityStats } from "../../types";
 import { formatActivityType } from "./activityUtils";
+import { BentoGrid, BentoItem } from "../common/index.js";
 import {
   CHART_THEME,
   ChartFrame,
@@ -84,9 +85,9 @@ export function ActivityLogCharts({
   };
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+    <BentoGrid stagger>
       {/* 최근 활동 추이 그래프 */}
-      <div className="xl:col-span-2 min-w-0">
+      <BentoItem md={6} lg={8} className="min-w-0">
         <ChartFrame
           title={t.activityTrends || "최근 활동 추이 (14일)"}
           loading={loadingStats}
@@ -206,10 +207,10 @@ export function ActivityLogCharts({
             </Bar>
           </ComposedChart>
         </ChartFrame>
-      </div>
+      </BentoItem>
 
       {/* 활동 유형별 분포 파이 차트 */}
-      <div className="xl:col-span-1 min-w-0">
+      <BentoItem md={6} lg={4} className="min-w-0">
         <ChartFrame
           title={t.activityDistribution || "활동 유형별 분포"}
           loading={loadingStats}
@@ -256,7 +257,7 @@ export function ActivityLogCharts({
             ))}
           </div>
         )}
-      </div>
-    </div>
+      </BentoItem>
+    </BentoGrid>
   );
 }

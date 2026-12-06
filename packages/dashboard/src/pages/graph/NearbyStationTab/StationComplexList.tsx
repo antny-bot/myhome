@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import {
   Database,
   Zap,
@@ -12,6 +12,8 @@ import {
   X,
 } from "lucide-react";
 import { useLocale } from "../../../lib/i18n.js";
+import { useInfiniteSlice } from "../../../hooks/useInfiniteSlice.js";
+import { ScrollSentinel } from "../../../components/common/ScrollSentinel.js";
 import type { NearbyStationDataState } from "./useNearbyStationData.js";
 
 interface StationComplexListProps {
@@ -33,8 +35,14 @@ export function StationComplexList({
 }: StationComplexListProps) {
   const { t } = useLocale();
   const [selectedLiveComplex, setSelectedLiveComplex] = React.useState<any>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const { mergedComplexes, searchResult, fetchingComplex, fetchResult, fetchError } = state;
+  const { visibleItems, hasMore, loadMore, totalCount } = useInfiniteSlice(mergedComplexes, {
+    initialCount: 20,
+    step: 20,
+    resetKey: mergedComplexes,
+  });
 
   return (
     <div className="bg-elevated border border-normal rounded-xl flex flex-col h-auto max-h-[400px] lg:max-h-none lg:h-[550px]">
@@ -44,7 +52,7 @@ export function StationComplexList({
           <Database size={13} className="text-primary" />
           {t.nearbyComplexesTitle || "반경 내 단지 정보"}
         </span>
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-primary/10 text-primary border border-primary-200/20">
+        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-primary-light text-primary tabular-nums">
           {mergedComplexes.length} {t.unitComplex || "개"}
         </span>
       </div>
@@ -68,7 +76,7 @@ export function StationComplexList({
                     apartmentKeywords: searchResult.complexes.map((c) => c.name),
                   });
                 }}
-                className="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] shrink-0"
+                className="w-full py-2 bg-signal hover:opacity-90 text-white text-xs font-bold flex items-center justify-center gap-2 transition-opacity shrink-0 cursor-pointer"
                 title={t.alertRegisterTip || "반경 내 모든 단지를 관심 조건 알림 규칙으로 등록합니다."}
               >
                 <Bell size={13} />
@@ -78,8 +86,8 @@ export function StationComplexList({
             )}
 
             {/* 통합 스크롤 리스트 */}
-            <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
-              {mergedComplexes.map((c: any, idx: number) => (
+            <div ref={listRef} className="flex-1 overflow-y-auto p-2 space-y-1.5">
+              {visibleItems.map((c: any, idx: number) => (
                 <div
                   key={idx}
                   onClick={() => {
@@ -175,6 +183,13 @@ export function StationComplexList({
                   </div>
                 </div>
               ))}
+              <ScrollSentinel
+                hasMore={hasMore}
+                onLoadMore={loadMore}
+                rootRef={listRef}
+                loadedCount={visibleItems.length}
+                totalCount={totalCount}
+              />
             </div>
           </div>
         )}

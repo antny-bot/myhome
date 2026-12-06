@@ -22,31 +22,31 @@ export function SelectedComplexCard({
   const { t } = useLocale();
 
   return (
-    <div className="absolute bottom-4 inset-x-3 sm:left-auto sm:right-4 sm:w-80 xl:w-96 max-w-[calc(100%-24px)] z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl p-4 border border-primary/20 dark:border-primary/30 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
+    <div className="absolute bottom-4 inset-x-3 sm:left-auto sm:right-4 sm:w-80 xl:w-96 max-w-[calc(100%-24px)] z-20 bg-elevated/95 backdrop-blur-md rounded-2xl p-4 border border-primary/25 shadow-2xl animate-fade-in-up">
       <div className="flex items-start justify-between gap-2 mb-2">
         <div>
           <div className="flex items-center gap-1.5 flex-wrap">
-            <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-black text-strong">
               {complex.name}
             </h3>
             {complex.dongName && (
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary-light text-primary">
                 {complex.dongName}
               </span>
             )}
             {complex.auctionCount != null && complex.auctionCount > 0 && (
-              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-rose-500 text-white shadow-xs">
+              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-warn text-white shadow-xs">
                 {t.auctionCount.replace("{count}", String(complex.auctionCount))}
               </span>
             )}
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-[11px] text-neutral mt-0.5">
             {complex.regionName} {complex.jibun || complex.roadName || ""}
           </p>
         </div>
         <button
           onClick={onClose}
-          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 -m-1 shrink-0"
+          className="text-assistive hover:text-strong p-2 -m-1 shrink-0"
           title={t.close || "Close"}
         >
           <X size={16} />
@@ -64,22 +64,22 @@ export function SelectedComplexCard({
       />
 
       {/* 가격 및 거래 정보 그리드 */}
-      <div className="grid grid-cols-3 gap-2 py-2.5 my-2 border-y border-slate-100 dark:border-slate-800 text-center">
+      <div className="grid grid-cols-3 gap-2 py-2.5 my-2 border-y border-normal text-center">
         <div className="flex flex-col">
-          <span className="text-[10px] text-slate-400">{t.latestDealPrice || "최근 거래"}</span>
-          <span className="text-xs font-black text-primary">
+          <span className="text-[10px] text-assistive">{t.latestDealPrice || "최근 거래"}</span>
+          <span className="text-xs font-black text-primary tabular-nums">
             {complex.latestPriceEok !== null ? `${complex.latestPriceEok}${t.eokUnit}` : "-"}
           </span>
         </div>
-        <div className="flex flex-col border-x border-slate-100 dark:border-slate-800">
-          <span className="text-[10px] text-slate-400">{t.avgDealPrice || "평균 가격"}</span>
-          <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+        <div className="flex flex-col border-x border-normal">
+          <span className="text-[10px] text-assistive">{t.avgDealPrice || "평균 가격"}</span>
+          <span className="text-xs font-bold text-strong tabular-nums">
             {complex.avgPriceEok !== null ? `${complex.avgPriceEok}${t.eokUnit}` : "-"}
           </span>
         </div>
         <div className="flex flex-col">
-          <span className="text-[10px] text-slate-400">{t.dealCountLabel || "총 거래건수"}</span>
-          <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+          <span className="text-[10px] text-assistive">{t.dealCountLabel || "총 거래건수"}</span>
+          <span className="text-xs font-bold text-strong tabular-nums">
             {complex.txCount}{t.countUnit}
           </span>
         </div>
@@ -87,9 +87,9 @@ export function SelectedComplexCard({
 
       {/* 경매 진행 정보 배너 */}
       {complex.auctionCount != null && complex.auctionCount > 0 && (
-        <div className="mb-2.5 p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs text-rose-800 dark:text-rose-300">
-            <Gavel size={13} className="text-rose-600 dark:text-rose-400 shrink-0" />
+        <div className="mb-2.5 p-2 rounded-xl bg-warn-light border border-warn/30 flex items-center justify-between">
+          <div className="flex items-center gap-1.5 text-xs text-warn">
+            <Gavel size={13} className="text-warn shrink-0" />
             <span className="font-bold">
               {t.auctionCount.replace("{count}", String(complex.auctionCount))}
               {complex.lowestAuctionPrice ? ` (${t.auctionMinPrice} ${complex.lowestAuctionPrice.toFixed(2)}${t.eokUnit})` : ""}
@@ -99,7 +99,7 @@ export function SelectedComplexCard({
             <button
               type="button"
               onClick={() => onOpenAuction(complex)}
-              className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold shadow-xs transition-colors"
+              className="px-2 py-1 rounded-lg bg-warn hover:opacity-90 text-white text-[10px] font-bold shadow-xs transition-opacity"
             >
               {t.viewAuctionDetail}
             </button>

@@ -41,7 +41,7 @@ export function SettingsPage({ state, onChanged, isAdmin = false, userEmail }: S
 
       {/* Tab Contents */}
       {activeTab === "account" && (
-        <SettingsAccountSection userEmail={userEmail} onChanged={onChanged} />
+        <SettingsAccountSection userEmail={userEmail} isAdmin={isAdmin} onChanged={onChanged} />
       )}
 
       {activeTab === "api" && (

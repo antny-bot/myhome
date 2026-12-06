@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { RegionMapData } from "@myhome/shared";
 import { loadRegionMapComplexes, triggerBuildingMetaBatch, triggerGeocodeBatch } from "../../api.js";
+import { useToast } from "../../components/ui/Toast.js";
 
 interface UseRegionBatchesProps {
   selectedLawdCode: string;
@@ -8,6 +9,7 @@ interface UseRegionBatchesProps {
 }
 
 export function useRegionBatches({ selectedLawdCode, setMapData }: UseRegionBatchesProps) {
+  const toast = useToast();
   const [batchLoading, setBatchLoading] = useState(false);
   const [buildingBatchLoading, setBuildingBatchLoading] = useState(false);
   const [buildingBatchProgress, setBuildingBatchProgress] = useState<{
@@ -48,7 +50,7 @@ export function useRegionBatches({ selectedLawdCode, setMapData }: UseRegionBatc
       setMapData(updated);
     } catch (err: any) {
       console.error("Building meta batch failed:", err);
-      alert("건축물대장 수집 중 오류가 발생했습니다: " + (err.message || ""));
+      toast.error("건축물대장 수집 중 오류가 발생했습니다: " + (err.message || ""));
     } finally {
       setBuildingBatchLoading(false);
     }
@@ -79,7 +81,7 @@ export function useRegionBatches({ selectedLawdCode, setMapData }: UseRegionBatc
       setMapData(updated);
     } catch (err: any) {
       console.error("Geocoding batch failed:", err);
-      alert("좌표 수집 중 오류가 발생했습니다: " + (err.message || ""));
+      toast.error("좌표 수집 중 오류가 발생했습니다: " + (err.message || ""));
     } finally {
       setBatchLoading(false);
     }

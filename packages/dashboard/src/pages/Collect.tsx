@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -20,20 +20,34 @@ import { DailyCollectStat, RegionCollectStat } from "@myhome/shared";
 import { PageHeader } from "../components/PageHeader";
 import { SectionCard } from "../components/SectionCard";
 import { StatCard } from "../components/StatCard";
+import {
+  BentoGrid,
+  BentoItem,
+  ScrollSentinel,
+} from "../components/common";
+import {
+  Button,
+  ConfirmDialog,
+  StatCardSkeleton,
+  ChartSkeleton,
+  CardListSkeleton,
+} from "../components/ui";
+import { useInfiniteSlice } from "../hooks/useInfiniteSlice";
+import { useRegionCollector } from "./dashboard/useRegionCollector";
+import { RegionManagerModal } from "./dashboard/RegionManagerModal";
+import { RegionCollectModal } from "./dashboard/RegionCollectModal";
 import { formatNumber, formatPrice } from "../lib/format";
 import { useLocale } from "../lib/i18n";
-import { Database, MapPin, Calendar, ClipboardList, TrendingUp, BarChart2, Building2, ChevronRight } from "lucide-react";
+import { Database, MapPin, Calendar, ClipboardList, TrendingUp, BarChart2, Building2 } from "lucide-react";
 import {
   CHART_THEME,
   chartGridProps,
-  chartXAxisProps,
-  chartYAxisProps,
-  chartSecondaryYAxisProps,
-  tooltipContentStyle,
+  useChartResponsive,
 } from "../components/charts/index.js";
 
 export function CollectPage({ embedded = false }: { embedded?: boolean }) {
   const { t, locale } = useLocale();
+  const { xAxisProps, yAxisProps, secondaryYAxisProps } = useChartResponsive();
   const [periodTab, setPeriodTab] = useState<"recent30" | "all">("recent30");
   const [viewType, setViewType] = useState<"daily" | "monthly">("daily");
   const [chartData, setChartData] = useState<DailyCollectStat[]>([]);
@@ -44,6 +58,47 @@ export function CollectPage({ embedded = false }: { embedded?: boolean }) {
   const [regionData, setRegionData] = useState<RegionCollectStat[]>([]);
   const [loadingRegion, setLoadingRegion] = useState(false);
   const [errorRegion, setErrorRegion] = useState<string | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  const {
+    visibleItems: visibleRegionData,
+    hasMore: hasMoreRegions,
+    loadMore: loadMoreRegions,
+  } = useInfiniteSlice(regionData, { initialCount: 30, step: 30 });
+
+  const handleStatsChanged = useCallback(() => {
+    setRefreshTick((prev) => prev + 1);
+  }, []);
+
+  const {
+    dbRegions,
+    loadRegions,
+    isModalOpen,
+    setIsModalOpen,
+    isManagerModalOpen,
+    setIsManagerModalOpen,
+    modalData,
+    startMonth,
+    setStartMonth,
+    endMonth,
+    setEndMonth,
+    modalError,
+    loadingCollect,
+    collectProgress,
+    shouldStopCollect,
+    handleStopCollect,
+    openCollectModal,
+    handleCollectSubmit,
+    handleRegionDelete,
+    deleteTarget,
+    setDeleteTarget,
+    confirmRegionDelete,
+  } = useRegionCollector({ isAdmin: true, onChanged: handleStatsChanged });
+
+  const handleOpenRegionManager = () => {
+    void loadRegions();
+    setIsManagerModalOpen(true);
+  };
 
   // 1. 수집 데이터 로딩 (기간 및 보기 타입별)
   useEffect(() => {
@@ -69,7 +124,7 @@ export function CollectPage({ embedded = false }: { embedded?: boolean }) {
       }
     }
     fetchStats();
-  }, [periodTab, viewType]);
+  }, [periodTab, viewType, refreshTick]);
 
   // 2. 선택된 일자/월의 지역별 수집 데이터 로딩
   useEffect(() => {
@@ -88,7 +143,7 @@ export function CollectPage({ embedded = false }: { embedded?: boolean }) {
       }
     }
     fetchRegionStats();
-  }, [selectedDate, viewType]);
+  }, [selectedDate, viewType, refreshTick]);
 
   // 차트 클릭 핸들러
   const handleChartClick = (state: any) => {
@@ -122,15 +177,15 @@ export function CollectPage({ embedded = false }: { embedded?: boolean }) {
             </span>
           </div>
           <div className="flex justify-between items-center gap-4">
-            <span className="text-neutral flex items-center gap-1"><TrendingUp size={11} /> 평균 거래가</span>
-            <span className="font-bold font-mono font-mono tabular-nums text-primary font-bold">
+            <span className="text-neutral flex items-center gap-1"><TrendingUp size={11} /> {t.avgDealPriceLabel}</span>
+            <span className="font-bold font-mono tabular-nums text-primary">
               {formatPrice(data.avgPriceEok, locale)}
             </span>
           </div>
           <div className="flex justify-between items-center gap-4">
-            <span className="text-neutral flex items-center gap-1"><Building2 size={11} /> 단지 수</span>
+            <span className="text-neutral flex items-center gap-1"><Building2 size={11} /> {t.complexCountLabel}</span>
             <span className="font-bold font-mono text-strong tabular-nums">
-              {formatNumber(data.complexCount)}개
+              {formatNumber(data.complexCount)} {t.unitComplex}
             </span>
           </div>
         </div>
@@ -144,17 +199,26 @@ export function CollectPage({ embedded = false }: { embedded?: boolean }) {
     <div className="flex items-center justify-center gap-5 mt-2 text-[11px] text-neutral">
       <span className="flex items-center gap-1.5">
         <span className="inline-block w-3 h-3 rounded-sm" style={{ backgroundColor: CHART_THEME.primary, opacity: 0.8 }} />
-        수집 건수
+        {t.collectCount}
       </span>
       <span className="flex items-center gap-1.5">
         <span className="inline-block w-4 h-0.5 rounded-full" style={{ backgroundColor: CHART_THEME.accent }} />
-        평균 거래가
+        {t.avgDealPriceLabel}
       </span>
     </div>
   );
 
   const headerActions = (
     <div className="flex flex-wrap items-center gap-2">
+      <Button
+        variant="secondary"
+        size="sm"
+        leftIcon={Database}
+        onClick={handleOpenRegionManager}
+      >
+        {t.manageCollectRegions}
+      </Button>
+
       {/* 기간 필터 탭 (최근 30일 / 전체) */}
       <div className="flex bg-alternative p-1 rounded-xl w-fit shadow-sm">
         <button
@@ -237,47 +301,56 @@ export function CollectPage({ embedded = false }: { embedded?: boolean }) {
       )}
 
       {/* KPI 카드 3종 */}
-      {chartData.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <StatCard
-            icon={BarChart2}
-            label={t.accumulatedCollectCount}
-            value={`${formatNumber(kpi.totalCount)} ${t.unitCount}`}
-          />
-          <StatCard
-            icon={TrendingUp}
-            label={t.totalAvgPrice}
-            value={kpi.avgPrice > 0 ? `${kpi.avgPrice.toFixed(1)} ${t.unitDealWon}` : "-"}
-            tone="good"
-          />
-          <StatCard
-            icon={Building2}
-            label={t.maxComplexCount}
-            value={`${formatNumber(kpi.totalComplex)} ${t.unitComplex}`}
-          />
-        </div>
-      )}
+      {loadingChart && chartData.length === 0 ? (
+        <BentoGrid stagger>
+          <BentoItem md={2} lg={4}><StatCardSkeleton /></BentoItem>
+          <BentoItem md={2} lg={4}><StatCardSkeleton /></BentoItem>
+          <BentoItem md={2} lg={4}><StatCardSkeleton /></BentoItem>
+        </BentoGrid>
+      ) : chartData.length > 0 ? (
+        <BentoGrid stagger>
+          <BentoItem md={2} lg={4}>
+            <StatCard
+              icon={BarChart2}
+              label={t.accumulatedCollectCount}
+              value={`${formatNumber(kpi.totalCount)} ${t.unitCount}`}
+            />
+          </BentoItem>
+          <BentoItem md={2} lg={4}>
+            <StatCard
+              icon={TrendingUp}
+              label={t.totalAvgPrice}
+              value={kpi.avgPrice > 0 ? `${kpi.avgPrice.toFixed(1)} ${t.unitDealWon}` : "-"}
+              tone="good"
+            />
+          </BentoItem>
+          <BentoItem md={2} lg={4}>
+            <StatCard
+              icon={Building2}
+              label={t.maxComplexCount}
+              value={`${formatNumber(kpi.totalComplex)} ${t.unitComplex}`}
+            />
+          </BentoItem>
+        </BentoGrid>
+      ) : null}
 
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* Main Bento Grid */}
+      <BentoGrid stagger>
         {/* 복합 차트 섹션 */}
-        <div className="lg:col-span-8">
+        <BentoItem md={6} lg={8}>
           <SectionCard
             title={viewType === "daily" ? t.dailyCollectChart : t.monthlyCollectChart}
             subtitle={selectedDate ? `${locale === "ko" ? (viewType === "daily" ? "선택일" : "선택월") : (viewType === "daily" ? "Date" : "Month")}: ${selectedDate}` : undefined}
           >
             {loadingChart ? (
-              <div className="flex flex-col items-center justify-center h-[300px]">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-                <span className="text-xs text-neutral mt-3">{t.loading}</span>
-              </div>
+              <ChartSkeleton heightClassName="h-[300px]" />
             ) : errorChart ? (
-              <div className="flex items-center justify-center h-[300px] text-red-500 text-sm">
+              <div className="flex items-center justify-center h-[300px] text-warn text-sm">
                 {errorChart}
               </div>
             ) : chartData.length === 0 ? (
               <div className="flex items-center justify-center h-[300px] text-neutral text-sm">
-                수집 기록이 없습니다.
+                {t.noCollectRecords}
               </div>
             ) : (
               <div className="h-[300px] w-full mt-4">
@@ -285,29 +358,26 @@ export function CollectPage({ embedded = false }: { embedded?: boolean }) {
                   <ComposedChart
                     data={chartData}
                     onClick={handleChartClick}
-                    margin={{ top: 12, right: 10, left: -15, bottom: 0 }}
+                    margin={{ top: 12, right: 10, left: -10, bottom: 0 }}
                   >
                     <CartesianGrid {...chartGridProps} />
                     <XAxis
                       dataKey="collectDate"
-                      {...chartXAxisProps}
-                      interval="preserveStartEnd"
+                      {...xAxisProps}
                     />
                     {/* 좌측 Y: 수집 건수 */}
                     <YAxis
                       yAxisId="count"
-                      {...chartYAxisProps}
-                      width={56}
+                      {...yAxisProps}
                       tickFormatter={(v) => v.toLocaleString("ko-KR")}
                       domain={[(dataMin: number) => Math.max(0, Math.floor(dataMin * 0.9)), "auto"]}
                     />
                     {/* 우측 Y: 평균 거래가 (억) */}
                     <YAxis
                       yAxisId="price"
-                      {...chartSecondaryYAxisProps}
-                      width={48}
+                      {...secondaryYAxisProps}
                       tick={{ fontSize: 11, fill: CHART_THEME.accent, fontFamily: "monospace" }}
-                      tickFormatter={(v) => `${v}억`}
+                      tickFormatter={(v) => `${v}${locale === "ko" ? "억" : "B"}`}
                     />
                     <Tooltip
                       content={<CustomTooltip />}
@@ -348,36 +418,34 @@ export function CollectPage({ embedded = false }: { embedded?: boolean }) {
               </div>
             )}
           </SectionCard>
-        </div>
+        </BentoItem>
 
         {/* 지역별 상세 통계 섹션 */}
-        <div className="lg:col-span-4">
+        <BentoItem md={6} lg={4}>
           <SectionCard
             title={selectedDate ? `${selectedDate} ${viewType === "daily" ? t.selectedDateStats : t.selectedMonthStats}` : (viewType === "daily" ? t.selectedDateStats : t.selectedMonthStats)}
             right={<ClipboardList size={16} className="text-neutral" />}
           >
             <div className="h-[340px] flex flex-col justify-between">
               {loadingRegion ? (
-                <div className="flex flex-col items-center justify-center h-full">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
-                  <span className="text-xs text-neutral mt-2">{t.loading}</span>
-                </div>
+                <CardListSkeleton count={4} />
               ) : errorRegion ? (
-                <div className="flex items-center justify-center h-full text-red-500 text-xs">{errorRegion}</div>
+                <div className="flex items-center justify-center h-full text-warn text-xs">{errorRegion}</div>
               ) : !selectedDate ? (
                 <div className="flex items-center justify-center h-full text-xs text-neutral text-center">
                   {viewType === "daily" ? t.selectDatePrompt : t.selectMonthPrompt}
                 </div>
               ) : regionData.length === 0 ? (
                 <div className="flex items-center justify-center h-full text-xs text-neutral">
-                  이 날짜의 지역별 수집 기록이 없습니다.
+                  {t.noDateRegionRecords}
                 </div>
               ) : (
                 <div className="space-y-2 h-full overflow-y-auto pr-1">
-                  {regionData.map((item, idx) => (
+                  {visibleRegionData.map((item, idx) => (
                     <div
                       key={item.lawdCode}
-                      className="flex justify-between items-center py-2.5 px-3 bg-alternative hover:bg-normal-normal rounded-xl transition-colors border border-normal/30"
+                      className="flex justify-between items-center py-2.5 px-3 bg-alternative hover:bg-normal rounded-xl transition-colors border border-normal/30 animate-stagger-in"
+                      style={{ "--stagger-idx": Math.min(idx, 12) } as React.CSSProperties}
                     >
                       <div className="min-w-0 flex-1 pr-3">
                         <div className="text-[13px] font-bold text-strong truncate flex items-center gap-1">
@@ -396,12 +464,61 @@ export function CollectPage({ embedded = false }: { embedded?: boolean }) {
                       </div>
                     </div>
                   ))}
+                  <ScrollSentinel
+                    hasMore={hasMoreRegions}
+                    onLoadMore={loadMoreRegions}
+                    loadedCount={visibleRegionData.length}
+                    totalCount={regionData.length}
+                  />
                 </div>
               )}
             </div>
           </SectionCard>
-        </div>
-      </div>
+        </BentoItem>
+      </BentoGrid>
+
+      <RegionManagerModal
+        isOpen={isManagerModalOpen}
+        onClose={() => setIsManagerModalOpen(false)}
+        dbRegions={dbRegions}
+        isAdmin={true}
+        onOpenCollectModal={openCollectModal}
+        onDeleteRegion={handleRegionDelete}
+        loadingCollect={loadingCollect}
+      />
+
+      <RegionCollectModal
+        isOpen={isModalOpen}
+        modalData={modalData}
+        onClose={() => setIsModalOpen(false)}
+        startMonth={startMonth}
+        setStartMonth={setStartMonth}
+        endMonth={endMonth}
+        setEndMonth={setEndMonth}
+        modalError={modalError}
+        loadingCollect={loadingCollect}
+        collectProgress={collectProgress}
+        shouldStopCollect={shouldStopCollect}
+        onStopCollect={handleStopCollect}
+        onSubmit={handleCollectSubmit}
+        onDelete={handleRegionDelete}
+        isAdmin={true}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmRegionDelete()}
+        title="수집 지역 삭제"
+        message={
+          deleteTarget
+            ? `${deleteTarget.regionName} (${deleteTarget.lawdCode}) 지역의 수집을 중단하고 적재된 실거래 데이터를 모두 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`
+            : ""
+        }
+        confirmText="수집 중지 및 삭제"
+        tone="danger"
+        loading={loadingCollect}
+      />
     </div>
   );
 }

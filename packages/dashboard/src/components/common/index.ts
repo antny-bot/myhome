@@ -4,6 +4,8 @@ export * from "./LoadingState";
 export * from "./ErrorState";
 export * from "./DataTable";
 export * from "./ResponsiveTabs";
+export * from "./BentoGrid";
+export * from "./ScrollSentinel";
 export { PageHeader } from "../PageHeader";
 export { SectionCard } from "../SectionCard";
 export { StatCard } from "../StatCard";

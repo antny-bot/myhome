@@ -12,7 +12,6 @@ import {
   X,
 } from "lucide-react";
 import { RegionSearchInput } from "../../components/RegionSearchInput.js";
-import { SectionCard } from "../../components/SectionCard.js";
 import { TelegramGuideModal } from "../../components/TelegramGuideModal.js";
 import { classNames } from "../../lib/format.js";
 import { useLocale } from "../../lib/i18n.js";
@@ -32,7 +31,7 @@ interface RuleFormProps {
 }
 
 export function RuleForm(props: RuleFormProps) {
-  const { editingRule, onCancel, isAdmin = false, currentRulesCount = 0 } = props;
+  const { editingRule, isAdmin = false, currentRulesCount = 0 } = props;
   const { t, locale } = useLocale();
 
   const {
@@ -72,66 +71,56 @@ export function RuleForm(props: RuleFormProps) {
   };
 
   return (
-    <SectionCard
-      title={editingRule ? t.ruleFormEdit : t.ruleFormCreate}
-      right={
-        editingRule && (
-          <button onClick={onCancel} className="text-neutral hover:text-strong transition-colors">
-            <X className="h-5 w-5" />
-          </button>
-        )
-      }
-    >
-      <div className="space-y-6">
-        {!isAdmin && !editingRule && (
-          <div className="mx-2 sm:mx-6 bg-primary/5 border border-primary/10 rounded-xl p-3 text-[11px] text-primary font-bold flex flex-wrap justify-between items-center gap-2 animate-in fade-in duration-300">
-            <span>💡 일반 사용자는 알림 규칙을 최대 5개까지 생성할 수 있습니다.</span>
-            <span className="bg-primary/15 px-2.5 py-0.5 rounded-full text-xs shrink-0 whitespace-nowrap">
-              {currentRulesCount} / 5개
-            </span>
-          </div>
-        )}
-
-        {/* Step Wizard Stepper */}
-        <div className="mb-6 flex items-center justify-between px-2 sm:px-6">
-          {[1, 2, 3].map((s) => (
-            <div key={s} className="flex items-center flex-1 last:flex-initial">
-              <div className="flex flex-col items-center gap-1.5 z-10">
-                <div
-                  className={classNames(
-                    "w-7 h-7 rounded-full flex items-center justify-center text-xs font-black transition-all duration-300",
-                    step === s
-                      ? "bg-primary text-white ring-4 ring-primary/20 scale-105"
-                      : step > s
-                        ? "bg-emerald-500 text-white"
-                        : "bg-alternative border border-normal text-neutral"
-                  )}
-                >
-                  {step > s ? <Check className="w-3.5 h-3.5" /> : s}
-                </div>
-                <span
-                  className={classNames(
-                    "text-[10px] font-bold tracking-tight mt-1 whitespace-nowrap",
-                    step === s ? "text-primary" : "text-neutral"
-                  )}
-                >
-                  {s === 1 ? t.regionSearch : s === 2 ? t.aptSelect : t.buttonNext}
-                </span>
-              </div>
-              {s < 3 && (
-                <div
-                  className={classNames(
-                    "h-[2px] flex-1 -mt-6 mx-2 transition-all duration-300",
-                    step > s ? "bg-emerald-500" : "bg-normal"
-                  )}
-                />
-              )}
-            </div>
-          ))}
+    <div className="space-y-5">
+      {!isAdmin && !editingRule && (
+        <div className="bg-primary-light border border-primary/20 rounded-xl p-3 text-xs text-primary font-bold flex flex-wrap justify-between items-center gap-2 animate-fade-in">
+          <span>💡 일반 사용자는 알림 규칙을 최대 5개까지 생성할 수 있습니다.</span>
+          <span className="bg-elevated px-2.5 py-0.5 rounded-full text-xs shrink-0 whitespace-nowrap tabular-nums">
+            {currentRulesCount} / 5개
+          </span>
         </div>
+      )}
 
-        {step === 1 && (
-          <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+      {/* Step Wizard Stepper */}
+      <div className="mb-4 flex items-start justify-between gap-2 px-1 sm:px-4">
+        {[1, 2, 3].map((s) => (
+          <div key={s} className="flex items-center flex-1 last:flex-initial min-w-0">
+            <div className="flex flex-col items-center gap-1.5 z-10 min-w-0">
+              <div
+                className={classNames(
+                  "w-7 h-7 rounded-full flex items-center justify-center text-xs font-black transition-all duration-300 shrink-0",
+                  step === s
+                    ? "bg-primary text-white ring-4 ring-primary/20 scale-105"
+                    : step > s
+                      ? "bg-signal text-white"
+                      : "bg-alternative border border-normal text-neutral"
+                )}
+              >
+                {step > s ? <Check className="w-3.5 h-3.5" /> : s}
+              </div>
+              <span
+                className={classNames(
+                  "text-[11px] font-bold tracking-tight text-center leading-tight",
+                  step === s ? "text-primary" : "text-neutral"
+                )}
+              >
+                {s === 1 ? t.regionSearch : s === 2 ? t.aptSelect : t.buttonNext}
+              </span>
+            </div>
+            {s < 3 && (
+              <div
+                className={classNames(
+                  "h-[2px] flex-1 -mt-5 mx-2 transition-all duration-300",
+                  step > s ? "bg-signal" : "bg-normal"
+                )}
+              />
+            )}
+          </div>
+        ))}
+      </div>
+
+      {step === 1 && (
+        <div className="space-y-4 animate-fade-in">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="space-y-1.5 sm:col-span-2">
                 <span className="text-sm font-semibold text-strong">{t.ruleName}</span>
@@ -194,7 +183,7 @@ export function RuleForm(props: RuleFormProps) {
         )}
 
         {step === 3 && (
-          <div className="space-y-5 animate-in fade-in slide-in-from-right-2 duration-300">
+          <div className="space-y-5 animate-fade-in">
             <div className="grid gap-4 md:grid-cols-2">
               <label className="space-y-1.5">
                 <span className="text-sm font-semibold text-strong">{t.priceRangeLabel}</span>
@@ -226,7 +215,7 @@ export function RuleForm(props: RuleFormProps) {
               <label className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-strong">{t.areaRangeLabel}</span>
-                  <span className="text-[10px] text-neutral font-medium">
+                  <span className="text-[11px] text-neutral font-medium tabular-nums">
                     {form.minArea ? `${Math.round(form.minArea / 3.3)}평` : "0평"} ~{" "}
                     {form.maxArea ? `${Math.round(form.maxArea / 3.3)}평` : "무제한"}
                   </span>
@@ -325,26 +314,26 @@ export function RuleForm(props: RuleFormProps) {
                 </select>
               </label>
 
-              <div className="space-y-1.5 sm:col-span-2 flex items-end">
+              <div className="space-y-1.5 md:col-span-2 flex items-end">
                 <p className="text-xs text-neutral leading-relaxed flex items-center gap-1.5">
                   <History className="h-3.5 w-3.5 shrink-0" />
                   {t.checkIntervalNote}
                 </p>
               </div>
 
-              <div className="space-y-1.5 sm:col-span-2">
+              <div className="space-y-1.5 md:col-span-2">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-strong">{t.alertChannels}</span>
                   <button
                     type="button"
                     onClick={() => setIsTelegramGuideOpen(true)}
-                    className="text-xs text-primary hover:underline font-semibold flex items-center gap-1"
+                    className="text-xs text-primary hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                   >
                     <HelpCircle size={13} />
                     <span>설정 가이드</span>
                   </button>
                 </div>
-                <div className="flex flex-wrap gap-3 sm:gap-4 p-3 rounded-lg border border-normal/30 bg-alternative/50">
+                <div className="flex flex-wrap gap-3 sm:gap-4 p-3 rounded-lg border border-normal/50 bg-alternative/50">
                   <label className="flex items-center gap-2 text-sm text-neutral cursor-not-allowed select-none">
                     <input type="checkbox" checked readOnly disabled className="h-4 w-4 rounded text-primary" />
                     {t.channelTelegram}
@@ -364,7 +353,7 @@ export function RuleForm(props: RuleFormProps) {
                     {t.channelKakao}
                   </label>
                 </div>
-                <p className="text-[10px] text-neutral/80 mt-1">
+                <p className="text-[11px] text-neutral/80 mt-1">
                   *{" "}
                   {locale === "ko"
                     ? "텔레그램 봇 토큰 및 대화방 ID 설정은 좌측 메뉴 [환경 설정]에서 개인별로 등록할 수 있습니다."
@@ -379,13 +368,13 @@ export function RuleForm(props: RuleFormProps) {
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="flex-1 rounded-lg border border-normal px-4 py-2.5 text-sm font-bold text-strong hover:bg-alternative transition-colors flex items-center justify-center gap-2"
+                className="flex-1 rounded-lg border border-normal px-4 py-2.5 text-sm font-bold text-strong hover:bg-alternative transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" /> {t.buttonPrev}
               </button>
               <form onSubmit={submit} className="flex-[2]">
                 <button
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white disabled:opacity-60 hover:opacity-90 transition-all shadow-md shadow-primary/20 active:scale-95 disabled:bg-slate-400 disabled:shadow-none"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white disabled:opacity-50 hover:opacity-90 transition-opacity shadow-md shadow-primary/20 cursor-pointer"
                   disabled={saving || (!isAdmin && !editingRule && currentRulesCount >= 5)}
                 >
                   {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -394,7 +383,7 @@ export function RuleForm(props: RuleFormProps) {
               </form>
             </div>
             {!isAdmin && !editingRule && currentRulesCount >= 5 && (
-              <p className="text-[10px] text-warn font-semibold text-center mt-2">
+              <p className="text-[11px] text-warn font-semibold text-center mt-2">
                 ⚠️ 최대 5개의 규칙만 등록 가능하여 신규 추가가 제한됩니다. (현재: {currentRulesCount}/5개)
               </p>
             )}
@@ -405,7 +394,6 @@ export function RuleForm(props: RuleFormProps) {
           onClose={() => setIsTelegramGuideOpen(false)}
           locale={locale}
         />
-      </div>
-    </SectionCard>
+    </div>
   );
 }

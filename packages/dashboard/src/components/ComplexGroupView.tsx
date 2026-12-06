@@ -278,7 +278,7 @@ function ComplexGroupCard({
       </button>
 
       {expanded && (
-        <div className="mt-2 space-y-1.5 animate-in fade-in slide-in-from-top-1 duration-150" onClick={(e) => e.stopPropagation()}>
+        <div className="mt-2 space-y-1.5 animate-fade-in" onClick={(e) => e.stopPropagation()}>
           {activeArea.items.map((item, idx) => (
             <div key={idx} className="flex items-center justify-between rounded-lg border border-normal bg-elevated px-3 py-1.5 text-xs">
               <span className="text-neutral">

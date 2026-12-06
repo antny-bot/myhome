@@ -3,6 +3,12 @@ import { loadDashboard, checkAuth, logout, logActivity } from "./api";
 import { Layout, type View, normalizeView } from "./components/Layout";
 import React, { Suspense, lazy } from "react";
 import { LoadingSpinner } from "./components/common/LoadingSpinner";
+import {
+  AppShellSkeleton,
+  CardListSkeleton,
+  ChartSkeleton,
+  StatCardSkeleton,
+} from "./components/ui/Skeleton";
 
 const DashboardPage = lazy(() => import("./pages/Dashboard").then(m => ({ default: m.DashboardPage })));
 const LoginPage = lazy(() => import("./pages/Login").then(m => ({ default: m.LoginPage })));
@@ -238,7 +244,7 @@ function App() {
   // 1. 공용 공개 페이지 (개인정보처리방침, 서비스 이용약관, 서비스 소개 홈페이지)
   if (view === "privacy") {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center"><LoadingSpinner /></div>}>
+      <Suspense fallback={<div className="min-h-screen bg-alternative flex items-center justify-center"><LoadingSpinner /></div>}>
         <PrivacyPage onNavigate={handleNavigate} isAuthenticated={auth?.isAuthenticated} />
       </Suspense>
     );
@@ -246,7 +252,7 @@ function App() {
 
   if (view === "terms") {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center"><LoadingSpinner /></div>}>
+      <Suspense fallback={<div className="min-h-screen bg-alternative flex items-center justify-center"><LoadingSpinner /></div>}>
         <TermsPage onNavigate={handleNavigate} isAuthenticated={auth?.isAuthenticated} />
       </Suspense>
     );
@@ -254,7 +260,7 @@ function App() {
 
   if (view === "home") {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center"><LoadingSpinner /></div>}>
+      <Suspense fallback={<div className="min-h-screen bg-alternative flex items-center justify-center"><LoadingSpinner /></div>}>
         <HomePage onNavigate={handleNavigate} isAuthenticated={auth?.isAuthenticated} />
       </Suspense>
     );
@@ -262,11 +268,7 @@ function App() {
 
   // 2. 인증 상태 로딩 중 (보호된 라우트 접근 시)
   if (auth === null) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-alternative text-neutral">
-        <span className="text-sm font-medium">{t.loading}</span>
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
   // 3. 비로그인 상태일 때 -> 로그인 페이지
@@ -304,7 +306,17 @@ function App() {
 
   return (
     <Layout view={view} onNavigate={handleNavigate} onLogout={handleLogout} isAdmin={auth?.isAdmin} userEmail={auth?.email}>
-      <Suspense fallback={<LoadingSpinner message={t.loading || "페이지를 불러오는 중..."} className="py-24" />}>
+      <Suspense
+        fallback={
+          <div className="space-y-5 py-2">
+            <StatCardSkeleton count={4} />
+            <div className="rounded-2xl border border-normal bg-elevated p-4">
+              <ChartSkeleton />
+            </div>
+            <CardListSkeleton count={3} />
+          </div>
+        }
+      >
         {error && <p className="mb-4 text-sm text-red-500 font-medium">{error}</p>}
 
         {/* 1. 홈 대시보드 */}
