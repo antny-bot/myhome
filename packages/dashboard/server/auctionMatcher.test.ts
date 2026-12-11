@@ -156,7 +156,7 @@ test("matchAuction 케이스 2: 거리 1km 이상 멀고 면적 불일치 -> 미
     minPrice: 1500000000,
     minPriceRate: 100,
     failedCount: 0,
-    saleDate: "2026-12-10",
+    saleDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10), // 미매핑 큐는 sale_date >= 오늘(KST)만 조회하므로 고정 날짜는 지나면 실패한다
     saleTime: "10:00",
     salePlace: null,
     statusCd: "01",
