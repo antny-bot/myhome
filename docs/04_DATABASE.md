@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS complexes (
 ### C. 실거래 내역 테이블 (`transactions`)
 ```sql
 CREATE TABLE IF NOT EXISTS transactions (
-  dedupe_key TEXT PRIMARY KEY,    -- 고유키 (지역|단지|계약일|면적|층|동|거래유형|등기일|가격)
+  dedupe_key TEXT PRIMARY KEY,    -- 핵심 식별 키 (지역|단지|계약일|면적|층|가격)
   complex_id TEXT NOT NULL,       -- complexes(id) FK
   lawd_code TEXT NOT NULL,        -- 5자리 시군구코드
   deal_date TEXT NOT NULL,        -- 계약일 (YYYY-MM-DD)
@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS transactions (
   updated_at TEXT,                -- 갱신 일시
   cancel_date TEXT,               -- 해제사유발생일 (YYYY-MM-DD, 집계 제외)
   dealing_type TEXT,              -- 거래유형 ('중개거래' | '직거래')
-  apt_dong TEXT,                  -- 동
+  apt_dong TEXT,                  -- 동 (선택 메타데이터)
+  registered_date TEXT,           -- 등기일자 (선택 메타데이터)
   legacy_key TEXT,                -- 구 dedupe_key 호환
   FOREIGN KEY (complex_id) REFERENCES complexes(id)
 );
@@ -97,8 +98,12 @@ CREATE VIRTUAL TABLE IF NOT EXISTS complexes_fts USING fts5(
 ## 3. 적재 원칙 및 데이터 정합성
 
 - **시군구 단위 일괄 적재**: 국토부 API 특성상 단지 조회 시 해당 시군구 5자리(`LAWD_CD`) 전체 수집. DB 일괄 Upsert로 동일 지역 후속 조회 캐시 히트 극대화.
-- **정밀 중복 방지 (`dedupe_key`)**:
-  `lawdCode|apartmentName|dealDate|areaM2|floor|aptDong|dealingType|registeredDate|priceEok` 조합. 동·가격·거래유형이 다른 정상 복수 거래 보존.
+- **핵심 식별자 기반 중복 방지 (`dedupe_key`)**:
+  키에는 수집 경로와 무관하게 항상 채워지는 값만 넣는다 — `lawdCode|apartmentName|dealDate|areaM2|floor|priceEok`.
+  동(`apt_dong`)·거래유형(`dealing_type`)·등기일자(`registered_date`)는 경로에 따라 비는 선택 메타데이터라 **키가 아니라 병합 조건**으로만 쓴다.
+  - Upsert 시 같은 핵심 식별자(단지+거래일+면적+층+가격±0.00005억) 행을 먼저 찾고, 동·거래유형이 한쪽이 비었거나 같으면(모순 없음) 그 행에 `COALESCE`로 정보를 병합한다. 그래서 메타데이터가 빈 경로(알림 룰 점검, 캐시 히트 재적재)와 채워진 경로(국토부 직접 수집)가 같은 거래를 두 행으로 쌓지 않는다.
+  - 동·거래유형이 **둘 다 값이 있는데 서로 다르면** 실제 복수 거래로 보고 `핵심키~동;거래유형` 변형 키로 별도 적재한다(결정적 키라 재수집해도 늘지 않음).
+- **기동 시 중복 백로그 정리 (`initDb`)**: 키 문자열 모양이 아니라 같은 핵심 식별자 + 메타데이터 모순 여부로 그룹을 만들어, 모순이 없으면 정보가 가장 많은 행 1건만 남기고 나머지를 병합·삭제한다. 동 또는 거래유형이 2가지 이상인 그룹은 실제 복수 거래로 보고 보존한다.
 - **해제 거래 보존 및 집계 제외**:
   `cdealDay`/`cdealType` 감지 시 `cancel_date`에 기록. 물리 삭제 대신 논리 상태 보존. 모든 통계/조회 쿼리에 `WHERE cancel_date IS NULL` 기본 강제.
 

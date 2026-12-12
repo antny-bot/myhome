@@ -117,6 +117,7 @@ router.post("/complex-fetch", asyncHandler(async (req, res) => {
             cancelDate: norm.cancelDate,
             dealingType: norm.dealingType,
             aptDong: norm.aptDong,
+            registeredDate: norm.registeredDate,
           },
           addressInfo: {
             dongName: norm.dongName,

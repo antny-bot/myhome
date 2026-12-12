@@ -228,6 +228,7 @@ export async function runCollector(options?: { signal?: AbortSignal }): Promise<
               cancelDate: tx.cancelDate,
               dealingType: tx.dealingType,
               aptDong: tx.aptDong,
+              registeredDate: tx.registeredDate,
             },
             addressInfo: {
               dongName: tx.dongName,

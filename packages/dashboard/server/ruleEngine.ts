@@ -13,7 +13,7 @@ import { Config } from "./config.js";
 /** 실거래 신고는 계약 후 최대 한달까지 지연될 수 있어 이번달+지난달을 같이 확인한다. */
 const TRACKED_MONTHS = 2;
 
-function transactionToMatch(rule: WatchRule, item: unknown, fallbackMonth: string): TransactionMatch | undefined {
+export function transactionToMatch(rule: WatchRule, item: unknown, fallbackMonth: string): TransactionMatch | undefined {
   const normalized = normalizeTransaction(item, fallbackMonth);
   if (!normalized) return undefined;
   const { apartmentName, dealDate, priceEok, areaM2, floor } = normalized;
@@ -31,7 +31,20 @@ function transactionToMatch(rule: WatchRule, item: unknown, fallbackMonth: strin
   if (rule.maxArea !== undefined && (areaM2 === undefined || areaM2 > rule.maxArea)) return undefined;
 
   const dedupeKey = [rule.id, apartmentName, dealDate, areaM2 ?? "", floor ?? "", priceEok.toFixed(4)].join("|");
-  return { dedupeKey, apartmentName, dealDate, priceEok, areaM2, floor, raw: item };
+  // 그래프 DB 적재 시 선택 메타데이터(동·거래유형·등기일자)를 그대로 넘기기 위해 원본 값을 보존한다.
+  return {
+    dedupeKey,
+    apartmentName,
+    dealDate,
+    priceEok,
+    areaM2,
+    floor,
+    aptDong: normalized.aptDong,
+    dealingType: normalized.dealingType,
+    registeredDate: normalized.registeredDate,
+    cancelDate: normalized.cancelDate,
+    raw: item,
+  };
 }
 
 function summarize(rule: WatchRule, matches: TransactionMatch[]) {

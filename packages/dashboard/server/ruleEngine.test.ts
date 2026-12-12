@@ -206,3 +206,30 @@ test("매칭 없으면 요약에 '조건에 맞는 신규 실거래가 없습니
     : `${rule.name}: ${matches.length}건 매칭`;
   assert.ok(summary.includes("조건에 맞는 신규 실거래가 없습니다."));
 });
+
+// ── 그래프 적재용 메타데이터 보존 ────────────────────────────────
+test("transactionToMatch: 동·거래유형·등기일자·해제일자를 매치 결과에 보존해야 함 (경로별 키 불일치 방지)", async () => {
+  const { transactionToMatch } = await import("./ruleEngine.js");
+
+  const raw = makeRawTx({
+    동: "101",
+    거래유형: "중개거래",
+    등기일자: "25.02.03",
+  });
+  const match = transactionToMatch(makeRule(), raw, "202501");
+
+  assert.ok(match, "조건에 맞으면 매치되어야 함");
+  assert.equal(match!.aptDong, "101");
+  assert.equal(match!.dealingType, "중개거래");
+  assert.equal(match!.registeredDate, "25.02.03");
+});
+
+test("transactionToMatch: 메타데이터가 없는 원본도 매치되며 값은 비어 있음", async () => {
+  const { transactionToMatch } = await import("./ruleEngine.js");
+
+  const match = transactionToMatch(makeRule(), makeRawTx(), "202501");
+
+  assert.ok(match);
+  assert.equal(match!.aptDong, undefined);
+  assert.equal(match!.dealingType, undefined);
+});
