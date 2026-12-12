@@ -312,68 +312,244 @@ test("complex_area_mappings 중복 방지: 동일 area_key에 미세하게 다�
   assert.equal(detail.recentTx.length, 1);
 });
 
-test("initDb 마이그레이션: extra 누락 키(%||||)와 상세 키가 공존하는 중복 거래 정리 및 실제 복수 거래 보존", async () => {
+/**
+ * 레거시(선택 메타데이터를 키에 넣던) 모양의 행을 직접 적재한다.
+ * upsert는 이제 키를 스스로 계산하므로, 기존 백로그 재현은 SQL로 넣는다.
+ */
+function insertLegacyRow(params: {
+  dedupeKey: string;
+  regionCode: string;
+  complexName: string;
+  dealDate: string;
+  priceEok: number;
+  areaM2: number;
+  floor: number;
+  aptDong?: string | null;
+  dealingType?: string | null;
+  registeredDate?: string | null;
+}) {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const complexId = `${params.regionCode}|${params.complexName}`;
+  db.prepare(`
+    INSERT INTO regions (lawd_code, display_name, created_at) VALUES (?, ?, ?)
+    ON CONFLICT(lawd_code) DO NOTHING
+  `).run(params.regionCode, params.regionCode, now);
+  db.prepare(`
+    INSERT INTO complexes (id, lawd_code, name, created_at) VALUES (?, ?, ?, ?)
+    ON CONFLICT(id) DO NOTHING
+  `).run(complexId, params.regionCode, params.complexName, now);
+  db.prepare(`
+    INSERT INTO transactions (
+      dedupe_key, complex_id, lawd_code, deal_date, price_eok, area_m2, area_key, floor,
+      collected_at, apt_dong, dealing_type, registered_date
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    params.dedupeKey,
+    complexId,
+    params.regionCode,
+    params.dealDate,
+    params.priceEok,
+    params.areaM2,
+    Math.round(params.areaM2 * 100),
+    params.floor,
+    now,
+    params.aptDong ?? null,
+    params.dealingType ?? null,
+    params.registeredDate ?? null
+  );
+}
+
+test("경로별 키 불일치 병합: 메타데이터 없이 먼저 적재된 거래에 동·거래유형이 담긴 재수집이 와도 1건으로 병합됨", async () => {
   initDb();
-  const regionInfo = { lawdCode: "11680", displayName: "서울시 강남구" };
-  const complexName = "중복키정리테스트단지";
+  const regionInfo = { lawdCode: "41135", displayName: "경기도 성남시 분당구" };
+  const complexName = "백현마을5단지(주공)";
 
-  const legacyStyleKey = makeGraphDedupeKey("11680", complexName, "2026-06-10", 84.5, 7);
-  const fullKey101 = makeGraphDedupeKey("11680", complexName, "2026-06-10", 84.5, 7, {
-    aptDong: "101",
-    dealingType: "중개거래",
-    registeredDate: "26.06.15",
-    priceEok: 22.0,
-  });
-  const fullKey102 = makeGraphDedupeKey("11680", complexName, "2026-06-10", 84.5, 7, {
-    aptDong: "102",
-    dealingType: "중개거래",
-    registeredDate: "26.06.16",
-    priceEok: 22.0,
-  });
-
-  assert.ok(legacyStyleKey.endsWith("||||"));
-
-  await upsertTransactionBatch(regionInfo, [
-    {
-      complexName,
-      tx: {
-        dedupeKey: legacyStyleKey,
-        dealDate: "2026-06-10",
-        priceEok: 22.0,
-        areaM2: 84.5,
-        floor: 7,
-      },
+  // ruleEngine 경로: 동·거래유형이 비어 있는 채로 먼저 적재
+  await upsertTransactionBatch(regionInfo, [{
+    complexName,
+    tx: {
+      dedupeKey: makeGraphDedupeKey("41135", complexName, "2026-11-11", 74.76, 12, { priceEok: 25.0 }),
+      dealDate: "2026-11-11",
+      priceEok: 25.0,
+      areaM2: 74.76,
+      floor: 12,
     },
-    {
-      complexName,
-      tx: {
-        dedupeKey: fullKey101,
-        dealDate: "2026-06-10",
-        priceEok: 22.0,
-        areaM2: 84.5,
-        floor: 7,
+  }]);
+
+  // 국토부 직접 수집 경로: 동·거래유형 포함
+  await upsertTransactionBatch(regionInfo, [{
+    complexName,
+    tx: {
+      dedupeKey: makeGraphDedupeKey("41135", complexName, "2026-11-11", 74.76, 12, {
         aptDong: "101",
         dealingType: "중개거래",
-      },
+        priceEok: 25.0,
+      }),
+      dealDate: "2026-11-11",
+      priceEok: 25.0,
+      areaM2: 74.76,
+      floor: 12,
+      aptDong: "101",
+      dealingType: "중개거래",
     },
-    {
-      complexName,
-      tx: {
-        dedupeKey: fullKey102,
-        dealDate: "2026-06-10",
-        priceEok: 22.0,
-        areaM2: 84.5,
-        floor: 7,
-        aptDong: "102",
-        dealingType: "중개거래",
-      },
-    },
-  ]);
+  }]);
 
-  // 마이그레이션 재실행 시 legacyStyleKey 1건만 제거되고 101동, 102동 실제 2건은 보존되어야 함
+  const rows = await searchTransactions({ lawdCode: "41135", complexName });
+  assert.equal(rows.length, 1, "같은 거래는 1건으로 병합되어야 함");
+  assert.equal(rows[0].aptDong, "101");
+  assert.equal(rows[0].dealingType, "중개거래");
+});
+
+test("역순 병합: 메타데이터가 담긴 행이 먼저 있고 빈 값 재수집이 나중에 와도 메타데이터가 유지됨", async () => {
+  initDb();
+  const regionInfo = { lawdCode: "41135", displayName: "경기도 성남시 분당구" };
+  const complexName = "매화마을공무원2";
+
+  await upsertTransactionBatch(regionInfo, [{
+    complexName,
+    tx: {
+      dedupeKey: makeGraphDedupeKey("41135", complexName, "2026-11-27", 58.71, 1, {
+        aptDong: "105",
+        dealingType: "직거래",
+        priceEok: 9.4,
+      }),
+      dealDate: "2026-11-27",
+      priceEok: 9.4,
+      areaM2: 58.71,
+      floor: 1,
+      aptDong: "105",
+      dealingType: "직거래",
+    },
+  }]);
+
+  await upsertTransactionBatch(regionInfo, [{
+    complexName,
+    tx: {
+      dedupeKey: makeGraphDedupeKey("41135", complexName, "2026-11-27", 58.71, 1, { priceEok: 9.4 }),
+      dealDate: "2026-11-27",
+      priceEok: 9.4,
+      areaM2: 58.71,
+      floor: 1,
+    },
+  }]);
+
+  const rows = await searchTransactions({ lawdCode: "41135", complexName });
+  assert.equal(rows.length, 1, "빈 값 재수집이 기존 동·거래유형을 지우면 안 됨");
+  assert.equal(rows[0].aptDong, "105");
+  assert.equal(rows[0].dealingType, "직거래");
+});
+
+test("실제 복수 거래 보존: 동이 모순되는 거래는 별도 행으로 적재되고 재적재해도 늘지 않음", async () => {
+  initDb();
+  const regionInfo = { lawdCode: "41135", displayName: "경기도 성남시 분당구" };
+  const complexName = "복수거래보존단지";
+
+  const makeItem = (aptDong: string) => ({
+    complexName,
+    tx: {
+      dedupeKey: makeGraphDedupeKey("41135", complexName, "2026-11-20", 84.5, 7, {
+        aptDong,
+        dealingType: "중개거래",
+        priceEok: 22.0,
+      }),
+      dealDate: "2026-11-20",
+      priceEok: 22.0,
+      areaM2: 84.5,
+      floor: 7,
+      aptDong,
+      dealingType: "중개거래",
+    },
+  });
+
+  await upsertTransactionBatch(regionInfo, [makeItem("101"), makeItem("102")]);
+  await upsertTransactionBatch(regionInfo, [makeItem("101"), makeItem("102")]);
+
+  const rows = await searchTransactions({ lawdCode: "41135", complexName });
+  assert.equal(rows.length, 2, "동이 모순되는 실제 복수 거래는 보존되어야 함");
+  const dongs = rows.map((row) => row.aptDong).sort();
+  assert.deepEqual(dongs, ["101", "102"]);
+});
+
+test("initDb 정리: 일부만 빈 레거시 키 중복은 1건으로 병합되고 정보가 많은 행이 남음", async () => {
+  initDb();
+  const complexName = "중복키정리테스트단지";
+  const base = "11680|중복키정리테스트단지|2026-06-10|84.5|7";
+
+  insertLegacyRow({
+    dedupeKey: `${base}|||22`,
+    regionCode: "11680",
+    complexName,
+    dealDate: "2026-06-10",
+    priceEok: 22.0,
+    areaM2: 84.5,
+    floor: 7,
+  });
+  insertLegacyRow({
+    dedupeKey: `${base}|101|중개거래|26.06.15|22`,
+    regionCode: "11680",
+    complexName,
+    dealDate: "2026-06-10",
+    priceEok: 22.0,
+    areaM2: 84.5,
+    floor: 7,
+    aptDong: "101",
+    dealingType: "중개거래",
+    registeredDate: "2026-06-15",
+  });
+
+  initDb();
+  const detail = await getComplexDetail(complexName, "11680");
+  assert.equal(detail.recentTx.length, 1, "모순 없는 동일 거래는 1건만 남아야 함");
+  assert.equal(detail.recentTx[0].aptDong, "101");
+  assert.equal(detail.recentTx[0].dealType, "중개거래");
+});
+
+test("initDb 정리: 동이 2가지 이상 섞인 그룹은 실제 복수 거래로 보고 보존함", async () => {
+  initDb();
+  const complexName = "복수거래보존정리단지";
+  const base = "11680|복수거래보존정리단지|2026-06-11|84.5|9";
+
+  insertLegacyRow({
+    dedupeKey: `${base}|101|중개거래||22`,
+    regionCode: "11680",
+    complexName,
+    dealDate: "2026-06-11",
+    priceEok: 22.0,
+    areaM2: 84.5,
+    floor: 9,
+    aptDong: "101",
+    dealingType: "중개거래",
+  });
+  insertLegacyRow({
+    dedupeKey: `${base}|102|중개거래||22`,
+    regionCode: "11680",
+    complexName,
+    dealDate: "2026-06-11",
+    priceEok: 22.0,
+    areaM2: 84.5,
+    floor: 9,
+    aptDong: "102",
+    dealingType: "중개거래",
+  });
+
   initDb();
   const detail = await getComplexDetail(complexName, "11680");
   assert.equal(detail.recentTx.length, 2);
   const dongs = detail.recentTx.map((tx: { aptDong: string | null }) => tx.aptDong).sort();
   assert.deepEqual(dongs, ["101", "102"]);
+});
+
+test("dedupe 키는 핵심 식별자만 담고 선택 메타데이터는 키를 바꾸지 않음", () => {
+  const base = makeGraphDedupeKey("11680", "키모양테스트", "2026-06-12", 84.5, 7, { priceEok: 22.0 });
+  const withMeta = makeGraphDedupeKey("11680", "키모양테스트", "2026-06-12", 84.5, 7, {
+    aptDong: "101",
+    dealingType: "중개거래",
+    registeredDate: "26.06.20",
+    priceEok: 22.0,
+  });
+
+  assert.equal(base, "11680|키모양테스트|2026-06-12|84.5|7|22");
+  assert.equal(withMeta, base, "동·거래유형·등기일자는 dedupe 키를 바꾸면 안 됨");
+  assert.equal(base.split("|").length, 6, "핵심 식별자 6파트");
 });

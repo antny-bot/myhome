@@ -8,6 +8,7 @@ export type TransactionNode = {
   cancelDate?: string;
   dealingType?: string;
   aptDong?: string;
+  registeredDate?: string;
 };
 
 export type RegionInfo = {

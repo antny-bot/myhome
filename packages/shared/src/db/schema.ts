@@ -9,6 +9,7 @@ interface PragmaColumn {
 
 import { getDb } from "./connection.js";
 import { initAuctionSchema } from "./auctions.js";
+import { cleanupDuplicateTransactions } from "./transactions.js";
 
 /**
  * 데이터베이스 스키마 및 마이그레이션을 초기화합니다.
@@ -47,6 +48,7 @@ export function initDb(): void {
       cancel_date TEXT,
       dealing_type TEXT,
       apt_dong TEXT,
+      registered_date TEXT,
       legacy_key TEXT,
       FOREIGN KEY (complex_id) REFERENCES complexes(id)
     );
@@ -265,10 +267,12 @@ export function initDb(): void {
   if (!txColNames.has('apt_dong')) {
     db.exec('ALTER TABLE transactions ADD COLUMN apt_dong TEXT');
   }
+  if (!txColNames.has('registered_date')) {
+    db.exec('ALTER TABLE transactions ADD COLUMN registered_date TEXT');
+  }
   if (!txColNames.has('legacy_key')) {
     db.exec('ALTER TABLE transactions ADD COLUMN legacy_key TEXT');
     db.exec('UPDATE transactions SET legacy_key = dedupe_key WHERE legacy_key IS NULL');
-    db.exec(`INSERT OR IGNORE INTO system_config (key, value) VALUES ('collector.need_resync_dedupe_v2', 'true')`);
   }
   if (!txColNames.has('area_key')) {
     db.exec('ALTER TABLE transactions ADD COLUMN area_key INTEGER');
@@ -308,20 +312,21 @@ export function initDb(): void {
   db.exec('DROP INDEX IF EXISTS idx_cam_complex_area_key');
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_cam_complex_area_key ON complex_area_mappings(complex_id, area_key)');
 
-  // extra 인자 누락('%||||')으로 생성된 중복 거래 정리 (동일 거래의 상세 키가 이미 존재하는 경우에만 삭제)
-  db.exec(`
-    DELETE FROM transactions
-    WHERE dedupe_key LIKE '%||||'
-      AND EXISTS (
-        SELECT 1 FROM transactions t2
-        WHERE t2.complex_id = transactions.complex_id
-          AND t2.deal_date = transactions.deal_date
-          AND COALESCE(t2.area_key, CAST(ROUND(t2.area_m2 * 100) AS INTEGER)) = COALESCE(transactions.area_key, CAST(ROUND(transactions.area_m2 * 100) AS INTEGER))
-          AND COALESCE(t2.floor, -999) = COALESCE(transactions.floor, -999)
-          AND ABS(t2.price_eok - transactions.price_eok) < 0.0001
-          AND t2.dedupe_key NOT LIKE '%||||'
-      )
-  `);
+  // 거래 기록 중복 백로그 정리 — 키 모양이 아니라 핵심 식별자(단지+거래일+면적+층+가격)와
+  // 동·거래유형 모순 여부로 판단한다. 모순 없는 동일 거래는 1건으로 병합, 실제 복수 거래는 보존.
+  try {
+    const dedupeResult = cleanupDuplicateTransactions();
+    if (dedupeResult.removedRows > 0) {
+      console.log(
+        `[db] 중복 거래 정리 완료: ${dedupeResult.mergedGroups}개 그룹 병합 (${dedupeResult.removedRows}행 제거, 실제 복수 거래 ${dedupeResult.preservedGroups}그룹 보존)`
+      );
+    }
+  } catch (err) {
+    console.error("[db] 중복 거래 정리 실패 (기동은 계속):", err);
+  }
+
+  // 더 이상 아무 코드도 읽지 않는 죽은 플래그 정리
+  db.exec(`DELETE FROM system_config WHERE key = 'collector.need_resync_dedupe_v2'`);
 
   // -- user_settings 테이블 password_hash 컬럼 마이그레이션 (기존 DB 호환)
   const userSettingsCols = db.prepare("PRAGMA table_info(user_settings)").all() as { name: string }[];

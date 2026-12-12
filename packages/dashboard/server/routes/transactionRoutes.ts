@@ -19,6 +19,40 @@ import {
   type BatchUpsertItem 
 } from "@myhome/shared";
 import { graphCache } from "../cache.js";
+import type { TransactionRecord } from "../types.js";
+
+/**
+ * API에서 새로 받은 레코드 1건을 그래프 DB 적재 항목으로 바꾼다.
+ * 키·단지 ID는 레코드 자신의 지역 코드를 써야 한다(여러 지역을 한 번에 조회해도 섞이지 않게).
+ */
+export function buildTransactionBatchItem(lawdCode: string, rec: TransactionRecord): BatchUpsertItem {
+  const rawObj = rec.raw && typeof rec.raw === "object" ? (rec.raw as Record<string, unknown>) : {};
+  return {
+    complexName: rec.apartmentName,
+    tx: {
+      dedupeKey: makeGraphDedupeKey(lawdCode, rec.apartmentName, rec.dealDate, rec.areaM2, rec.floor, {
+        aptDong: rec.aptDong,
+        dealingType: rec.dealingType,
+        registeredDate: rec.registeredDate,
+        priceEok: rec.priceEok,
+      }),
+      dealDate: rec.dealDate,
+      priceEok: rec.priceEok,
+      areaM2: rec.areaM2,
+      areaKey: rec.areaM2 ? Math.round(rec.areaM2 * 100) : undefined,
+      floor: rec.floor,
+      cancelDate: rec.cancelDate,
+      dealingType: rec.dealingType,
+      aptDong: rec.aptDong,
+      registeredDate: rec.registeredDate,
+    },
+    addressInfo: {
+      dongName: (rawObj.dongName ?? rawObj.umdNm ?? undefined) as string | undefined,
+      jibun: (rawObj.jibun ?? undefined) as string | undefined,
+      roadName: (rawObj.roadName ?? rawObj.roadNm ?? undefined) as string | undefined,
+    },
+  };
+}
 
 function cleanRegionDisplayName(displayName: string): string {
   const match = displayName.match(/\(([^)]+)\)/);
@@ -167,7 +201,6 @@ export function createTransactionRouter() {
       const records: any[] = [];
       const now = new Date();
       const currentYm = now.getFullYear() * 100 + (now.getMonth() + 1);
-      let isCacheHitOnly = true;
       const cacheHitMonths: { region: string; month: string }[] = [];
       const apiFetchMonths: { region: string; month: string }[] = [];
 
@@ -189,8 +222,11 @@ export function createTransactionRouter() {
         records.push(...localRecords);
       }
 
+      // 그래프 DB에는 이번에 API에서 새로 받은 건만, 레코드별 자기 지역 코드로 적재한다.
+      // (캐시 히트로 DB에서 읽은 행을 다시 upsert하면 메타데이터가 빈 값으로 덮어써져 키가 갈라진다)
+      const apiItemsByRegion = new Map<string, BatchUpsertItem[]>();
+
       if (apiFetchMonths.length > 0) {
-        isCacheHitOnly = false;
         const concurrencyLimit = 5;
         for (let i = 0; i < apiFetchMonths.length; i += concurrencyLimit) {
           const chunk = apiFetchMonths.slice(i, i + concurrencyLimit);
@@ -211,6 +247,9 @@ export function createTransactionRouter() {
               const normalized = normalizeTransaction(item, resObj.month);
               if (normalized) {
                 records.push(normalized);
+                const regionItems = apiItemsByRegion.get(resObj.region) ?? [];
+                regionItems.push(buildTransactionBatchItem(resObj.region, normalized));
+                apiItemsByRegion.set(resObj.region, regionItems);
               }
             }
           }
@@ -219,41 +258,30 @@ export function createTransactionRouter() {
 
       res.json(records);
 
-      if (Config.GRAPH_DB_ENABLED === "true" && records.length > 0 && !isCacheHitOnly) {
-        const regionInfo = { lawdCode: lawdCodes.length > 0 ? lawdCodes[0] : lawdCode, displayName: regionDisplayName };
-        const batchItems: BatchUpsertItem[] = records.map(rec => {
-          const rawObj = (rec as any).raw && typeof (rec as any).raw === "object" ? (rec as any).raw as Record<string, unknown> : {};
-          return {
-            complexName: rec.apartmentName,
-            tx: {
-              dedupeKey: makeGraphDedupeKey(lawdCode, rec.apartmentName, rec.dealDate, rec.areaM2, rec.floor, {
-                aptDong: rec.aptDong,
-                dealingType: rec.dealingType,
-                registeredDate: rec.registeredDate,
-                priceEok: rec.priceEok,
-              }),
-              dealDate: rec.dealDate,
-              priceEok: rec.priceEok,
-              areaM2: rec.areaM2,
-              areaKey: rec.areaM2 ? Math.round(rec.areaM2 * 100) : undefined,
-              floor: rec.floor,
-              cancelDate: rec.cancelDate,
-              dealingType: rec.dealingType,
-              aptDong: rec.aptDong,
-            },
-            addressInfo: {
-              dongName: (rawObj.dongName ?? rawObj.umdNm ?? undefined) as string | undefined,
-              jibun: (rawObj.jibun ?? undefined) as string | undefined,
-              roadName: (rawObj.roadName ?? rawObj.roadNm ?? undefined) as string | undefined,
-            },
-          };
-        });
-        try {
-          upsertTransactionBatch(regionInfo, batchItems);
-          console.log(`[graphDb] 탐색 배치 upsert 완료 (${records.length}건) -> 캐시 초기화`);
+      if (Config.GRAPH_DB_ENABLED === "true" && apiItemsByRegion.size > 0) {
+        let upsertedTotal = 0;
+        for (const [regionCode, batchItems] of apiItemsByRegion) {
+          let displayName = regionDisplayName;
+          if (regionCode !== lawdCode) {
+            try {
+              const resolved = searchDbRegions(regionCode);
+              displayName = resolved.length > 0
+                ? cleanRegionDisplayName(resolved[0].displayName)
+                : regionCode;
+            } catch {
+              displayName = regionCode;
+            }
+          }
+          try {
+            upsertTransactionBatch({ lawdCode: regionCode, displayName }, batchItems);
+            upsertedTotal += batchItems.length;
+          } catch (err) {
+            console.error(`[graphDb] 탐색 배치 upsert 실패 (${regionCode}, ${batchItems.length}건):`, err);
+          }
+        }
+        if (upsertedTotal > 0) {
+          console.log(`[graphDb] 탐색 배치 upsert 완료 (${upsertedTotal}건) -> 캐시 초기화`);
           graphCache.clear();
-        } catch (err) {
-          console.error(`[graphDb] 탐색 배치 upsert 실패 (${records.length}건):`, err);
         }
       }
     } catch (error) {
