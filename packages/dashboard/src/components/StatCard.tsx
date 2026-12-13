@@ -40,7 +40,10 @@ export function StatCard({
           )}
         />
       </div>
-      <div className="mt-1.5 text-2xl font-bold text-strong tabular-nums tracking-tight whitespace-nowrap overflow-hidden text-ellipsis">
+      <div
+        title={value}
+        className="stat-card-value mt-1.5 text-2xl font-bold text-strong tabular-nums tracking-tight whitespace-nowrap overflow-hidden text-ellipsis"
+      >
         {value}
       </div>
     </div>

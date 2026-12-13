@@ -394,3 +394,73 @@ button:focus {
     padding-right: env(safe-area-inset-right, 0px);
   }
 }
+
+/* BentoGrid 컨테이너 쿼리 (lib/bentoLayout.ts 기준 폭과 동기화할 것)
+   열 수를 뷰포트가 아닌 실제 본문 폭으로 정해 사이드바 펼침/접힘을 반영한다.
+   모바일(<768px)은 기존 1열 스택을 유지하려고 미디어 쿼리로 감싼다.
+   컨테이너 쿼리 미지원 브라우저에서는 이 규칙이 통째로 무시되고
+   Tailwind 뷰포트 클래스(md:/lg:)가 폴백으로 동작한다. */
+.bento-container {
+  container-type: inline-size;
+}
+
+@media (min-width: 768px) {
+  /* 본문 <540px: 사이드바를 펼친 태블릿 등. 찌그러진 다열 대신 1열 스택 */
+  @container (max-width: 539.98px) {
+    .bento-container > .bento-grid {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    .bento-grid > [class*="bento-span-"] {
+      grid-column: span 1 / span 1;
+      grid-row: auto;
+    }
+  }
+
+  /* 본문 540~899px: 6열, md span 적용 (뷰포트가 lg여도 본문이 좁으면 이쪽) */
+  @container (min-width: 540px) and (max-width: 899.98px) {
+    .bento-container > .bento-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .bento-grid > .bento-span-md-1 { grid-column: span 1 / span 1; }
+    .bento-grid > .bento-span-md-2 { grid-column: span 2 / span 2; }
+    .bento-grid > .bento-span-md-3 { grid-column: span 3 / span 3; }
+    .bento-grid > .bento-span-md-4 { grid-column: span 4 / span 4; }
+    .bento-grid > .bento-span-md-5 { grid-column: span 5 / span 5; }
+    .bento-grid > .bento-span-md-6 { grid-column: span 6 / span 6; }
+    .bento-grid > .bento-row-md-1 { grid-row: span 1 / span 1; }
+    .bento-grid > .bento-row-md-2 { grid-row: span 2 / span 2; }
+    .bento-grid > .bento-row-md-3 { grid-row: span 3 / span 3; }
+    /* mdRow 미지정 항목은 lg 행 span이 새지 않게 초기화 */
+    .bento-grid > :not([class*="bento-row-md-"]) { grid-row: auto; }
+
+    /* 좁은 본문에서 KPI 수치 말줄임 방지: text-2xl(24px) -> 20px.
+       Collect/계정 스탯 카드(md=2, 본문 656px 기준 카드 208px) 기준
+       "1,234,567 건" 같은 값이 잘리지 않는 크기다. */
+    .bento-grid .stat-card-value {
+      font-size: 1.25rem;
+      line-height: 1.75rem;
+    }
+  }
+
+  /* 본문 >=900px: 12열, lg span 적용 */
+  @container (min-width: 900px) {
+    .bento-container > .bento-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .bento-grid > .bento-span-lg-1 { grid-column: span 1 / span 1; }
+    .bento-grid > .bento-span-lg-2 { grid-column: span 2 / span 2; }
+    .bento-grid > .bento-span-lg-3 { grid-column: span 3 / span 3; }
+    .bento-grid > .bento-span-lg-4 { grid-column: span 4 / span 4; }
+    .bento-grid > .bento-span-lg-5 { grid-column: span 5 / span 5; }
+    .bento-grid > .bento-span-lg-6 { grid-column: span 6 / span 6; }
+    .bento-grid > .bento-span-lg-7 { grid-column: span 7 / span 7; }
+    .bento-grid > .bento-span-lg-8 { grid-column: span 8 / span 8; }
+    .bento-grid > .bento-span-lg-9 { grid-column: span 9 / span 9; }
+    .bento-grid > .bento-span-lg-10 { grid-column: span 10 / span 10; }
+    .bento-grid > .bento-span-lg-11 { grid-column: span 11 / span 11; }
+    .bento-grid > .bento-span-lg-12 { grid-column: span 12 / span 12; }
+    .bento-grid > .bento-row-lg-1 { grid-row: span 1 / span 1; }
+    .bento-grid > .bento-row-lg-2 { grid-row: span 2 / span 2; }
+    .bento-grid > .bento-row-lg-3 { grid-row: span 3 / span 3; }
+  }
+}

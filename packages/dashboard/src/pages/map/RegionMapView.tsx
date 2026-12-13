@@ -42,8 +42,8 @@ export function RegionMapView({
 
   return (
     <div
-      className={`lg:col-span-7 xl:col-span-8 flex flex-col min-h-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative w-full ${
-        mobileTab === "list" ? "hidden lg:flex" : "flex"
+      className={`md:col-span-7 lg:col-span-7 xl:col-span-8 flex flex-col min-h-0 min-w-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative w-full ${
+        mobileTab === "list" ? "hidden md:flex" : "flex"
       }`}
       style={{ height: contentHeight, minHeight: contentHeight }}
     >
