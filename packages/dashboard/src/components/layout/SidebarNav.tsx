@@ -245,7 +245,7 @@ export function SidebarNav({
   return (
     <aside
       className={classNames(
-        "hidden md:flex flex-col shrink-0 h-dvh sticky top-0 z-30 isolate border-r border-normal bg-elevated transition-all duration-200 overflow-visible",
+        "hidden md:flex flex-col shrink-0 self-start h-dvh sticky top-0 z-30 isolate border-r border-normal bg-elevated transition-all duration-200 overflow-visible",
         collapsed ? "w-16" : "w-56"
       )}
     >

@@ -15,17 +15,22 @@ interface ComplexAnalysisPageProps {
   clearInitData?: () => void;
   /** 종합 현황으로 돌아가기 콜백 */
   onBackToOverview?: () => void;
+  /** 진입 전 화면에서 쓰던 면적 표시 설정 (숫자가 갑자기 바뀌지 않게 승계) */
+  initialAreaUnit?: "pyeong" | "m2";
+  initialAreaType?: "supply" | "dedicated";
 }
 
 export default function ComplexAnalysisPage({
   initData,
   clearInitData,
   onBackToOverview,
+  initialAreaUnit,
+  initialAreaType,
 }: ComplexAnalysisPageProps) {
   const { t, locale } = useLocale();
   const [activeTab, setActiveTab] = useState<"complex" | "insight">("complex");
-  const [areaUnit, setAreaUnit] = useState<"pyeong" | "m2">("pyeong");
-  const [areaType, setAreaType] = useState<"supply" | "dedicated">("supply");
+  const [areaUnit, setAreaUnit] = useState<"pyeong" | "m2">(initialAreaUnit || "pyeong");
+  const [areaType, setAreaType] = useState<"supply" | "dedicated">(initialAreaType || "supply");
 
   const tabs = [
     { id: "complex" as const, label: t.analyticsTabComplex, icon: Building2 },

@@ -44,6 +44,13 @@ export function useFilterPanelState({
   }, [filter.minHouseholds, filter.minTotalParking, filter.minParkingPerHousehold, filter.minBuildYear, filter.maxBuildYear]);
 
   const [selectedRegions, setSelectedRegions] = useState<Array<{ lawdCode: string; regionName: string }>>(() => {
+    // 명시적으로 넘어온 지역(지도 클릭 등)이 저장된 이전 선택보다 우선한다.
+    if (filter.lawdCode) {
+      return [{ lawdCode: filter.lawdCode, regionName: regionName || "" }];
+    }
+    if (filter.lawdCodes && filter.lawdCodes.length > 0) {
+      return filter.lawdCodes.map((code) => ({ lawdCode: code, regionName: "" }));
+    }
     if (hideComplexSearch) {
       const saved = localStorage.getItem("myhome_selected_regions");
       if (saved) {
@@ -54,12 +61,6 @@ export function useFilterPanelState({
           console.error("Failed to parse saved regions", e);
         }
       }
-    }
-    if (filter.lawdCodes && filter.lawdCodes.length > 0) {
-      return filter.lawdCodes.map((code) => ({ lawdCode: code, regionName: "" }));
-    }
-    if (filter.lawdCode) {
-      return [{ lawdCode: filter.lawdCode, regionName: regionName || "" }];
     }
     return [];
   });
@@ -170,6 +171,18 @@ export function useFilterPanelState({
   useEffect(() => {
     setStartDate(filter.startDate || "");
     setEndDate(filter.endDate || "");
+    // 외부에서 기간이 바뀌면(지도 진입 등) 배지 선택 표시도 실제 기간에 맞춘다.
+    if (!filter.startDate || !filter.endDate) {
+      setPeriod("none");
+      return;
+    }
+    const now = new Date();
+    const endStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const matchedYears = [1, 3, 5].find((years) => {
+      const startStr = `${now.getFullYear() - years}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      return filter.startDate === startStr && filter.endDate === endStr;
+    });
+    setPeriod(matchedYears ? `${matchedYears}year` : "custom");
   }, [filter.startDate, filter.endDate]);
 
   useEffect(() => {

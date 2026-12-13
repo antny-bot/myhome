@@ -2,6 +2,11 @@ import React, { useState, useEffect, useMemo } from "react";
 import { loadComplexDetail, loadComplexAuctions } from "../../../api/index.js";
 import type { ComplexTabProps } from "./types.js";
 import type { AuctionWithMatch } from "@myhome/shared";
+import {
+  deriveAvailableSizes,
+  formatSizeLabel,
+  type AreaBreakdownEntry,
+} from "../../../lib/complexSize.js";
 
 export function useComplexData({
   initialComplexName,
@@ -14,44 +19,23 @@ export function useComplexData({
   const [complexName, setComplexName] = useState(initialComplexName || "");
   const [selectedArea, setSelectedArea] = useState<number | undefined>(undefined);
   const [availableSizes, setAvailableSizes] = useState<string[]>([]);
+  // 전체 평형 조회 시점의 스냅샷. 탭 라벨은 항상 이걸로 계산해야
+  // 선택 평형으로 필터링된 응답 때문에 분양 숫자가 바뀌지 않는다.
+  const [sizeBreakdown, setSizeBreakdown] = useState<AreaBreakdownEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [detailData, setDetailData] = useState<any>(null);
   const [auctions, setAuctions] = useState<AuctionWithMatch[]>([]);
   const [error, setError] = useState("");
   const [cache, setCache] = useState<Record<string, any>>({});
 
-  const formatSizeString = (sizeStr: string, unit: "pyeong" | "m2") => {
-    const num = parseFloat(sizeStr);
-    if (isNaN(num)) return sizeStr;
+  const formatSizeString = (sizeStr: string, unit: "pyeong" | "m2") =>
+    formatSizeLabel(sizeStr, unit, areaType, sizeBreakdown);
 
-    if (areaType === "supply") {
-      if (detailData?.areaBreakdown) {
-        const found = detailData.areaBreakdown.find(
-          (b: any) => Math.abs(parseFloat(b.area) - num) < 0.5
-        );
-        if (found) {
-          if (found.supplyAreaPyeong) {
-            if (unit === "pyeong") return `${found.supplyAreaPyeong}평`;
-            return `${Math.round(found.supplyAreaM2 || found.supplyAreaPyeong * 3.305785)}㎡`;
-          }
-          if (found.supplyAreaM2) {
-            if (unit === "pyeong") return `${Math.round(found.supplyAreaM2 / 3.305785)}평`;
-            return `${Math.round(found.supplyAreaM2)}㎡`;
-          }
-        }
-      }
-      // fallback: 전용률 78% 추정
-      const fallbackSupplyM2 = num / 0.78;
-      if (unit === "pyeong") {
-        return `${Math.round(fallbackSupplyM2 / 3.305785)}평`;
-      }
-      return `${Math.round(fallbackSupplyM2)}㎡`;
+  const applySizeSnapshot = (res: any) => {
+    if (res?.areaBreakdown) {
+      setSizeBreakdown(res.areaBreakdown);
+      setAvailableSizes(deriveAvailableSizes(res.areaBreakdown));
     }
-
-    if (unit === "pyeong") {
-      return `${Math.round(num / 3.305785)}평`;
-    }
-    return `${Math.round(num)}㎡`;
   };
 
   const fetchDetail = async (name: string, area?: number) => {
@@ -62,6 +46,7 @@ export function useComplexData({
       setDetailData(cache[cacheKey].detail);
       setAuctions(cache[cacheKey].auctions || []);
       setComplexName(name);
+      if (area === undefined) applySizeSnapshot(cache[cacheKey].detail);
       return;
     }
 
@@ -77,15 +62,7 @@ export function useComplexData({
       setAuctions(auctionList);
       setComplexName(name);
 
-      if (area === undefined && res.areaBreakdown) {
-        const sizes = res.areaBreakdown.map((b: any) => b.area);
-        sizes.sort((a: string, b: string) => {
-          const numA = parseInt(a) || 0;
-          const numB = parseInt(b) || 0;
-          return numA - numB;
-        });
-        setAvailableSizes(sizes);
-      }
+      if (area === undefined) applySizeSnapshot(res);
     } catch (err: any) {
       console.error(err);
       setError(err.message || "단지 상세 데이터를 불러오지 못했습니다.");
@@ -95,6 +72,19 @@ export function useComplexData({
       setLoading(false);
     }
   };
+
+  // 단지가 바뀌면 이전 단지의 평수 선택·탭을 버린다.
+  // 남겨 두면 새 단지에 없는 평형이 선택된 채로 조회된다.
+  const prevComplexKeyRef = React.useRef<string>("");
+  useEffect(() => {
+    const key = `${initialComplexName || ""}|${lawdCode || ""}`;
+    if (prevComplexKeyRef.current && prevComplexKeyRef.current !== key) {
+      setSelectedArea(undefined);
+      setAvailableSizes([]);
+      setSizeBreakdown([]);
+    }
+    prevComplexKeyRef.current = key;
+  }, [initialComplexName, lawdCode]);
 
   useEffect(() => {
     if (initialComplexName) {

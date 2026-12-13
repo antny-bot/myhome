@@ -10,7 +10,7 @@
     "build": "tsc -p tsconfig.json && vite build && tsc -p tsconfig.node.json",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "start:server": "tsx server/index.ts",
-    "test": "node --import tsx/esm --test \"server/**/*.test.ts\"",
+    "test": "node --import tsx/esm --test \"server/**/*.test.ts\" \"src/**/*.test.ts\"",
     "test:watch": "node --import tsx/esm --test --watch server/*.test.ts"
   },
   "dependencies": {

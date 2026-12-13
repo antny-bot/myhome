@@ -41,10 +41,14 @@ export function Layout({
   children,
 }: LayoutProps) {
   const { t } = useLocale();
-  const { isMobile } = useBreakpoint();
+  const { isMobile, isTablet } = useBreakpoint();
   const { theme, setTheme } = useTheme();
 
   const [collapsed, setCollapsed] = useState(readCollapsedInitial);
+  // 태블릿 구간은 본문 폭 확보를 위해 기본 접힘. 데스크톱에서 펼친 상태가
+  // 저장돼 있어도 태블릿 본문을 좁히지 않고, 태블릿에서 직접 펼친 경우만 존중한다.
+  const [tabletExpanded, setTabletExpanded] = useState(false);
+  const effectiveCollapsed = isTablet ? !tabletExpanded : collapsed;
   const [showDrawer, setShowDrawer] = useState(false);
   const [defaultPage, setDefaultPage] = useState<string | null>(readDefaultPage);
 
@@ -63,6 +67,10 @@ export function Layout({
   }, []);
 
   const handleToggleCollapsed = () => {
+    if (isTablet) {
+      setTabletExpanded((prev) => !prev);
+      return;
+    }
     setCollapsed((prev) => {
       const next = !prev;
       writeCollapsed(next);
@@ -108,7 +116,7 @@ export function Layout({
   );
 
   return (
-    <div className="font-app-ui min-h-screen bg-normal flex text-strong">
+    <div className="font-app-ui min-h-dvh bg-normal flex text-strong">
       {/**
        * 전역 레이어 계층 (docs/plans/14_UI_POLISH_AND_CHART_UNIFICATION_PLAN.md)
        * - z-10: 지도/차트 내부 오버레이·컨트롤
@@ -120,7 +128,7 @@ export function Layout({
       {/* Desktop Sidebar (md+) */}
       {!isMobile && (
         <SidebarNav
-          collapsed={collapsed}
+          collapsed={effectiveCollapsed}
           onToggleCollapsed={handleToggleCollapsed}
           items={sidebarItems}
           currentView={normalizedCurrentView}

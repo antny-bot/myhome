@@ -35,7 +35,7 @@ export function SettingsGeneralSection() {
     <div className="space-y-4">
       <BentoGrid>
         {/* 1. 화면 테마 */}
-        <BentoItem md={2} lg={4}>
+        <BentoItem md={6} lg={4}>
           <SectionCard title={isEn ? "Theme" : "화면 테마"}>
             <div className="space-y-3">
               <p className="text-xs text-neutral">
@@ -68,7 +68,7 @@ export function SettingsGeneralSection() {
         </BentoItem>
 
         {/* 2. 표시 언어 */}
-        <BentoItem md={2} lg={4}>
+        <BentoItem md={6} lg={4}>
           <SectionCard title={isEn ? "Language" : "표시 언어"}>
             <div className="space-y-3">
               <p className="text-xs text-neutral">
@@ -105,7 +105,7 @@ export function SettingsGeneralSection() {
         </BentoItem>
 
         {/* 3. 글꼴 */}
-        <BentoItem md={2} lg={4}>
+        <BentoItem md={6} lg={4}>
           <SectionCard title={isEn ? "Font Family" : "글꼴 설정"}>
             <div className="space-y-3">
               <p className="text-xs text-neutral">
@@ -133,7 +133,7 @@ export function SettingsGeneralSection() {
         </BentoItem>
 
         {/* 4. 액센트 컬러 */}
-        <BentoItem md={3} lg={5}>
+        <BentoItem md={6} lg={5}>
           <SectionCard title={isEn ? "Accent Color" : "테마 색상 (Accent Color)"}>
             <div className="space-y-3">
               <p className="text-xs text-neutral">
@@ -167,7 +167,7 @@ export function SettingsGeneralSection() {
         </BentoItem>
 
         {/* 5. 글자 크기 슬라이더 & 실시간 프리뷰 */}
-        <BentoItem md={3} lg={7}>
+        <BentoItem md={6} lg={7}>
           <SectionCard title={isEn ? "Font Size & Preview" : "글자 크기 & 미리보기"}>
             <div className="space-y-4">
               <div className="flex justify-between items-center gap-2">

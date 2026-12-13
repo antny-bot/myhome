@@ -50,7 +50,7 @@ export function ComplexRecentTradesTable({
       }
     >
       <div className="overflow-x-auto scrollbar-thin">
-        <table className="w-full text-left text-xs">
+        <table className="w-full min-w-[560px] text-left text-xs">
           <thead>
             <tr className="border-b border-normal/50 text-neutral font-semibold">
               <th className="sticky left-0 z-10 bg-elevated py-2.5 px-3 whitespace-nowrap">계약일</th>

@@ -122,7 +122,7 @@ export function DesktopDashboardView({
           <DashboardStatCards state={state} stats={stats} onNavigate={onNavigate} isMobile={false} fill />
         </BentoItem>
 
-        <BentoItem md={3} lg={6}>
+        <BentoItem md={6} lg={6}>
           <RecentRuns
             runs={state.checkRuns ?? []}
             onChanged={onChanged}
@@ -130,7 +130,7 @@ export function DesktopDashboardView({
             onToggle={() => setRecentRunsOpen(!recentRunsOpen)}
           />
         </BentoItem>
-        <BentoItem md={3} lg={6}>
+        <BentoItem md={6} lg={6}>
           <AlertHistorySection
             notifications={state.notifications ?? []}
             isOpen={alertHistoryOpen}

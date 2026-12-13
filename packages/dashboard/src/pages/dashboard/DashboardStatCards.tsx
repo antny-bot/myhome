@@ -14,8 +14,8 @@ interface DashboardStatCardsProps {
   isMobile?: boolean;
   /**
    * Bento 셀 내부용.
-   * - 태블릿(md): 4열 1줄 컴팩트 바 (세로로 늘어나지 않음)
-   * - 데스크톱(lg): 2×2 로 셀 높이를 채우는 카드
+   * - 태블릿(md): 2×2 (4열 1줄이면 카드 폭이 좁아 텍스트가 세로로 떨어진다)
+   * - 데스크톱(lg): 셀 높이를 채우는 카드
    */
   fill?: boolean;
 }
@@ -28,10 +28,10 @@ export function DashboardStatCards({
   fill = false,
 }: DashboardStatCardsProps) {
   const { t } = useLocale();
-  const cardCls = fill ? "lg:h-full lg:flex lg:flex-col lg:justify-between" : undefined;
+  const cardCls = fill ? "h-full flex flex-col justify-between" : undefined;
 
   const gridCls = fill
-    ? "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-1 xl:grid-cols-2 xl:grid-rows-2 gap-3 lg:gap-4 lg:h-full"
+    ? "grid grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 xl:grid-rows-2 gap-3 lg:gap-4 h-full"
     : isMobile
       ? "grid grid-cols-2 gap-3"
       : "grid grid-cols-2 sm:grid-cols-4 gap-4";
