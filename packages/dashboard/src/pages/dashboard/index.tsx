@@ -86,12 +86,12 @@ export function DashboardPage({ state, onChanged, onNavigate, isAdmin = false }:
   if (!state) {
     return (
       <BentoGrid stagger={false}>
-        <BentoItem md={6} lg={7} rows={2}>
+        <BentoItem md={6} lg={8} rows={2}>
           <div className="rounded-2xl border border-normal bg-elevated p-4 h-full">
             <ChartSkeleton heightClassName="h-[360px] lg:h-[468px]" />
           </div>
         </BentoItem>
-        <BentoItem md={6} lg={5} rows={2}>
+        <BentoItem md={6} lg={4} rows={2}>
           <StatCardSkeleton count={4} className="lg:grid-cols-2 lg:h-full" />
         </BentoItem>
         <BentoItem md={6} lg={6}>

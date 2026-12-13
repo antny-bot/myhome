@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertCircle, Loader2, MapPin, SlidersHorizontal } from "lucide-react";
+import { AlertCircle, Loader2, MapPin, PanelLeftClose, PanelLeftOpen, SlidersHorizontal } from "lucide-react";
 import type { RegionMapComplexItem, RegionMapData } from "@myhome/shared";
 import { MapLegend } from "../../components/MapLegend.js";
 import { useLocale } from "../../lib/i18n.js";
@@ -20,6 +20,9 @@ interface RegionMapViewProps {
   onSelectComplex: (complexName: string, lawdCode?: string) => void;
   onNavigateToRules?: (initData: { regionName: string; regionCode?: string; apartmentKeywords: string[] }) => void;
   onOpenAuction?: (complex: RegionMapComplexItem) => void;
+  /** 태블릿(md~lg) 목록 접힘 여부. 접으면 지도가 전체 폭을 쓴다. */
+  listCollapsed?: boolean;
+  onToggleList?: () => void;
 }
 
 export function RegionMapView({
@@ -37,20 +40,23 @@ export function RegionMapView({
   onSelectComplex,
   onNavigateToRules,
   onOpenAuction,
+  listCollapsed = false,
+  onToggleList,
 }: RegionMapViewProps) {
   const { t } = useLocale();
 
   return (
     <div
-      className={`md:col-span-7 lg:col-span-7 xl:col-span-8 flex flex-col min-h-0 min-w-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative w-full ${
+      className={`${listCollapsed ? "md:col-span-12" : "md:col-span-8"} lg:col-span-7 xl:col-span-8 flex flex-col min-h-0 min-w-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative w-full ${
         mobileTab === "list" ? "hidden md:flex" : "flex"
       }`}
       style={{ height: contentHeight, minHeight: contentHeight }}
     >
       {/* 지도 컨테이너 */}
+      {/* touch-none: pan/핀치 제스처를 브라우저 스크롤·페이지 줌이 아닌 지도 SDK가 받게 한다 */}
       <div
         ref={mapContainerRef}
-        className="w-full flex-1 bg-slate-100 dark:bg-slate-800"
+        className="w-full flex-1 bg-slate-100 dark:bg-slate-800 touch-none"
         style={{ width: "100%", height: contentHeight }}
       />
 
@@ -63,6 +69,19 @@ export function RegionMapView({
           </span>
           <span className="text-[11px] text-slate-500 hidden sm:inline shrink-0">(마커 클릭 시 단지 상세 확인 및 이동)</span>
         </div>
+
+        {onToggleList && (
+          <button
+            type="button"
+            onClick={onToggleList}
+            className="hidden md:flex lg:hidden px-2.5 py-1.5 rounded-xl border text-xs font-bold shadow-md backdrop-blur-md transition-all pointer-events-auto items-center gap-1.5 shrink-0 bg-white/90 dark:bg-slate-900/90 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
+            title={listCollapsed ? t.expandList : t.collapseList}
+            aria-label={listCollapsed ? t.expandList : t.collapseList}
+          >
+            {listCollapsed ? <PanelLeftOpen size={13} /> : <PanelLeftClose size={13} />}
+            <span>{listCollapsed ? t.expandList : t.collapseList}</span>
+          </button>
+        )}
 
         <button
           onClick={() => setAvoidCollision((prev) => !prev)}
@@ -106,7 +125,7 @@ export function RegionMapView({
       {/* 지도 좌하단 통일 범례 */}
       {mapLoaded && (
         <MapLegend
-          className={`absolute z-20 left-3 bottom-3 ${selectedComplex ? "hidden xl:block" : ""}`}
+          className={`absolute z-20 left-3 bottom-3 pointer-events-none ${selectedComplex ? "hidden xl:block" : ""}`}
           title="범례 (최근가)"
           showSelected={!!selectedComplex}
           quartiles={quartiles}

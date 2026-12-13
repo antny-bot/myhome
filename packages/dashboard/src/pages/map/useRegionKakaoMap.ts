@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { RegionMapComplexItem, RegionMapData } from "@myhome/shared";
 import { createComplexMarkerHtml, getPriceTheme } from "../../lib/mapTheme.js";
 import { useKakaoMap } from "../../useKakaoMap.js";
+import { attachMarkerTap } from "../../lib/mapGesture.js";
 
 interface UseRegionKakaoMapProps {
   mapData: RegionMapData | null;
@@ -31,6 +32,8 @@ export function useRegionKakaoMap({
   const polylinesRef = useRef<any[]>([]);
   const renderMarkersRef = useRef<() => void>(() => {});
   const prevLawdCodeRef = useRef<string>("");
+  // pan/zoom 제스처 직후 마커 click이 발화해 선택 단지로 스냅백하는 것을 막는다.
+  const suppressMarkerTapUntilRef = useRef<number>(0);
 
   const renderMarkers = () => {
     if (!mapLoaded || !mapRef.current || !mapData) return;
@@ -198,11 +201,14 @@ export function useRegionKakaoMap({
         });
       }
 
-      el.addEventListener("click", (e) => {
-        e.stopPropagation();
-        setSelectedComplex(c);
-        map.panTo(origPos);
-      });
+      attachMarkerTap(
+        el,
+        () => {
+          setSelectedComplex(c);
+          map.panTo(origPos);
+        },
+        () => Date.now() < suppressMarkerTapUntilRef.current
+      );
 
       const overlay = new kakao.maps.CustomOverlay({
         position: displayPos,
@@ -290,10 +296,24 @@ export function useRegionKakaoMap({
         isMobileViewport ? kakao.maps.ControlPosition.BOTTOMRIGHT : kakao.maps.ControlPosition.RIGHT
       );
 
-      const handleZoomChange = () => renderMarkersRef.current();
-      const handleDragEnd = () => renderMarkersRef.current();
+      map.setDraggable(true);
+      map.setZoomable(true);
 
+      const suppressMarkerTap = () => {
+        suppressMarkerTapUntilRef.current = Date.now() + 350;
+      };
+      const handleZoomChange = () => {
+        suppressMarkerTap();
+        renderMarkersRef.current();
+      };
+      const handleDragEnd = () => {
+        suppressMarkerTap();
+        renderMarkersRef.current();
+      };
+
+      kakao.maps.event.addListener(map, "zoom_start", suppressMarkerTap);
       kakao.maps.event.addListener(map, "zoom_changed", handleZoomChange);
+      kakao.maps.event.addListener(map, "dragstart", suppressMarkerTap);
       kakao.maps.event.addListener(map, "dragend", handleDragEnd);
     }
 
@@ -304,7 +324,12 @@ export function useRegionKakaoMap({
     const isRegionChanged = prevLawdCodeRef.current !== mapData.lawdCode;
     prevLawdCodeRef.current = mapData.lawdCode;
 
-    fitMapToBounds(forceFit || isRegionChanged);
+    // bounds 리셋은 지역 변경·최초 진입·명시 요청 때만 한다.
+    // 선택 단지·필터 변경 때마다 setBounds/panTo+레벨 리셋을 하면
+    // 사용자가 pan/zoom한 위치가 계속 되돌아가 지도가 안 움직이는 것처럼 보인다.
+    if (forceFit || isRegionChanged) {
+      fitMapToBounds(true);
+    }
   };
 
   useEffect(() => {

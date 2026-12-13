@@ -31,6 +31,8 @@ export const map = {
   "allComplexesLoaded": "Showing all {total} complexes.",
   "autoGeocodeNotice": "There are {count} complexes missing coordinates.",
   "runBatchGeocodeForRegion": "Batch Fetch Coordinates",
+  "collapseList": "Collapse list",
+  "expandList": "Expand list",
   "mapViewToggle": "Map View",
   "listViewToggle": "List View",
   "viewOnMap": "Map View",

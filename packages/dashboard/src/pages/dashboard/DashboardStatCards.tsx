@@ -13,9 +13,8 @@ interface DashboardStatCardsProps {
   onNavigate?: (view: any) => void;
   isMobile?: boolean;
   /**
-   * Bento 셀 내부용.
-   * - 태블릿(md): 2×2 (4열 1줄이면 카드 폭이 좁아 텍스트가 세로로 떨어진다)
-   * - 데스크톱(lg): 셀 높이를 채우는 카드
+   * Bento 셀 내부용. 지도 옆 셀(lg=4)에서도 2×2로 배치해
+   * 카드가 한 줄로 길게 늘어나 지도 면적을 빼앗지 않게 한다.
    */
   fill?: boolean;
 }
@@ -31,7 +30,7 @@ export function DashboardStatCards({
   const cardCls = fill ? "h-full flex flex-col justify-between" : undefined;
 
   const gridCls = fill
-    ? "grid grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 xl:grid-rows-2 gap-3 lg:gap-4 h-full"
+    ? "grid grid-cols-2 grid-rows-2 gap-3 lg:gap-4 h-full"
     : isMobile
       ? "grid grid-cols-2 gap-3"
       : "grid grid-cols-2 sm:grid-cols-4 gap-4";

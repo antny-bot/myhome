@@ -32,6 +32,8 @@ export const map = {
   "autoGeocodeNotice": "좌표가 등록되지 않은 단지가 {count}개 있습니다.",
   "runBatchGeocodeForRegion": "단지 좌표 일괄 수집",
   "mapViewToggle": "지도 보기",
+  "collapseList": "목록 접기",
+  "expandList": "목록 펼치기",
   "listViewToggle": "목록 보기",
   "viewOnMap": "지도 보기",
   "showOnMap": "지도에서 위치 확인",

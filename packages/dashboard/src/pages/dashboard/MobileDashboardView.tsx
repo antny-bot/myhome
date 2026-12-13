@@ -125,7 +125,7 @@ export function MobileDashboardView({
               <p className="text-xs">{mapError ? t.mapLoadError : t.loadingMap}</p>
             </div>
           ) : (
-            <div ref={mapContainerRef} className="w-full h-full" />
+            <div ref={mapContainerRef} className="w-full h-full touch-none" />
           )}
 
           {mapLoaded && !mapError && (

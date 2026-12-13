@@ -26,6 +26,7 @@ export function useDashboardMap({
   const overlaysRef = useRef<any[]>([]);
   const polylinesRef = useRef<any[]>([]);
   const regionCoordsRef = useRef<{ region: RegionSummary; lat: number; lng: number }[]>([]);
+  const hasFittedBoundsRef = useRef<boolean>(false);
   const [searchRegionName, setSearchRegionName] = useState("");
 
   const { loaded: mapLoaded, error: mapError } = useKakaoMap();
@@ -212,6 +213,8 @@ export function useDashboardMap({
     const options = { center: initialCenter, level: 8 };
 
     const map = new kakao.maps.Map(mapContainerRef.current, options);
+    map.setDraggable(true);
+    map.setZoomable(true);
     mapRef.current = map;
 
     const zoomControl = new kakao.maps.ZoomControl();
@@ -313,7 +316,10 @@ export function useDashboardMap({
       regionCoordsRef.current = validResults;
       renderRegionOverlays();
 
-      if (validBoundsCount > 0 && mapRef.current) {
+      // 최초 1회만 전체 지역이 보이게 맞춘다. 데이터 갱신 때마다 setBounds를 하면
+      // 사용자가 pan/zoom한 위치가 되돌아간다.
+      if (validBoundsCount > 0 && mapRef.current && !hasFittedBoundsRef.current) {
+        hasFittedBoundsRef.current = true;
         mapRef.current.setBounds(bounds);
       }
     });
