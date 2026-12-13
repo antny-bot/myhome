@@ -22,10 +22,11 @@ export function deriveAvailableSizes(
   for (const entry of breakdown) {
     const num = parseFloat(String(entry.area));
     if (isNaN(num)) continue;
-    const rounded = Math.round(num);
-    const existing = byRoundedArea.get(rounded);
+    // 탭 선택값이 parseInt(size)라 정수부 절삭 기준으로 합쳐야 중복이 사라진다.
+    const key = Math.floor(num);
+    const existing = byRoundedArea.get(key);
     if (existing === undefined || num < parseFloat(existing)) {
-      byRoundedArea.set(rounded, String(entry.area));
+      byRoundedArea.set(key, String(entry.area));
     }
   }
   return [...byRoundedArea.entries()]
