@@ -40,7 +40,7 @@ export function useComplexData({
 
   const fetchDetail = async (name: string, area?: number) => {
     if (!name.trim()) return;
-    const cacheKey = `${name}_${area !== undefined ? area : "all"}_${startDate ?? ""}_${endDate ?? ""}`;
+    const cacheKey = `${name}_${lawdCode ?? ""}_${area !== undefined ? area : "all"}_${startDate ?? ""}_${endDate ?? ""}`;
 
     if (cache[cacheKey]) {
       setDetailData(cache[cacheKey].detail);

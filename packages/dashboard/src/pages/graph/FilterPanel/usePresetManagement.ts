@@ -8,6 +8,7 @@ import {
   savePresetAnalysis,
   deletePresetAnalysis,
 } from "../../../api/index.js";
+import { buildAnalysisPresetFilter } from "../../../lib/presetFilter.js";
 
 interface UsePresetManagementProps {
   hideComplexSearch: boolean;
@@ -77,9 +78,9 @@ export function usePresetManagement({
     loadAllPresets();
   }, [hideComplexSearch]);
 
-  const handleSelectPreset = (presetId: string) => {
+  const handleSelectPreset = (presetId: string): boolean => {
     const preset = presets.find((p) => p.id === presetId);
-    if (!preset) return;
+    if (!preset) return false;
     setSelectedPresetId(presetId);
 
     if (hideComplexSearch) {
@@ -115,15 +116,13 @@ export function usePresetManagement({
       setComplexName(p.buildingName || "");
       setMinArea(p.areaM2 ? String(p.areaM2) : "");
       setMaxArea(p.areaMaxM2 ? String(p.areaMaxM2) : "");
-      const nextFilter: GraphFilter = {
-        ...filter,
-        complexName: p.buildingName || undefined,
-        minArea: p.areaM2 || undefined,
-        maxArea: p.areaMaxM2 || undefined,
-      };
+      // 프리셋은 지역명만 저장하므로 lawdCode를 프리셋 지역으로 다시 찾는다.
+      // 이전 지역 코드를 남기면 다른 지역으로 조회돼 빈 결과가 나온다.
+      const nextFilter = buildAnalysisPresetFilter(filter, p, dbRegions);
       onFilterChange(nextFilter, p.regionName || "");
       onApply(nextFilter);
     }
+    return true;
   };
 
   const handleSavePreset = async () => {

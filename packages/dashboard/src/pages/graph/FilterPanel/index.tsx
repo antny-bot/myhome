@@ -234,8 +234,9 @@ export function FilterPanel({
                   const val = e.target.value;
                   if (val === "") {
                     state.handleReset();
-                  } else {
-                    state.handleSelectPreset(val);
+                  } else if (state.handleSelectPreset(val)) {
+                    // 프리셋 선택 즉시 조회가 시작되므로 모달을 닫아 결과를 보여준다.
+                    setOptionsModalOpen(false);
                   }
                 }}
                 className={`h-9 flex-1 bg-normal border border-normal rounded-lg px-2.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary ${
