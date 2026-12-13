@@ -26,6 +26,7 @@ const TermsPage = lazy(() => import("./pages/public/TermsPage"));
 import { TempPasswordResetModal } from "./components/TempPasswordResetModal";
 import type { DashboardState } from "./types";
 import { useLocale } from "./lib/i18n";
+import { resolveNavigateUrl } from "./lib/navigationUrl";
 
 const validViews: View[] = [
   "home", "map", "analytics", "alerts", "admin", "settings",
@@ -53,7 +54,7 @@ function App() {
   const [error, setError] = useState("");
   const [view, setView] = useState<View>(resolveInitialView);
   const [rulesInitData, setRulesInitData] = useState<{ regionName: string; regionCode?: string; apartmentKeywords: string[] } | null>(null);
-  const [complexAnalysisInitData, setComplexAnalysisInitData] = useState<{ complexName: string; lawdCode?: string } | null>(null);
+  const [complexAnalysisInitData, setComplexAnalysisInitData] = useState<{ complexName: string; lawdCode?: string; areaUnit?: "pyeong" | "m2"; areaType?: "supply" | "dedicated" } | null>(null);
   const [drilldownFromOverview, setDrilldownFromOverview] = useState(false);
 
   const adminViews: View[] = ["admin", "dashboard", "collect", "activityLog", "dbAdmin", "allowedAccounts"];
@@ -82,8 +83,10 @@ function App() {
         window.history.pushState({ view: "home" }, "", "/home");
       }
     } else {
-      const url = target === "map" && !window.location.search ? "/" : `?view=${target}`;
-      if (window.location.pathname !== "/" || window.location.search !== (target === "map" ? "" : `?view=${target}`)) {
+      // 지도 마커 클릭처럼 호출부가 지역 파라미터(lawdCode 등)를 먼저 URL에
+      // 넣어 둔 경우 덮어쓰지 않는다. 덮어쓰면 종합현황이 이전 지역을 연다.
+      const url = resolveNavigateUrl(window.location.search, target);
+      if (url !== null && (window.location.pathname !== "/" || window.location.search !== url)) {
         window.history.pushState({ view: target }, "", url);
       }
     }
@@ -235,8 +238,12 @@ function App() {
   };
 
   /** 종합 현황 차트에서 단지 클릭 → 단지 분석 페이지로 드릴다운 */
-  const handleSelectComplex = (complexName: string, lawdCode?: string) => {
-    setComplexAnalysisInitData({ complexName, lawdCode });
+  const handleSelectComplex = (
+    complexName: string,
+    lawdCode?: string,
+    areaPrefs?: { areaUnit?: "pyeong" | "m2"; areaType?: "supply" | "dedicated" }
+  ) => {
+    setComplexAnalysisInitData({ complexName, lawdCode, ...areaPrefs });
     setDrilldownFromOverview(true);
     setView("complexAnalysis");
   };
@@ -359,6 +366,8 @@ function App() {
           <ComplexAnalysisPage
             onNavigateToRules={handleNavigateToRules}
             initData={complexAnalysisInitData}
+            initialAreaUnit={complexAnalysisInitData?.areaUnit}
+            initialAreaType={complexAnalysisInitData?.areaType}
             clearInitData={() => setComplexAnalysisInitData(null)}
             onBackToOverview={drilldownFromOverview ? () => {
               setDrilldownFromOverview(false);

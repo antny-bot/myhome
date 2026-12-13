@@ -13,11 +13,16 @@ import { classNames } from "../lib/format";
 import { ResponsiveTabs } from "../components/common/ResponsiveTabs";
 import { CardListSkeleton, ChartSkeleton, StatCardSkeleton } from "../components/ui/Skeleton";
 import type { AppConfig } from "../types";
+import { parseAnalyticsUrlParams } from "../lib/navigationUrl";
 
 interface GraphDashboardProps {
   onNavigateToRules?: (initData: { regionName: string; regionCode?: string; apartmentKeywords: string[] }) => void;
   /** 종합 현황에서 단지 클릭 시 단지 분석으로 이동하는 콜백 */
-  onSelectComplex?: (complexName: string, lawdCode?: string) => void;
+  onSelectComplex?: (
+    complexName: string,
+    lawdCode?: string,
+    areaPrefs?: { areaUnit?: "pyeong" | "m2"; areaType?: "supply" | "dedicated" }
+  ) => void;
   config?: AppConfig;
   initialTab?: "overview" | "complex" | "nearby" | "insight";
   initialComplexName?: string;
@@ -39,29 +44,40 @@ export default function GraphDashboard({
     { id: "nearby" as const, label: t.nearbyStationTitle || "역세권 검색", icon: Compass },
     { id: "insight" as const, label: t.analyticsTabInsight || "AI 인사이트", icon: Sparkles },
   ];
-  const [activeTab, setActiveTab] = useState<"overview" | "complex" | "nearby" | "insight">(initialTab);
+  const [activeTab, setActiveTab] = useState<"overview" | "complex" | "nearby" | "insight">(() => {
+    const urlTab = parseAnalyticsUrlParams(window.location.search).tab;
+    return urlTab || initialTab;
+  });
 
   const [filter, setFilter] = useState<GraphFilter>(() => {
+    // 지도에서 누른 지역(URL 파라미터)이 저장된 이전 선택보다 우선한다.
+    // 우선순위가 반대면 종합현황이 다른 지역으로 열린다.
+    const url = parseAnalyticsUrlParams(window.location.search);
     const defaultFilter: GraphFilter = {
-      startDate: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().substring(0, 7),
-      endDate: new Date().toISOString().substring(0, 7),
-      complexName: initialComplexName,
-      lawdCode: initialLawdCode
+      startDate: url.startDate || new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().substring(0, 7),
+      endDate: url.endDate || new Date().toISOString().substring(0, 7),
+      complexName: url.complexName || initialComplexName,
+      lawdCode: url.lawdCode || initialLawdCode
     };
-    const saved = localStorage.getItem("myhome_selected_regions");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          defaultFilter.lawdCodes = parsed.map((item: any) => item.lawdCode);
+    if (!defaultFilter.lawdCode) {
+      const saved = localStorage.getItem("myhome_selected_regions");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            defaultFilter.lawdCodes = parsed.map((item: any) => item.lawdCode);
+          }
+        } catch (e) {
+          console.error("Failed to parse saved regions", e);
         }
-      } catch (e) {
-        console.error("Failed to parse saved regions", e);
       }
     }
     return defaultFilter;
   });
   const [regionName, setRegionName] = useState(() => {
+    const url = parseAnalyticsUrlParams(window.location.search);
+    if (url.lawdCode && url.regionName) return url.regionName;
+    if (url.lawdCode) return "";
     const saved = localStorage.getItem("myhome_selected_regions");
     if (saved) {
       try {
@@ -95,36 +111,37 @@ export default function GraphDashboard({
   };
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const urlLawdCode = params.get("lawdCode");
-    const urlRegionName = params.get("regionName");
-    const urlStartDate = params.get("startDate");
-    const urlEndDate = params.get("endDate");
-    const urlComplexName = params.get("complexName");
-    const urlTab = params.get("tab") as "overview" | "complex" | "nearby" | "insight";
+    // 초기 필터는 이미 URL 기준으로 만들어졌으므로 그대로 조회한다.
+    void fetchTransactions(filter);
 
-    if (urlTab && ["overview", "complex", "nearby", "insight"].includes(urlTab)) {
-      setActiveTab(urlTab);
-    }
-
-    if (urlLawdCode || urlComplexName) {
-      const activeFilter: GraphFilter = {
-        lawdCode: urlLawdCode || filter.lawdCode,
-        complexName: urlComplexName || filter.complexName,
-        startDate: urlStartDate || filter.startDate,
-        endDate: urlEndDate || filter.endDate
-      };
-      setFilter(activeFilter);
-      if (urlRegionName) {
-        setRegionName(decodeURIComponent(urlRegionName));
+    // 뒤로/앞으로 가기로 다른 지역·탭 URL에 돌아오면 화면도 따라간다.
+    const handlePopState = () => {
+      const url = parseAnalyticsUrlParams(window.location.search);
+      if (url.tab) setActiveTab(url.tab);
+      if (url.lawdCode || url.complexName) {
+        const nextFilter: GraphFilter = {
+          lawdCode: url.lawdCode,
+          complexName: url.complexName,
+          startDate: url.startDate,
+          endDate: url.endDate,
+        };
+        setFilter(nextFilter);
+        setRegionName(url.regionName || "");
+        void fetchTransactions(nextFilter);
       }
-      if (activeTab === "overview") {
-        void fetchTransactions(activeFilter);
-      }
-    } else {
-      void fetchTransactions(filter);
-    }
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleTabChange = (tabId: "overview" | "complex" | "nearby" | "insight") => {
+    setActiveTab(tabId);
+    // 새로고침·뒤로가기에도 같은 탭이 열리도록 URL에 남긴다 (관리자 sub 탭과 같은 패턴).
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tabId);
+    window.history.replaceState({ ...window.history.state, tab: tabId }, "", url.toString());
+  };
 
   const handleFilterChange = (newFilter: GraphFilter, newRegionName: string) => {
     setFilter(newFilter);
@@ -146,7 +163,8 @@ export default function GraphDashboard({
     }));
     setActiveTab("complex");
     if (onSelectComplex) {
-      onSelectComplex(complexName, lawdCode);
+      // 보던 면적 표시(전용/분양·평/㎡)를 그대로 넘겨 숫자가 바뀌지 않게 한다.
+      onSelectComplex(complexName, lawdCode, { areaUnit, areaType });
     }
   };
 
@@ -161,7 +179,7 @@ export default function GraphDashboard({
       <ResponsiveTabs
         tabs={tabs}
         activeTab={activeTab}
-        onChange={(tabId) => setActiveTab(tabId as "overview" | "complex" | "nearby" | "insight")}
+        onChange={(tabId) => handleTabChange(tabId as "overview" | "complex" | "nearby" | "insight")}
         rightAction={
           (activeTab === "overview" || activeTab === "complex") ? (
             <button

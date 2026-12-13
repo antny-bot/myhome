@@ -151,7 +151,7 @@ export function SettingsNotificationSection({
             </Button>
           }
         >
-          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-y-4 gap-x-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-y-4 gap-x-4">
             <div className="space-y-1">
               <p className="text-[11px] font-bold text-neutral uppercase">데이터 소스</p>
               <p className="text-xs font-bold text-strong">PlayMCP</p>

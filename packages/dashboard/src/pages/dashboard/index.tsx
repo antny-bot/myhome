@@ -94,10 +94,10 @@ export function DashboardPage({ state, onChanged, onNavigate, isAdmin = false }:
         <BentoItem md={6} lg={5} rows={2}>
           <StatCardSkeleton count={4} className="lg:grid-cols-2 lg:h-full" />
         </BentoItem>
-        <BentoItem md={3} lg={6}>
+        <BentoItem md={6} lg={6}>
           <CardListSkeleton count={3} />
         </BentoItem>
-        <BentoItem md={3} lg={6}>
+        <BentoItem md={6} lg={6}>
           <CardListSkeleton count={3} />
         </BentoItem>
       </BentoGrid>
