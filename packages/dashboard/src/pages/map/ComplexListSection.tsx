@@ -29,6 +29,8 @@ interface ComplexListSectionProps {
   hasMoreScroll?: boolean;
   loadMoreScroll?: () => void;
   isFlowLayout?: boolean;
+  /** 태블릿(md~lg) 목록 접힘. 접히면 md 구간에서만 숨기고 lg 이상은 항상 표시. */
+  listCollapsed?: boolean;
   selectedComplex: RegionMapComplexItem | null;
   onFocusComplex: (complex: RegionMapComplexItem) => void;
   onSelectComplex: (complexName: string, lawdCode?: string) => void;
@@ -70,6 +72,7 @@ export function ComplexListSection({
   hasMoreScroll = false,
   loadMoreScroll,
   isFlowLayout = false,
+  listCollapsed = false,
   selectedComplex,
   onFocusComplex,
   onSelectComplex,
@@ -186,9 +189,15 @@ export function ComplexListSection({
 
   return (
     <div
-      className={`md:col-span-5 lg:col-span-5 xl:col-span-4 flex flex-col w-full min-w-0 ${
+      className={`md:col-span-4 lg:col-span-5 xl:col-span-4 flex flex-col w-full min-w-0 ${
         isFlowLayout ? "gap-3 pb-4" : "h-full min-h-0"
-      } ${mobileTab === "map" ? "hidden md:flex" : "flex"}`}
+      } ${
+        listCollapsed
+          ? "hidden lg:flex"
+          : mobileTab === "map"
+            ? "hidden md:flex"
+            : "flex"
+      }`}
       style={isFlowLayout ? undefined : { height: "100%" }}
     >
       <div
@@ -293,7 +302,7 @@ export function ComplexListSection({
         )}
 
         {/* 4. 컴팩트 컨트롤 바: 단지 수 · 정렬 · 상세 필터 버튼 */}
-        <div className="flex items-center justify-between text-[11px] text-neutral pt-0.5 shrink-0 gap-2">
+        <div className="flex flex-wrap items-center justify-between text-[11px] text-neutral pt-0.5 shrink-0 gap-2">
           <span className="font-semibold text-strong tabular-nums">
             {filteredComplexes.length.toLocaleString("ko-KR")}
             {t.unitComplex || "개 단지"}

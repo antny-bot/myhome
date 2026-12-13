@@ -22,7 +22,7 @@ export function SelectedComplexCard({
   const { t } = useLocale();
 
   return (
-    <div className="absolute bottom-4 inset-x-3 sm:left-auto sm:right-4 sm:w-80 xl:w-96 max-w-[calc(100%-24px)] z-20 bg-elevated/95 backdrop-blur-md rounded-2xl p-4 border border-primary/25 shadow-2xl animate-fade-in-up">
+    <div className="absolute bottom-4 inset-x-3 sm:left-auto sm:right-4 sm:w-80 md:w-72 xl:w-96 max-w-[calc(100%-24px)] z-20 bg-elevated/95 backdrop-blur-md rounded-2xl p-4 border border-primary/25 shadow-2xl animate-fade-in-up">
       <div className="flex items-start justify-between gap-2 mb-2">
         <div>
           <div className="flex items-center gap-1.5 flex-wrap">

@@ -116,7 +116,7 @@ export function ComplexListItem({
                 e.stopPropagation();
                 onFocus(c);
               }}
-              className="flex lg:hidden items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 shadow-xs transition-all active:scale-95 whitespace-nowrap"
+              className="flex md:hidden items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 shadow-xs transition-all active:scale-95 whitespace-nowrap"
               title={t.viewOnMap || "지도 보기"}
             >
               <MapIcon size={11} className="text-primary" />

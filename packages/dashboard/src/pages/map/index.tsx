@@ -15,6 +15,8 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
   const mapDataState = useRegionMapData();
   const regionDrag = useDragScroll();
   const [auctionModalComplex, setAuctionModalComplex] = useState<RegionMapComplexItem | null>(null);
+  // 태블릿(md~lg)에서 목록을 접어 지도를 전체 폭으로 볼 수 있게 한다.
+  const [listCollapsed, setListCollapsed] = useState(false);
 
   const {
     t,
@@ -169,6 +171,7 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
           hasMoreScroll={hasMoreScroll}
           loadMoreScroll={loadMoreScroll}
           isFlowLayout={isListFlowMode}
+          listCollapsed={listCollapsed}
           selectedComplex={selectedComplex}
           onFocusComplex={(complex) => {
             handleFocusComplex(complex);
@@ -222,6 +225,8 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
           onSelectComplex={onSelectComplex}
           onNavigateToRules={onNavigateToRules}
           onOpenAuction={(c) => setAuctionModalComplex(c)}
+          listCollapsed={listCollapsed}
+          onToggleList={() => setListCollapsed((prev) => !prev)}
         />
       </div>
 
