@@ -186,9 +186,9 @@ export function ComplexListSection({
 
   return (
     <div
-      className={`lg:col-span-5 xl:col-span-4 flex flex-col w-full ${
+      className={`md:col-span-5 lg:col-span-5 xl:col-span-4 flex flex-col w-full min-w-0 ${
         isFlowLayout ? "gap-3 pb-4" : "h-full min-h-0"
-      } ${mobileTab === "map" ? "hidden lg:flex" : "flex"}`}
+      } ${mobileTab === "map" ? "hidden md:flex" : "flex"}`}
       style={isFlowLayout ? undefined : { height: "100%" }}
     >
       <div

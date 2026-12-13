@@ -18,7 +18,7 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
 
   const {
     t,
-    isDesktop,
+    isMobile,
     regions,
     selectedLawdCode,
     handleSelectRegion,
@@ -66,7 +66,9 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
     handleRunBuildingMetaBatch,
   } = mapDataState;
 
-  const isListFlowMode = !isDesktop && mobileTab === "list";
+  // 태블릿(md~lg)은 지도/목록 탭 전환 대신 데스크톱처럼 나란히 보여준다.
+  // 탭 전환과 플로우 레이아웃은 모바일(<768px) 전용이다.
+  const isListFlowMode = isMobile && mobileTab === "list";
 
   const kakaoMapState = useRegionKakaoMap({
     mapData,
@@ -118,8 +120,8 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
           />
         </div>
 
-        {/* 모바일 뷰 전환 탭 (지도 ↔ 목록) */}
-        <div className="flex lg:hidden bg-alternative p-1 rounded-xl border border-normal shadow-sm shrink-0">
+        {/* 모바일 뷰 전환 탭 (지도 ↔ 목록) — 태블릿부터는 나란히 표시 */}
+        <div className="flex md:hidden bg-alternative p-1 rounded-xl border border-normal shadow-sm shrink-0">
           <button
             type="button"
             onClick={() => setMobileTab("map")}
@@ -156,7 +158,7 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
             ? undefined
             : { height: `${contentHeight}px`, maxHeight: `${contentHeight}px`, minHeight: `${contentHeight}px` }
         }
-        className="flex flex-col lg:grid lg:grid-cols-12 gap-3 flex-1 min-h-0 mt-2.5 sm:mt-3 w-full"
+        className="flex flex-col md:grid md:grid-cols-12 gap-3 flex-1 min-h-0 mt-2.5 sm:mt-3 w-full"
       >
         <ComplexListSection
           loading={loading}
@@ -170,7 +172,8 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
           selectedComplex={selectedComplex}
           onFocusComplex={(complex) => {
             handleFocusComplex(complex);
-            if (!isDesktop) {
+            // 모바일만 목록에서 지도로 전환한다. 태블릿은 지도가 옆에 있어 전환 불필요.
+            if (isMobile) {
               setMobileTab("map");
             }
           }}
