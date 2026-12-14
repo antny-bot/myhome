@@ -8,6 +8,7 @@ import { DesktopDashboardView } from "./DesktopDashboardView.js";
 import { MobileDashboardView } from "./MobileDashboardView.js";
 import { RegionCollectModal } from "./RegionCollectModal.js";
 import { RegionManagerModal } from "./RegionManagerModal.js";
+import { DASHBOARD_BENTO_SPANS } from "../../lib/dashboardLayout.js";
 import { useDashboardMap } from "./useDashboardMap.js";
 import { useRegionCollector } from "./useRegionCollector.js";
 
@@ -85,19 +86,19 @@ export function DashboardPage({ state, onChanged, onNavigate, isAdmin = false }:
 
   if (!state) {
     return (
-      <BentoGrid stagger={false}>
-        <BentoItem md={6} lg={8} rows={2}>
+      <BentoGrid stagger={false} className="dashboard-bento">
+        <BentoItem md={DASHBOARD_BENTO_SPANS.map.md} lg={DASHBOARD_BENTO_SPANS.map.lg} rows={2}>
           <div className="rounded-2xl border border-normal bg-elevated p-4 h-full">
-            <ChartSkeleton heightClassName="h-[360px] lg:h-[468px]" />
+            <ChartSkeleton heightClassName="h-[288px] lg:h-[388px] xl:h-[468px]" />
           </div>
         </BentoItem>
-        <BentoItem md={6} lg={4} rows={2}>
+        <BentoItem md={DASHBOARD_BENTO_SPANS.stats.md} lg={DASHBOARD_BENTO_SPANS.stats.lg} rows={2}>
           <StatCardSkeleton count={4} className="lg:grid-cols-2 lg:h-full" />
         </BentoItem>
-        <BentoItem md={6} lg={6}>
+        <BentoItem md={DASHBOARD_BENTO_SPANS.recentRuns.md} lg={DASHBOARD_BENTO_SPANS.recentRuns.lg}>
           <CardListSkeleton count={3} />
         </BentoItem>
-        <BentoItem md={6} lg={6}>
+        <BentoItem md={DASHBOARD_BENTO_SPANS.alertHistory.md} lg={DASHBOARD_BENTO_SPANS.alertHistory.lg}>
           <CardListSkeleton count={3} />
         </BentoItem>
       </BentoGrid>

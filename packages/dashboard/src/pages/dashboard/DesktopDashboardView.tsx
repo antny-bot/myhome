@@ -6,6 +6,7 @@ import { classNames } from "../../lib/format.js";
 import { useLocale } from "../../lib/i18n.js";
 import type { DashboardState, RegionSearchResult } from "../../types.js";
 import { BentoGrid, BentoItem } from "../../components/common/BentoGrid.js";
+import { DASHBOARD_BENTO_SPANS } from "../../lib/dashboardLayout.js";
 import { AlertHistorySection } from "./AlertHistorySection.js";
 import { DashboardStatCards } from "./DashboardStatCards.js";
 
@@ -74,8 +75,8 @@ export function DesktopDashboardView({
         </div>
       )}
 
-      <BentoGrid>
-        <BentoItem md={6} lg={8} rows={2} className="min-h-[380px] md:min-h-[440px] lg:min-h-[560px]">
+      <BentoGrid className="dashboard-bento">
+        <BentoItem md={DASHBOARD_BENTO_SPANS.map.md} lg={DASHBOARD_BENTO_SPANS.map.lg} rows={2} className="min-h-[320px] lg:min-h-[420px] xl:min-h-[560px]">
           <div className="relative w-full h-full rounded-2xl overflow-hidden border border-normal shadow-xs bg-alternative">
             {!mapLoaded ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-alternative text-neutral">
@@ -87,7 +88,7 @@ export function DesktopDashboardView({
             )}
 
             {mapLoaded && !mapError && (
-              <div className="absolute top-4 left-4 z-10 w-[240px] md:w-[280px] max-w-[calc(100vw-32px)]">
+              <div className="absolute top-3 left-3 lg:top-4 lg:left-4 z-10 w-[220px] lg:w-[280px] max-w-[calc(100%-24px)]">
                 <RegionSearchInput
                   value={searchRegionName}
                   onChange={setSearchRegionName}
@@ -99,7 +100,7 @@ export function DesktopDashboardView({
             )}
 
             {mapLoaded && !mapError && onOpenRegionManager && (
-              <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+              <div className="absolute top-3 right-3 lg:top-4 lg:right-4 z-10 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={onOpenRegionManager}
@@ -118,11 +119,11 @@ export function DesktopDashboardView({
           </div>
         </BentoItem>
 
-        <BentoItem md={6} lg={4} rows={2}>
+        <BentoItem md={DASHBOARD_BENTO_SPANS.stats.md} lg={DASHBOARD_BENTO_SPANS.stats.lg} rows={2}>
           <DashboardStatCards state={state} stats={stats} onNavigate={onNavigate} isMobile={false} fill />
         </BentoItem>
 
-        <BentoItem md={6} lg={6}>
+        <BentoItem md={DASHBOARD_BENTO_SPANS.recentRuns.md} lg={DASHBOARD_BENTO_SPANS.recentRuns.lg}>
           <RecentRuns
             runs={state.checkRuns ?? []}
             onChanged={onChanged}
@@ -130,7 +131,7 @@ export function DesktopDashboardView({
             onToggle={() => setRecentRunsOpen(!recentRunsOpen)}
           />
         </BentoItem>
-        <BentoItem md={6} lg={6}>
+        <BentoItem md={DASHBOARD_BENTO_SPANS.alertHistory.md} lg={DASHBOARD_BENTO_SPANS.alertHistory.lg}>
           <AlertHistorySection
             notifications={state.notifications ?? []}
             isOpen={alertHistoryOpen}
