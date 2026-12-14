@@ -160,7 +160,7 @@ export function Layout({
             "flex-1 max-w-screen-xl w-full mx-auto transition-all",
             normalizedCurrentView === "map"
               ? "px-2.5 pt-2 pb-16 md:px-6 md:py-5 md:pb-8"
-              : "px-4 py-5 pb-24 md:pb-8 md:px-6"
+              : "px-4 pt-5 pb-24 md:px-4 md:pt-4 md:pb-6 lg:px-6 lg:pt-5 lg:pb-8"
           )}
         >
           <div key={normalizedCurrentView} className="animate-fade-in-up">

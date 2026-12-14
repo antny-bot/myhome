@@ -19,6 +19,7 @@ export function AlertHistorySection({
 
   return (
     <SectionCard
+      compact
       title={t.alertHistory}
       right={
         <button
@@ -31,7 +32,7 @@ export function AlertHistorySection({
       }
     >
       {isOpen ? (
-        <div className="space-y-4 animate-fade-in">
+        <div className="space-y-3 animate-fade-in">
           {notifications.slice(0, 4).map((item) => {
             let statusText: string = t.alertSuccess;
             let statusColor = "bg-primary-50/50 text-primary border border-primary-200/30";
@@ -64,12 +65,12 @@ export function AlertHistorySection({
             );
           })}
           {notifications.length === 0 && (
-            <p className="text-center py-6 text-sm text-neutral">{t.noAlertHistory}</p>
+            <p className="text-center py-4 text-sm text-neutral">{t.noAlertHistory}</p>
           )}
         </div>
       ) : (
         <div
-          className="text-center py-4 text-xs text-neutral cursor-pointer hover:text-strong transition-colors"
+          className="text-center py-3 text-xs text-neutral cursor-pointer hover:text-strong transition-colors"
           onClick={onToggle}
         >
           {t.accordionAlertHistoryCollapsed} (최근 {notifications.length}건)

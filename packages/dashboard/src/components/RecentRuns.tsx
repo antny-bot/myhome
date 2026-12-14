@@ -43,6 +43,7 @@ export function RecentRuns({
   return (
     <>
       <SectionCard
+        compact
         title="최근 체크 결과"
         subtitle="최근 5건의 자동/수동 실행 이력"
         right={
@@ -56,9 +57,9 @@ export function RecentRuns({
         }
       >
         {isOpen ? (
-          <div className="space-y-4 animate-fade-in">
+          <div className="space-y-2.5 animate-fade-in">
             {runs.slice(0, 5).map((run) => (
-              <div key={run.id} className="group flex flex-col gap-2 p-3 rounded-xl border border-normal/40 bg-alternative/40 hover:border-primary/40 transition-all">
+              <div key={run.id} className="group flex flex-col gap-1.5 p-2.5 rounded-xl border border-normal/40 bg-alternative/40 hover:border-primary/40 transition-all">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[14px] font-bold text-strong group-hover:text-primary transition-colors truncate">{run.ruleName}</p>
@@ -119,11 +120,11 @@ export function RecentRuns({
               </div>
             ))}
             {runs.length === 0 && (
-              <p className="text-center py-6 text-sm text-neutral">체크 실행 이력이 없습니다.</p>
+              <p className="text-center py-4 text-sm text-neutral">체크 실행 이력이 없습니다.</p>
             )}
           </div>
         ) : (
-          <div className="text-center py-4 text-xs text-neutral cursor-pointer hover:text-strong transition-colors" onClick={onToggle}>
+          <div className="text-center py-3 text-xs text-neutral cursor-pointer hover:text-strong transition-colors" onClick={onToggle}>
             이력이 접혀 있습니다. 클릭하여 실행 결과를 확인하세요. (최근 {runs.length}건)
           </div>
         )}

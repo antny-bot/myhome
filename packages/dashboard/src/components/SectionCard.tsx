@@ -11,13 +11,16 @@ export function SectionCard({
   subtitle,
   right,
   children,
-  className
+  className,
+  compact = false
 }: {
   title?: React.ReactNode;
   subtitle?: string;
   right?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  /** 태블릿 대시보드처럼 정보 밀도가 필요한 화면용 축소 패딩 */
+  compact?: boolean;
 }) {
   return (
     <section
@@ -27,7 +30,12 @@ export function SectionCard({
       )}
     >
       {(title || right) && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-normal/50 px-4 py-3.5 sm:px-5 gap-2.5">
+        <div
+          className={classNames(
+            "flex flex-col sm:flex-row sm:items-center justify-between border-b border-normal/50 gap-2.5",
+            compact ? "px-4 py-3" : "px-4 py-3.5 sm:px-5"
+          )}
+        >
           <div className="min-w-0">
             {title && <h2 className="text-sm sm:text-base font-bold text-strong leading-tight">{title}</h2>}
             {subtitle && <p className="mt-1 text-xs text-neutral leading-normal">{subtitle}</p>}
@@ -35,7 +43,7 @@ export function SectionCard({
           {right && <div className="w-full sm:w-auto flex justify-start sm:justify-end shrink-0">{right}</div>}
         </div>
       )}
-      <div className="p-4 sm:p-5 flex-1 min-h-0">{children}</div>
+      <div className={classNames("flex-1 min-h-0", compact ? "p-3.5" : "p-4 sm:p-5")}>{children}</div>
     </section>
   );
 }
