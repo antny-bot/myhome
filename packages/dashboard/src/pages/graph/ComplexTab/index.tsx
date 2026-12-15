@@ -40,7 +40,7 @@ export function ComplexTab(props: ComplexTabProps) {
 
   if (!props.initialComplexName && !loading && !detailData) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 bg-elevated border border-normal rounded-xl text-neutral">
+      <div className="flex flex-col items-center justify-center py-12 bg-elevated border border-normal rounded-xl text-neutral">
         <Home size={48} className="mb-3 opacity-30" />
         <p className="text-sm">{t.selectComplex || "상위 필터에서 분석할 단지를 선택해 주세요."}</p>
       </div>
@@ -49,8 +49,8 @@ export function ComplexTab(props: ComplexTabProps) {
 
   if (loading) {
     return (
-      <div className="space-y-4">
-        <StatCardSkeleton count={4} />
+      <div className="space-y-3">
+        <StatCardSkeleton count={4} className="md:grid-cols-4" />
         <BentoGrid stagger={false}>
           <BentoItem md={6} lg={8}>
             <div className="rounded-2xl border border-normal bg-elevated p-4">
@@ -70,7 +70,7 @@ export function ComplexTab(props: ComplexTabProps) {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 bg-elevated border border-normal rounded-xl text-warn">
+      <div className="flex flex-col items-center justify-center py-12 bg-elevated border border-normal rounded-xl text-warn">
         <p className="text-sm font-bold">{error}</p>
       </div>
     );
@@ -79,7 +79,7 @@ export function ComplexTab(props: ComplexTabProps) {
   if (!detailData) return null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* 1. 단지 헤더 카드 (단지 정보, 스펙, 입지 등급 배지, 평수 선택 바) */}
       <ComplexHeaderCard
         complexName={complexName}
@@ -97,7 +97,7 @@ export function ComplexTab(props: ComplexTabProps) {
 
       {/* 경매 진행 물건 배너 (진행 경매가 있을 때만 표시) */}
       {auctions.length > 0 && (
-        <div className="p-3.5 rounded-2xl bg-warn-light border border-warn/30 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-3 rounded-2xl bg-warn-light border border-warn/30 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-warn/15 text-warn flex items-center justify-center shrink-0">
               <Gavel size={16} />
@@ -153,7 +153,7 @@ export function ComplexTab(props: ComplexTabProps) {
           />
         </>
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 bg-elevated border border-normal rounded-xl text-neutral">
+        <div className="flex flex-col items-center justify-center py-12 bg-elevated border border-normal rounded-xl text-neutral">
           <Home size={48} className="mb-3 opacity-30" />
           <p className="text-sm">{t.noData || "선택한 조건의 실거래 데이터가 없습니다."}</p>
         </div>

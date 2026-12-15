@@ -18,6 +18,10 @@ import {
   MAP_CIRCLE_STYLES,
 } from "../../../lib/mapTheme.js";
 import { InfraBuildingSummary } from "./InfraBuildingSummary.js";
+import {
+  COMPLEX_INFRA_MAP_GRID_CLASS,
+  COMPLEX_INFRA_MAP_HEIGHT_CLASS,
+} from "../../../lib/complexAnalysisLayout.js";
 
 interface InfraScoreSectionProps {
   detailData: any;
@@ -119,7 +123,11 @@ export function InfraScoreSection({ detailData, showDetailInfras }: InfraScoreSe
       });
     }
 
+    const handleResize = () => map.relayout();
+    window.addEventListener("resize", handleResize);
+
     return () => {
+      window.removeEventListener("resize", handleResize);
       complexOverlay.setMap(null);
       circle500.setMap(null);
       circle1000.setMap(null);
@@ -176,17 +184,17 @@ export function InfraScoreSection({ detailData, showDetailInfras }: InfraScoreSe
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* 6대 인프라 그리드 (showDetailInfras 시 노출) */}
       {detailData?.infraRating && (
         <div
           className={`grid transition-all duration-300 ease-in-out ${
             showDetailInfras
-              ? "grid-rows-[1fr] opacity-100 p-4 bg-elevated border border-normal rounded-xl"
+              ? "grid-rows-[1fr] opacity-100 p-3 bg-elevated border border-normal rounded-xl"
               : "grid-rows-[0fr] opacity-0 overflow-hidden"
           }`}
         >
-          <div className="min-h-0 space-y-3">
+          <div className="min-h-0 space-y-2.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-neutral">
               <span className="font-medium leading-relaxed">{t.infraRatingSubtitle}</span>
               {detailData.infraRating.isMock && (
@@ -196,7 +204,7 @@ export function InfraScoreSection({ detailData, showDetailInfras }: InfraScoreSe
               )}
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
               {[
                 { code: "SW8", name: t.infraCategorySubway, weight: "1.5 (최상)", color: "emerald", icon: Train },
                 { code: "SC4", name: t.infraCategorySchool, weight: "1.2 (상)", color: "blue", icon: School },
@@ -215,7 +223,7 @@ export function InfraScoreSection({ detailData, showDetailInfras }: InfraScoreSe
                 return (
                   <div
                     key={item.code}
-                    className="bg-normal/20 border border-normal rounded-xl p-4 flex flex-col justify-between gap-4 hover:bg-normal/30 transition duration-150 h-fit"
+                    className="bg-normal/20 border border-normal rounded-xl p-3 flex flex-col justify-between gap-2.5 hover:bg-normal/30 transition duration-150 h-fit"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
@@ -297,6 +305,7 @@ export function InfraScoreSection({ detailData, showDetailInfras }: InfraScoreSe
       {/* 지도 및 입지 분석 섹션 */}
       {detailData?.complexInfo && (
         <SectionCard
+          compact
           title={
             <span className="flex items-center gap-2">
               <Compass size={18} className="text-primary" />
@@ -304,9 +313,9 @@ export function InfraScoreSection({ detailData, showDetailInfras }: InfraScoreSe
             </span>
           }
         >
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <div className={COMPLEX_INFRA_MAP_GRID_CLASS}>
             {/* 좌측: 지도 뷰 (2/3) */}
-            <div className="lg:col-span-2 relative rounded-xl border border-normal overflow-hidden h-[300px] md:h-[380px] lg:h-[420px]">
+            <div className={`md:col-span-2 relative rounded-xl border border-normal overflow-hidden ${COMPLEX_INFRA_MAP_HEIGHT_CLASS}`}>
               <div ref={mapContainerRef} className="w-full h-full" />
               <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1 bg-elevated/90 backdrop-blur-md p-1.5 rounded-lg border border-normal shadow-sm">
                 {infraCategories.map((infra) => {

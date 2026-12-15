@@ -11,7 +11,8 @@ export function StatCard({
   value,
   tone = "default",
   onClick,
-  className
+  className,
+  compact = false
 }: {
   icon: any;
   label: string;
@@ -19,12 +20,16 @@ export function StatCard({
   tone?: "default" | "good" | "warn";
   onClick?: () => void;
   className?: string;
+  /** 정보 밀도가 필요한 화면용 축소 패딩·수치 크기 */
+  compact?: boolean;
 }) {
   return (
     <div
       onClick={onClick}
       className={classNames(
-        "rounded-2xl border border-normal bg-elevated p-3.5 sm:p-4 shadow-xs",
+        compact
+          ? "rounded-2xl border border-normal bg-elevated p-2.5 sm:p-3 shadow-xs"
+          : "rounded-2xl border border-normal bg-elevated p-3.5 sm:p-4 shadow-xs",
         onClick && "cursor-pointer hover:border-primary transition-colors duration-200",
         className
       )}
@@ -42,7 +47,7 @@ export function StatCard({
       </div>
       <div
         title={value}
-        className="stat-card-value mt-1.5 text-2xl font-bold text-strong tabular-nums tracking-tight whitespace-nowrap overflow-hidden text-ellipsis"
+        className={`stat-card-value font-bold text-strong tabular-nums tracking-tight whitespace-nowrap overflow-hidden text-ellipsis ${compact ? "mt-1 text-lg sm:text-xl" : "mt-1.5 text-2xl"}`}
       >
         {value}
       </div>

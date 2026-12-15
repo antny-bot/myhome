@@ -233,9 +233,9 @@ export default function InsightTab({ filter, regionName, geminiConfigured }: Ins
     .join(" · ");
 
   return (
-    <div className="space-y-6 text-strong">
+    <div className="space-y-3 text-strong">
       {/* 1. 상단 히어로 카드: 현재 조회 조건 요약 + 원클릭 Gemini AI 리포트 생성 + 프롬프트 빌더/수동 등록 */}
-      <div className="rounded-2xl border border-normal bg-elevated p-4 md:p-5 shadow-xs flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-normal bg-elevated p-3 md:p-4 shadow-xs flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-3">
         <div className="space-y-1.5 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="w-8 h-8 rounded-xl bg-primary-light text-primary flex items-center justify-center shrink-0">
@@ -306,7 +306,7 @@ export default function InsightTab({ filter, regionName, geminiConfigured }: Ins
                   <div className="border border-normal rounded-2xl overflow-hidden bg-elevated shadow-xs flex flex-col">
                     <div
                       onClick={() => setExpandedInsightId(isExpanded ? null : insight.id)}
-                      className="flex justify-between items-center p-4 hover:bg-alternative/60 cursor-pointer transition-colors"
+                      className="flex justify-between items-center p-3 hover:bg-alternative/60 cursor-pointer transition-colors"
                     >
                       <div className="space-y-1 min-w-0 flex-1 pr-2">
                         <p className="font-semibold text-sm text-strong truncate">{insight.title}</p>
@@ -352,7 +352,7 @@ export default function InsightTab({ filter, regionName, geminiConfigured }: Ins
                     </div>
 
                     {isExpanded && (
-                      <div className="p-4 border-t border-normal bg-alternative/20 text-neutral text-xs leading-relaxed space-y-4 max-h-[420px] overflow-y-auto">
+                      <div className="p-3 border-t border-normal bg-alternative/20 text-neutral text-xs leading-relaxed space-y-4 max-h-[420px] overflow-y-auto">
                         <div className="space-y-1.5">
                           <span className="text-[10px] font-bold text-assistive uppercase block">
                             {t.insightSummaryTitle}
