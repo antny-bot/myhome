@@ -124,7 +124,7 @@ export function DashboardPage({ state, onChanged, onNavigate, isAdmin = false }:
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {isMobile ? <MobileDashboardView {...commonProps} /> : <DesktopDashboardView {...commonProps} />}
 
       <RegionManagerModal

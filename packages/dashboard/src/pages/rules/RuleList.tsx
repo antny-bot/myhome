@@ -80,14 +80,14 @@ export function RuleList({ rules, onChanged, onEdit }: RuleListProps) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {error && (
         <p className="rounded-xl bg-warn-light border border-warn/30 px-4 py-3 text-sm text-warn font-medium">
           {error}
         </p>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
         {visibleItems.map((rule, idx) => {
           const keywordLen = rule.apartmentKeywords?.length ?? 0;
           return (
@@ -95,7 +95,7 @@ export function RuleList({ rules, onChanged, onEdit }: RuleListProps) {
               key={rule.id}
               style={idx < 10 ? ({ "--stagger-idx": idx } as React.CSSProperties) : undefined}
               className={classNames(
-                "rounded-2xl border border-normal bg-elevated p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between gap-4",
+                "rounded-2xl border border-normal bg-elevated p-3 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between gap-2.5",
                 idx < 10 && "animate-stagger-in"
               )}
             >

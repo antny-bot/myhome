@@ -9,11 +9,11 @@ interface PageHeaderProps {
   className?: string;
 }
 
-export function PageHeader({ title, subtitle, icon: Icon, actions, className = "mb-6" }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, icon: Icon, actions, className = "mb-3" }: PageHeaderProps) {
   return (
     <header className={`flex flex-col gap-1 ${className}`}>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-xl md:text-2xl font-black text-strong tracking-tight mt-1 flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg md:text-xl font-black text-strong tracking-tight mt-1 flex items-center gap-2">
           <Icon className="text-primary h-5 w-5 md:h-6 md:w-6 shrink-0" />
           {title}
         </h2>

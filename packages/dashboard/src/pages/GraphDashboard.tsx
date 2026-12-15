@@ -169,7 +169,7 @@ export default function GraphDashboard({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <PageHeader
         title={t.analyticsTitle || "실거래 심층 분석"}
         icon={BarChart3}

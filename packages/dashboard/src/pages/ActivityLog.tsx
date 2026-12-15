@@ -40,7 +40,7 @@ export function ActivityLogPage({ embedded = false }: { embedded?: boolean }) {
   } = useActivityLogs(20);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* 헤더 */}
       {!embedded ? (
         <PageHeader

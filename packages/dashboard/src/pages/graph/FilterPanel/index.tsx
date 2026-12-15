@@ -23,15 +23,16 @@ export function FilterPanel({
   areaUnit,
   onAreaUnitChange,
 }: FilterPanelProps) {
-  const { isMobile } = useBreakpoint();
+  const { isMobile, windowWidth } = useBreakpoint();
+  const isNarrowLayout = windowWidth < 1024;
   const { t, locale } = useLocale();
   const isEn = locale === "en";
-  const [expanded, setExpanded] = useState(!isMobile);
+  const [expanded, setExpanded] = useState(!isNarrowLayout);
   const [optionsModalOpen, setOptionsModalOpen] = useState(false);
 
   useEffect(() => {
-    setExpanded(!isMobile);
-  }, [isMobile]);
+    setExpanded(!isNarrowLayout);
+  }, [isNarrowLayout]);
 
   const state = useFilterPanelState({
     filter,
@@ -116,7 +117,7 @@ export function FilterPanel({
   };
 
   return (
-    <div className="bg-elevated border border-normal rounded-2xl p-3 md:p-4 shadow-xs text-strong space-y-2.5">
+    <div className="bg-elevated border border-normal rounded-2xl p-2.5 shadow-xs text-strong space-y-2.5">
       {/* 헤더 (모바일 접힘 시 요약 바) */}
       <div
         onClick={isMobile ? () => setExpanded((prev) => !prev) : undefined}

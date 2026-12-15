@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Building2,
   Database,
@@ -7,6 +7,8 @@ import {
   RefreshCw,
   Search,
   SlidersHorizontal,
+  ChevronDown,
+  ArrowUp,
   X,
 } from "lucide-react";
 import type { ComplexMetaFilter, RegionMapComplexItem, RegionMapData } from "@myhome/shared";
@@ -29,8 +31,6 @@ interface ComplexListSectionProps {
   hasMoreScroll?: boolean;
   loadMoreScroll?: () => void;
   isFlowLayout?: boolean;
-  /** 태블릿(md~lg) 목록 접힘. 접히면 md 구간에서만 숨기고 lg 이상은 항상 표시. */
-  listCollapsed?: boolean;
   selectedComplex: RegionMapComplexItem | null;
   onFocusComplex: (complex: RegionMapComplexItem) => void;
   onSelectComplex: (complexName: string, lawdCode?: string) => void;
@@ -55,7 +55,15 @@ interface ComplexListSectionProps {
   pageNumbers?: number[];
   handlePageChange?: (newPage: number) => void;
   listContainerRef: React.RefObject<HTMLDivElement | null>;
-  mobileTab: "map" | "list";
+  mobileTab?: "map" | "list";
+  /** 선택 카드 도킹 영역(태블릿·데스크톱). 있으면 컨트롤 아래에 표시. */
+  dockedCard?: React.ReactNode;
+  /** 마커 탭 연동 강조 대상 */
+  highlightedId?: string | null;
+  /** 목록에 보이는 항목 id 집합 변경 통지(마커 디밍용) */
+  onVisibleIdsChange?: (ids: Set<string>) => void;
+  /** 시트 모드: 내부 스크롤 대신 시트 스크롤 사용, 컨트롤 스티키 */
+  sheetMode?: boolean;
   batchLoading: boolean;
   handleRunGeocodeBatch: () => Promise<void>;
   buildingBatchLoading: boolean;
@@ -72,7 +80,6 @@ export function ComplexListSection({
   hasMoreScroll = false,
   loadMoreScroll,
   isFlowLayout = false,
-  listCollapsed = false,
   selectedComplex,
   onFocusComplex,
   onSelectComplex,
@@ -91,7 +98,10 @@ export function ComplexListSection({
   sortBy,
   setSortBy,
   listContainerRef,
-  mobileTab,
+  dockedCard,
+  highlightedId,
+  onVisibleIdsChange,
+  sheetMode = false,
   batchLoading,
   handleRunGeocodeBatch,
   buildingBatchLoading,
@@ -102,6 +112,8 @@ export function ComplexListSection({
   const isEn = locale === "en";
   const dongDrag = useDragScroll();
   const [filterModalOpen, setFilterModalOpen] = useState(false);
+  const [dongExpanded, setDongExpanded] = useState(false);
+  const [selectedVisible, setSelectedVisible] = useState(true);
   const [batchModalOpen, setBatchModalOpen] = useState(false);
 
   const displayComplexes = scrollComplexes ?? paginatedComplexes;
@@ -161,6 +173,45 @@ export function ComplexListSection({
     if (setHasAuctionOnly) setHasAuctionOnly(false);
   };
 
+  const visibleIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const root = listContainerRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let changed = false;
+        for (const e of entries) {
+          const id = (e.target as HTMLElement).dataset.complexId;
+          if (!id) continue;
+          if (e.isIntersecting && !visibleIdsRef.current.has(id)) {
+            visibleIdsRef.current.add(id);
+            changed = true;
+          } else if (!e.isIntersecting && visibleIdsRef.current.has(id)) {
+            visibleIdsRef.current.delete(id);
+            changed = true;
+          }
+          if (selectedComplex && id === selectedComplex.id) {
+            setSelectedVisible(e.isIntersecting);
+          }
+        }
+        if (changed) onVisibleIdsChange?.(new Set(visibleIdsRef.current));
+      },
+      { root: sheetMode ? null : root, rootMargin: "80px" }
+    );
+    root.querySelectorAll("[data-complex-id]").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+    // displayComplexes가 바뀌면 관찰 대상을 다시 잡는다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayComplexes, selectedComplex?.id, sheetMode]);
+
+  const scrollToSelected = () => {
+    const root = listContainerRef.current;
+    if (!root || !selectedComplex) return;
+    root
+      .querySelector(`[data-complex-id="${selectedComplex.id}"]`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   const listItemsNode = loading ? (
     <CardListSkeleton count={5} />
   ) : displayComplexes.length === 0 ? (
@@ -178,6 +229,7 @@ export function ComplexListSection({
         <ComplexListItem
           complex={c}
           isSelected={selectedComplex?.id === c.id}
+          isHighlighted={highlightedId === c.id}
           onFocus={onFocusComplex}
           onSelectComplex={(name, code) => onSelectComplex(name, code || c.lawdCode)}
           onNavigateToRules={onNavigateToRules}
@@ -187,208 +239,208 @@ export function ComplexListSection({
     ))
   );
 
+  const showDongChips = dongExpanded || selectedDong !== "ALL";
+
   return (
-    <div
-      className={`md:col-span-4 lg:col-span-5 xl:col-span-4 flex flex-col w-full min-w-0 ${
-        isFlowLayout ? "gap-3 pb-4" : "h-full min-h-0"
-      } ${
-        listCollapsed
-          ? "hidden lg:flex"
-          : mobileTab === "map"
-            ? "hidden md:flex"
-            : "flex"
-      }`}
-      style={isFlowLayout ? undefined : { height: "100%" }}
-    >
+    <div className={`relative flex flex-col w-full min-w-0 ${isFlowLayout ? "gap-3 pb-4" : "h-full min-h-0"}`}>
       <div
-        className={`bg-elevated border border-normal rounded-2xl p-3 sm:p-3.5 flex flex-col shadow-sm gap-2.5 ${
+        className={`bg-elevated border border-normal rounded-2xl p-2.5 flex flex-col shadow-sm gap-2 ${
           isFlowLayout ? "" : "h-full min-h-0"
         }`}
       >
-        {/* 1. 상단 지역 요약 + 저빈도 배치 수집 트리거 */}
-        {mapData && (
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-normal/60 shrink-0">
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs font-bold text-strong truncate">{mapData.regionName}</span>
-              <span className="text-[11px] text-neutral truncate tabular-nums">
-                {hasActiveMetaFilters || hasAuctionOnly || searchQuery.trim() || selectedDong !== "ALL"
-                  ? (t.filteredComplexesSummary || "필터 조건 만족 {filtered}개 단지 (전체 {total}개 중)")
-                      .replace("{filtered}", String(filteredComplexes.length))
-                      .replace("{total}", String(mapData.totalComplexes))
-                  : `총 ${mapData.totalComplexes.toLocaleString("ko-KR")}개 단지 중 ${mapData.geocodedCount.toLocaleString("ko-KR")}개 위치 표시`}
-              </span>
+        {/* 컴팩트 컨트롤: 검색 한 줄 + 동 토글 + 정렬 + 필터 + 배치 */}
+        <div className={`flex flex-col gap-2 shrink-0 ${sheetMode ? "sticky top-0 z-10 bg-elevated pb-1" : ""}`}>
+          <div className="flex items-center gap-1.5">
+            <div className="relative flex-1 min-w-0">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-assistive" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setDongExpanded(true)}
+                placeholder={t.searchComplexInRegion || "단지명 또는 동 검색..."}
+                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-normal border border-normal text-strong placeholder-neutral/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-assistive hover:text-strong"
+                >
+                  <X size={14} />
+                </button>
+              )}
             </div>
-
-            {hasPendingBatch && (
+            {dongList.length > 0 && (
               <button
                 type="button"
-                onClick={() => setBatchModalOpen(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] text-[11px] font-semibold text-primary bg-primary-light hover:opacity-90 rounded-lg border border-primary/20 transition-opacity shrink-0 cursor-pointer"
-                title={t.batchManageTitle}
+                onClick={() => setDongExpanded((v) => !v)}
+                className={`h-9 inline-flex items-center gap-0.5 px-2 rounded-xl border text-[11px] font-semibold shrink-0 cursor-pointer ${
+                  selectedDong !== "ALL"
+                    ? "bg-primary-light border-primary/30 text-primary"
+                    : "bg-normal border-normal text-strong hover:bg-alternative"
+                }`}
+                aria-expanded={showDongChips}
               >
-                {batchLoading || buildingBatchLoading ? (
-                  <Loader2 size={12} className="animate-spin" />
-                ) : (
-                  <Database size={12} />
-                )}
-                <span>{t.batchManageBtn}</span>
+                <span className="max-w-[64px] truncate">{selectedDong === "ALL" ? "동" : selectedDong}</span>
+                <ChevronDown size={12} className={`transition-transform ${showDongChips ? "rotate-180" : ""}`} />
               </button>
             )}
-          </div>
-        )}
-
-        {/* 2. 검색창 */}
-        <div className="relative shrink-0">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-assistive" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t.searchComplexInRegion || "단지명 또는 동 검색..."}
-            className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-normal border border-normal text-strong placeholder-neutral/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-assistive hover:text-strong"
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
-
-        {/* 3. 법정동 가로 스크롤 칩 */}
-        {dongList.length > 0 && (
-          <div
-            ref={dongDrag.ref}
-            {...dongDrag.events}
-            className={`flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none shrink-0 select-none ${
-              dongDrag.isDragging ? "cursor-grabbing" : "cursor-grab"
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                if (dongDrag.hasDraggedRef.current) return;
-                setSelectedDong("ALL");
-              }}
-              className={`px-2.5 py-1 min-h-[34px] inline-flex items-center rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors select-none cursor-pointer ${
-                selectedDong === "ALL"
-                  ? "bg-primary text-white shadow-xs"
-                  : "bg-alternative text-neutral hover:bg-normal hover:text-strong"
-              }`}
-            >
-              {t.allDongs || "전체 동"}
-            </button>
-            {dongList.map((dong) => (
-              <button
-                key={dong}
-                type="button"
-                onClick={() => {
-                  if (dongDrag.hasDraggedRef.current) return;
-                  setSelectedDong(dong);
-                }}
-                className={`px-2.5 py-1 min-h-[34px] inline-flex items-center rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors select-none cursor-pointer ${
-                  selectedDong === dong
-                    ? "bg-primary text-white shadow-xs"
-                    : "bg-alternative text-neutral hover:bg-normal hover:text-strong"
-                }`}
-              >
-                {dong}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* 4. 컴팩트 컨트롤 바: 단지 수 · 정렬 · 상세 필터 버튼 */}
-        <div className="flex flex-wrap items-center justify-between text-[11px] text-neutral pt-0.5 shrink-0 gap-2">
-          <span className="font-semibold text-strong tabular-nums">
-            {filteredComplexes.length.toLocaleString("ko-KR")}
-            {t.unitComplex || "개 단지"}
-          </span>
-
-          <div className="flex items-center gap-1.5">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="h-8 bg-normal border border-normal rounded-lg px-2 text-[11px] font-medium text-strong outline-none focus:border-primary cursor-pointer"
-            >
-              <option value="txCount">거래건수 많은순</option>
-              <option value="latestDeal">최근 거래일순</option>
-              <option value="priceHigh">최근 거래가 높은순</option>
-              <option value="priceLow">최근 거래가 낮은순</option>
-              <option value="name">단지명 가나다순</option>
-            </select>
-
             <button
               type="button"
               onClick={() => setFilterModalOpen(true)}
-              className={`h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`h-9 inline-flex items-center gap-1 px-2.5 rounded-xl border text-[11px] font-semibold shrink-0 cursor-pointer ${
                 activeFilterCount > 0
                   ? "bg-primary-light border-primary/30 text-primary"
                   : "bg-normal border-normal text-strong hover:bg-alternative"
               }`}
             >
               <SlidersHorizontal size={12} />
-              <span>{t.detailFilterBtn}</span>
+              <span className="hidden sm:inline">{t.detailFilterBtn}</span>
               {activeFilterCount > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full bg-primary text-white text-[10px] font-black tabular-nums">
                   {activeFilterCount}
                 </span>
               )}
             </button>
+            {hasPendingBatch && (
+              <button
+                type="button"
+                onClick={() => setBatchModalOpen(true)}
+                className="h-9 w-9 inline-flex items-center justify-center text-primary bg-primary-light rounded-xl border border-primary/20 shrink-0 cursor-pointer"
+                title={t.batchManageTitle}
+                aria-label={t.batchManageTitle}
+              >
+                {batchLoading || buildingBatchLoading ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <Database size={13} />
+                )}
+              </button>
+            )}
           </div>
-        </div>
 
-        {/* 5. 활성 상세 필터 요약 칩 */}
-        {activeFilterChips.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          {/* 법정동 칩: 기본 접힘, 동 선택/검색 포커스 시 펼침 */}
+          <div
+            className={`grid transition-[grid-template-rows] duration-200 ease-out ${
+              showDongChips && dongList.length > 0 ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+            }`}
+          >
+            <div className="overflow-hidden min-h-0">
+              <div
+                ref={dongDrag.ref}
+                {...dongDrag.events}
+                className={`flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none select-none ${
+                  dongDrag.isDragging ? "cursor-grabbing" : "cursor-grab"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (dongDrag.hasDraggedRef.current) return;
+                    setSelectedDong("ALL");
+                  }}
+                  className={`px-2.5 py-1 min-h-[30px] inline-flex items-center rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                    selectedDong === "ALL"
+                      ? "bg-primary text-white shadow-xs"
+                      : "bg-alternative text-neutral hover:bg-normal hover:text-strong"
+                  }`}
+                >
+                  {t.allDongs || "전체 동"}
+                </button>
+                {dongList.map((dong) => (
+                  <button
+                    key={dong}
+                    type="button"
+                    onClick={() => {
+                      if (dongDrag.hasDraggedRef.current) return;
+                      setSelectedDong(dong);
+                    }}
+                    className={`px-2.5 py-1 min-h-[30px] inline-flex items-center rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                      selectedDong === dong
+                        ? "bg-primary text-white shadow-xs"
+                        : "bg-alternative text-neutral hover:bg-normal hover:text-strong"
+                    }`}
+                  >
+                    {dong}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 개수 요약 + 정렬 + 활성 필터 인라인 */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-neutral">
+            <span className="font-semibold text-strong tabular-nums shrink-0">
+              {filteredComplexes.length.toLocaleString("ko-KR")}
+              {t.unitComplex || "개 단지"}
+              {mapData && filteredComplexes.length !== mapData.totalComplexes && (
+                <span className="text-neutral font-normal">
+                  {" "}/ 전체 {mapData.totalComplexes.toLocaleString("ko-KR")}
+                </span>
+              )}
+            </span>
             {activeFilterChips.map((chip) => (
               <button
                 key={chip.key}
                 type="button"
                 onClick={chip.onClear}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-light text-primary border border-primary/20 text-[11px] font-semibold hover:opacity-80 transition-opacity cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-light text-primary border border-primary/20 text-[11px] font-semibold hover:opacity-80 cursor-pointer"
               >
                 <span>{chip.label}</span>
                 <X size={11} />
               </button>
             ))}
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="ml-auto h-7 bg-normal border border-normal rounded-lg px-1.5 text-[11px] font-medium text-strong outline-none focus:border-primary cursor-pointer shrink-0"
+              aria-label="정렬"
+            >
+              <option value="txCount">거래건수순</option>
+              <option value="latestDeal">최근 거래일순</option>
+              <option value="priceHigh">최근가 높은순</option>
+              <option value="priceLow">최근가 낮은순</option>
+              <option value="name">단지명순</option>
+            </select>
           </div>
-        )}
+        </div>
 
-        {/* 6. 데스크톱/태블릿 내부 스크롤 단지 리스트 + ScrollSentinel */}
-        {!isFlowLayout && (
-          <div ref={listContainerRef} className="flex-1 overflow-y-auto space-y-2 min-h-0 pr-1 scrollbar-thin">
-            {listItemsNode}
-            {!loading && loadMoreScroll && (
-              <ScrollSentinel
-                hasMore={hasMoreScroll}
-                onLoadMore={loadMoreScroll}
-                rootRef={listContainerRef}
-                loadedCount={displayComplexes.length}
-                totalCount={filteredComplexes.length}
-              />
-            )}
-          </div>
-        )}
-      </div>
+        {dockedCard}
 
-      {/* 모바일 플로우 모드: 프레임 없이 화면에 리스트 표시 + ScrollSentinel */}
-      {isFlowLayout && (
-        <div ref={listContainerRef} className="space-y-2">
+        {/* 내부 스크롤 단지 리스트 (시트 모드는 시트 스크롤 사용) */}
+        <div
+          ref={listContainerRef}
+          className={
+            sheetMode
+              ? "space-y-1.5"
+              : "flex-1 overflow-y-auto space-y-1.5 min-h-0 pr-1 scrollbar-thin"
+          }
+        >
           {listItemsNode}
           {!loading && loadMoreScroll && (
             <ScrollSentinel
               hasMore={hasMoreScroll}
               onLoadMore={loadMoreScroll}
+              rootRef={sheetMode ? undefined : listContainerRef}
               loadedCount={displayComplexes.length}
               totalCount={filteredComplexes.length}
             />
           )}
         </div>
-      )}
+
+        {/* 선택 단지가 스크롤 밖에 있을 때 점프 칩 */}
+        {selectedComplex && !selectedVisible && !sheetMode && (
+          <button
+            type="button"
+            onClick={scrollToSelected}
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary text-white text-[11px] font-bold shadow-lg cursor-pointer"
+          >
+            <ArrowUp size={12} />
+            선택한 단지
+          </button>
+        )}
+      </div>
 
       {/* 상세 필터 모달 (PC 중앙 모달 / 모바일 바텀시트) */}
       <ResponsiveModal

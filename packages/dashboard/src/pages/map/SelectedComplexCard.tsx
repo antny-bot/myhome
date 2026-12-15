@@ -10,6 +10,8 @@ export interface SelectedComplexCardProps {
   onSelectComplex: (complexName: string, lawdCode?: string) => void;
   onNavigateToRules?: (initData: { regionName: string; regionCode?: string; apartmentKeywords: string[] }) => void;
   onOpenAuction?: (complex: RegionMapComplexItem) => void;
+  /** docked: 목록 패널 상단 도킹(지도 가림 없음). floating: 지도 하단 플로팅. */
+  variant?: "floating" | "docked";
 }
 
 export function SelectedComplexCard({
@@ -18,11 +20,18 @@ export function SelectedComplexCard({
   onSelectComplex,
   onNavigateToRules,
   onOpenAuction,
+  variant = "floating",
 }: SelectedComplexCardProps) {
   const { t } = useLocale();
 
   return (
-    <div className="absolute bottom-4 inset-x-3 sm:left-auto sm:right-4 sm:w-80 md:w-72 xl:w-96 max-w-[calc(100%-24px)] z-20 bg-elevated/95 backdrop-blur-md rounded-2xl p-4 border border-primary/25 shadow-2xl animate-fade-in-up">
+    <div
+      className={
+        variant === "docked"
+          ? "shrink-0 bg-primary/5 rounded-2xl p-3 border border-primary/25 shadow-sm animate-fade-in-up"
+          : "absolute bottom-4 inset-x-3 sm:left-auto sm:right-4 sm:w-80 md:w-72 xl:w-96 max-w-[calc(100%-24px)] z-20 bg-elevated/95 backdrop-blur-md rounded-2xl p-4 border border-primary/25 shadow-2xl animate-fade-in-up"
+      }
+    >
       <div className="flex items-start justify-between gap-2 mb-2">
         <div>
           <div className="flex items-center gap-1.5 flex-wrap">

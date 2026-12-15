@@ -36,7 +36,6 @@ export function useRegionMapData() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDong, setSelectedDong] = useState<string>("ALL");
   const [sortBy, setSortBy] = useState<SortOption>("txCount");
-  const [mobileTab, setMobileTab] = useState<"map" | "list">("map");
   const [avoidCollision, setAvoidCollision] = useState(true);
 
   const [page, setPage] = useState(1);
@@ -51,51 +50,6 @@ export function useRegionMapData() {
   });
 
   const pageContainerRef = useRef<HTMLDivElement>(null);
-  const topSectionRef = useRef<HTMLDivElement>(null);
-  const [contentHeight, setContentHeight] = useState<number>(540);
-
-  useEffect(() => {
-    const updateHeight = () => {
-      if (!pageContainerRef.current) return;
-      const isMobileLayout = isMobile || window.innerWidth < 768;
-      const viewportHeight = window.visualViewport?.height || window.innerHeight;
-
-      if (isMobileLayout) {
-        const TOP_BAR_H = 56;
-        const BOTTOM_PADDING = 76;
-        const MAIN_PT = 8;
-        const topSectionH = topSectionRef.current ? topSectionRef.current.offsetHeight : 120;
-        const CONTENT_GAP = 10;
-        const available = viewportHeight - TOP_BAR_H - BOTTOM_PADDING - MAIN_PT - topSectionH - CONTENT_GAP;
-        setContentHeight(Math.max(300, Math.floor(available)));
-      } else {
-        const pageRect = pageContainerRef.current.getBoundingClientRect();
-        const pageTop = Math.max(0, pageRect.top);
-        const topSectionH = topSectionRef.current ? topSectionRef.current.offsetHeight : 120;
-        const calculated = viewportHeight - pageTop - topSectionH - 10 - 36;
-        setContentHeight(Math.max(480, Math.floor(calculated)));
-      }
-    };
-
-    updateHeight();
-    window.addEventListener("resize", updateHeight);
-
-    let observer: ResizeObserver | null = null;
-    if (topSectionRef.current && typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(() => {
-        updateHeight();
-      });
-      observer.observe(topSectionRef.current);
-    }
-
-    const timer = setTimeout(updateHeight, 100);
-
-    return () => {
-      window.removeEventListener("resize", updateHeight);
-      if (observer) observer.disconnect();
-      clearTimeout(timer);
-    };
-  }, [selectedLawdCode, regions.length, mobileTab, isMobile]);
 
   useEffect(() => {
     async function initRegions() {
@@ -416,8 +370,6 @@ export function useRegionMapData() {
     dongList,
     sortBy,
     setSortBy,
-    mobileTab,
-    setMobileTab,
     avoidCollision,
     setAvoidCollision,
     page,
@@ -436,8 +388,6 @@ export function useRegionMapData() {
     handlePageChange,
     listContainerRef,
     pageContainerRef,
-    topSectionRef,
-    contentHeight,
     pendingBuildingMetaCount,
     hasAuctionOnly,
     setHasAuctionOnly,
