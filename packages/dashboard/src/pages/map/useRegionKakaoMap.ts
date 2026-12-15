@@ -147,6 +147,8 @@ export function useRegionKakaoMap({
         }
       }
 
+      const dimmed =
+        visibleComplexIds != null && visibleComplexIds.size > 0 && !visibleComplexIds.has(c.id) && !isSelected;
       const theme = getPriceTheme(c.latestPriceEok, quartiles);
 
       if (hasLeaderLine) {
@@ -154,14 +156,14 @@ export function useRegionKakaoMap({
           path: [origPos, displayPos],
           strokeWeight: 1.5,
           strokeColor: isSelected ? "#f59e0b" : theme.hexColor,
-          strokeOpacity: 0.85,
+          strokeOpacity: dimmed ? 0.35 : 0.85,
           strokeStyle: "shortdash",
         });
         polyline.setMap(map);
         newPolylines.push(polyline);
 
         const anchorEl = document.createElement("div");
-        anchorEl.className = `w-2 h-2 rounded-full ${theme.dotClass} border border-white shadow-sm pointer-events-none`;
+        anchorEl.className = `w-2 h-2 rounded-full ${theme.dotClass} border border-white shadow-sm pointer-events-none ${dimmed ? "opacity-40" : ""}`;
         const anchorOverlay = new kakao.maps.CustomOverlay({
           position: origPos,
           content: anchorEl,
@@ -175,9 +177,6 @@ export function useRegionKakaoMap({
 
       const el = document.createElement("div");
       el.className = "select-none pointer-events-auto transition-all duration-150 active:scale-95";
-      const dimmed =
-        visibleComplexIds != null && visibleComplexIds.size > 0 && !visibleComplexIds.has(c.id) && !isSelected;
-      if (dimmed) el.style.opacity = "0.35";
       const overlayZIndex = isSelected ? 50 : isDotOnly ? 5 : hasLeaderLine ? 30 : 20;
       const auctionCount = (c as any).auctionCount ?? 0;
       const badge = auctionCount > 0
@@ -196,6 +195,7 @@ export function useRegionKakaoMap({
           badgeText: badge,
           isSelected,
           isDotOnly: true,
+          isDimmed: dimmed,
           quartiles,
         });
       } else {
@@ -208,6 +208,7 @@ export function useRegionKakaoMap({
           badgeText: badge,
           isSelected,
           hasLeaderLine,
+          isDimmed: dimmed,
           quartiles,
         });
       }

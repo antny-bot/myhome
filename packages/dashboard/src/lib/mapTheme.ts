@@ -80,8 +80,8 @@ export function getPriceTheme(
     if (priceEok >= q3) {
       return {
         tier: "p15",
-        bgClass: "bg-red-500 border-red-400 shadow-red-500/30",
-        dotClass: "bg-red-500",
+        bgClass: "bg-red-600 border-red-300 shadow-red-500/30",
+        dotClass: "bg-red-600",
         textClass: "text-white",
         hexColor: "#ef4444",
         label: `${q3}억↑`,
@@ -90,8 +90,8 @@ export function getPriceTheme(
     if (priceEok >= q2) {
       return {
         tier: "p10",
-        bgClass: "bg-rose-500 border-rose-400 shadow-rose-500/25",
-        dotClass: "bg-rose-500",
+        bgClass: "bg-rose-600 border-rose-300 shadow-rose-500/25",
+        dotClass: "bg-rose-600",
         textClass: "text-white",
         hexColor: "#f43f5e",
         label: `${q2}~${q3}억`,
@@ -100,8 +100,8 @@ export function getPriceTheme(
     if (priceEok >= q1) {
       return {
         tier: "p5",
-        bgClass: "bg-violet-500 border-violet-400 shadow-violet-500/20",
-        dotClass: "bg-violet-500",
+        bgClass: "bg-violet-600 border-violet-300 shadow-violet-500/20",
+        dotClass: "bg-violet-600",
         textClass: "text-white",
         hexColor: "#8b5cf6",
         label: `${q1}~${q2}억`,
@@ -109,8 +109,8 @@ export function getPriceTheme(
     }
     return {
       tier: "p0",
-      bgClass: "bg-indigo-500 border-indigo-400 shadow-indigo-500/20",
-      dotClass: "bg-indigo-500",
+      bgClass: "bg-indigo-600 border-indigo-300 shadow-indigo-500/20",
+      dotClass: "bg-indigo-600",
       textClass: "text-white",
       hexColor: "#6366f1",
       label: `${q1}억↓`,
@@ -121,8 +121,8 @@ export function getPriceTheme(
   if (priceEok >= 15) {
     return {
       tier: "p15",
-      bgClass: "bg-red-500 border-red-400 shadow-red-500/30",
-      dotClass: "bg-red-500",
+      bgClass: "bg-red-600 border-red-300 shadow-red-500/30",
+      dotClass: "bg-red-600",
       textClass: "text-white",
       hexColor: "#ef4444",
       label: "15억↑",
@@ -131,8 +131,8 @@ export function getPriceTheme(
   if (priceEok >= 10) {
     return {
       tier: "p10",
-      bgClass: "bg-rose-500 border-rose-400 shadow-rose-500/25",
-      dotClass: "bg-rose-500",
+      bgClass: "bg-rose-600 border-rose-300 shadow-rose-500/25",
+      dotClass: "bg-rose-600",
       textClass: "text-white",
       hexColor: "#f43f5e",
       label: "10억~15억",
@@ -141,8 +141,8 @@ export function getPriceTheme(
   if (priceEok >= 5) {
     return {
       tier: "p5",
-      bgClass: "bg-violet-500 border-violet-400 shadow-violet-500/20",
-      dotClass: "bg-violet-500",
+      bgClass: "bg-violet-600 border-violet-300 shadow-violet-500/20",
+      dotClass: "bg-violet-600",
       textClass: "text-white",
       hexColor: "#8b5cf6",
       label: "5억~10억",
@@ -150,8 +150,8 @@ export function getPriceTheme(
   }
   return {
     tier: "p0",
-    bgClass: "bg-indigo-500 border-indigo-400 shadow-indigo-500/20",
-    dotClass: "bg-indigo-500",
+    bgClass: "bg-indigo-600 border-indigo-300 shadow-indigo-500/20",
+    dotClass: "bg-indigo-600",
     textClass: "text-white",
     hexColor: "#6366f1",
     label: "5억↓",
@@ -162,10 +162,10 @@ export function getPriceTheme(
  * 기본 범례(Legend) 표시용 가격 티어 목록
  */
 export const MAP_PRICE_TIERS = [
-  { label: "15억↑", hexColor: "#ef4444", dotClass: "bg-red-500" },
-  { label: "10억~15억", hexColor: "#f43f5e", dotClass: "bg-rose-500" },
-  { label: "5억~10억", hexColor: "#8b5cf6", dotClass: "bg-violet-500" },
-  { label: "5억↓", hexColor: "#6366f1", dotClass: "bg-indigo-500" },
+  { label: "15억↑", hexColor: "#ef4444", dotClass: "bg-red-600" },
+  { label: "10억~15억", hexColor: "#f43f5e", dotClass: "bg-rose-600" },
+  { label: "5억~10억", hexColor: "#8b5cf6", dotClass: "bg-violet-600" },
+  { label: "5억↓", hexColor: "#6366f1", dotClass: "bg-indigo-600" },
 ];
 
 /**
@@ -175,10 +175,10 @@ export function getMapPriceTiers(quartiles?: PriceQuartiles | null) {
   if (quartiles && quartiles.count >= 2 && quartiles.q1 < quartiles.q3) {
     const { q1, q2, q3 } = quartiles;
     return [
-      { label: `${q3}억↑`, hexColor: "#ef4444", dotClass: "bg-red-500" },
-      { label: `${q2}~${q3}억`, hexColor: "#f43f5e", dotClass: "bg-rose-500" },
-      { label: `${q1}~${q2}억`, hexColor: "#8b5cf6", dotClass: "bg-violet-500" },
-      { label: `${q1}억↓`, hexColor: "#6366f1", dotClass: "bg-indigo-500" },
+      { label: `${q3}억↑`, hexColor: "#ef4444", dotClass: "bg-red-600" },
+      { label: `${q2}~${q3}억`, hexColor: "#f43f5e", dotClass: "bg-rose-600" },
+      { label: `${q1}~${q2}억`, hexColor: "#8b5cf6", dotClass: "bg-violet-600" },
+      { label: `${q1}억↓`, hexColor: "#6366f1", dotClass: "bg-indigo-600" },
     ];
   }
   return MAP_PRICE_TIERS;
@@ -214,6 +214,8 @@ export interface ComplexMarkerOptions {
   badgeText?: string;
   isSelected?: boolean;
   isDotOnly?: boolean;
+  /** 목록 스크롤 연동 등으로 마커 본체만 옅게. 레이블은 불투명 유지. */
+  isDimmed?: boolean;
   hasLeaderLine?: boolean;
   quartiles?: PriceQuartiles | null;
 }
@@ -230,6 +232,7 @@ export function createComplexMarkerHtml(options: ComplexMarkerOptions): string {
     badgeText,
     isSelected = false,
     isDotOnly = false,
+    isDimmed = false,
     hasLeaderLine = false,
     quartiles,
   } = options;
@@ -240,51 +243,61 @@ export function createComplexMarkerHtml(options: ComplexMarkerOptions): string {
     const dotColor = isSelected ? "bg-amber-400 border-amber-300 ring-2 ring-amber-400" : `${theme.dotClass} border-white`;
     return `
       <div class="relative flex items-center justify-center p-1 group cursor-pointer">
-        <div class="w-3 h-3 rounded-full ${dotColor} border-2 shadow-md hover:scale-125 transition-transform opacity-90 hover:opacity-100"></div>
+        <div class="w-3 h-3 rounded-full ${dotColor} border-2 shadow-md ring-1 ring-white/70 hover:scale-125 transition-transform ${isDimmed && !isSelected ? "opacity-40 saturate-50" : ""}"></div>
         <div class="absolute bottom-full mb-1.5 hidden group-hover:flex flex-col items-center z-[60] whitespace-nowrap pointer-events-none">
-          <div class="px-2.5 py-1 bg-slate-900/95 backdrop-blur-sm text-white text-[10px] font-bold rounded-lg shadow-xl border border-slate-700">
+          <div class="px-2.5 py-1 bg-slate-900 text-white text-[10px] font-bold rounded-lg shadow-xl border border-slate-700">
             ${name} ${priceText ? `(${priceText})` : ""} ${subText ? `· ${subText}` : ""}
           </div>
-          <div class="w-0 h-0 border-l-4 border-l-transparent border-r-4 border-r-transparent border-t-4 border-t-slate-900/95"></div>
+          <div class="w-0 h-0 border-l-4 border-l-transparent border-r-4 border-r-transparent border-t-4 border-t-slate-900"></div>
         </div>
       </div>
     `;
   }
 
-  // 풀 카드 마커
-  let cardClass = `${theme.bgClass} ${theme.textClass} shadow-md hover:scale-105 transition-transform`;
+  // 풀 카드 마커: 배경(본체)과 레이블 레이어를 분리한다.
+  // 디밍 시 배경·화살표만 반투명해지고 텍스트는 불투명 + 그림자로 읽힌다.
+  const dimmed = isDimmed && !isSelected;
+  let surfaceClass = `${theme.bgClass} shadow-md ring-1 ring-white/70`;
+  let textClass = theme.textClass;
   let arrowColor = theme.hexColor;
 
   if (isSelected) {
-    cardClass = "bg-amber-500 border-amber-300 text-slate-950 shadow-xl ring-[3px] ring-white dark:ring-slate-900 scale-108 z-50 font-black";
+    surfaceClass = "bg-amber-500 border-amber-300 shadow-xl ring-[3px] ring-white dark:ring-slate-900";
+    textClass = "text-slate-950 font-black";
     arrowColor = "#f59e0b";
   } else if (hasLeaderLine) {
-    cardClass += " shadow-lg ring-1 ring-white/30";
+    surfaceClass += " shadow-lg";
   }
+
+  const labelStyle = dimmed
+    ? ' style="text-shadow: 0 1px 2px rgba(15,23,42,0.9), 0 0 6px rgba(15,23,42,0.6)"'
+    : "";
 
   return `
     <div class="flex flex-col items-center cursor-pointer select-none">
-      <div class="px-2.5 py-1.5 rounded-xl border text-center flex flex-col items-center shadow-lg ${cardClass}">
-        <span class="text-[10px] font-medium leading-tight max-w-[115px] truncate opacity-95">${name}</span>
-        <div class="flex items-baseline gap-1 mt-0.5">
-          <span class="text-xs font-black tracking-tight">${priceText}</span>
-          ${subText ? `<span class="text-[9px] font-normal opacity-85">(${subText})</span>` : ""}
+      <div class="relative rounded-xl hover:scale-105 transition-transform ${isSelected ? "scale-108 z-50" : ""}">
+        <div aria-hidden="true" class="absolute inset-0 rounded-xl border-2 ${surfaceClass} ${dimmed ? "opacity-45 saturate-[.55]" : ""}"></div>
+        <div class="relative px-2.5 py-1.5 text-center flex flex-col items-center ${textClass}"${labelStyle}>
+          <span class="text-[10px] font-semibold leading-tight max-w-[115px] truncate">${name}</span>
+          <div class="flex items-baseline gap-1 mt-0.5">
+            <span class="text-xs font-black tracking-tight">${priceText}</span>
+            ${subText ? `<span class="text-[9px] font-medium">(${subText})</span>` : ""}
+          </div>
+          ${
+            badgeText
+              ? `<span class="text-[8px] px-1.5 py-0.5 rounded mt-0.5 ${
+                  badgeText.includes("경매") || badgeText.includes("Auction")
+                    ? "bg-rose-600 text-white font-extrabold shadow-sm ring-1 ring-rose-400"
+                    : "bg-black/35 text-white font-bold"
+                }">${badgeText}</span>`
+              : ""
+          }
         </div>
-        ${
-          badgeText
-            ? `<span class="text-[8px] px-1.5 py-0.5 rounded mt-0.5 ${
-                badgeText.includes("경매") || badgeText.includes("Auction")
-                  ? "bg-rose-600 text-white font-extrabold shadow-sm ring-1 ring-rose-400"
-                  : "bg-black/20 text-white/90 font-bold"
-              }">${badgeText}</span>`
-            : ""
-        }
       </div>
-      <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[5px]" style="border-top-color: ${arrowColor}"></div>
+      <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[5px] ${dimmed ? "opacity-45" : ""}" style="border-top-color: ${arrowColor}"></div>
     </div>
   `;
 }
-
 
 /**
  * 지하철역 마커 HTML 문자열 생성

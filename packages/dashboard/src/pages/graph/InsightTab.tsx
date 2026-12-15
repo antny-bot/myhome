@@ -235,7 +235,7 @@ export default function InsightTab({ filter, regionName, geminiConfigured }: Ins
   return (
     <div className="space-y-6 text-strong">
       {/* 1. 상단 히어로 카드: 현재 조회 조건 요약 + 원클릭 Gemini AI 리포트 생성 + 프롬프트 빌더/수동 등록 */}
-      <div className="rounded-2xl border border-normal bg-elevated p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="rounded-2xl border border-normal bg-elevated p-4 md:p-5 shadow-xs flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-3">
         <div className="space-y-1.5 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="w-8 h-8 rounded-xl bg-primary-light text-primary flex items-center justify-center shrink-0">

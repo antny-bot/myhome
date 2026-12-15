@@ -42,9 +42,9 @@ export function OverviewFilterSection({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
+    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
       {/* 1. 다중 지역 선택 드롭다운 */}
-      <div className="flex-1 min-w-0 relative" ref={state.regionDropdownRef}>
+      <div className="flex-[1_1_200px] min-w-0 relative" ref={state.regionDropdownRef}>
         <button
           type="button"
           onClick={() => state.setShowRegionDropdown(!state.showRegionDropdown)}
