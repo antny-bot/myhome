@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { getMapPriceTiers, PriceQuartiles } from "../lib/mapTheme";
 import { useLocale } from "../lib/i18n";
 
@@ -7,6 +7,8 @@ interface MapLegendProps {
   title?: string;
   showSelected?: boolean;
   quartiles?: PriceQuartiles | null;
+  /** true면 색 점만 보이는 미니 형태로 시작하고 탭하면 펼쳐진다. */
+  collapsible?: boolean;
 }
 
 export function MapLegend({
@@ -14,13 +16,32 @@ export function MapLegend({
   title = "범례 (가격대)",
   showSelected = false,
   quartiles,
+  collapsible = false,
 }: MapLegendProps) {
   const { t } = useLocale();
+  const [expanded, setExpanded] = useState(!collapsible);
   const tiers = getMapPriceTiers(quartiles);
   const isQuartileBased = !!(quartiles && quartiles.count >= 2 && quartiles.q1 < quartiles.q3);
 
+  if (collapsible && !expanded) {
+    return (
+      <button
+        type="button"
+        onClick={() => setExpanded(true)}
+        className={`flex items-center gap-1 rounded-full border border-normal bg-elevated/95 backdrop-blur-md px-2 py-1.5 shadow-md select-none pointer-events-auto cursor-pointer ${className}`}
+        title={title}
+        aria-label={title}
+      >
+        {tiers.map((tier) => (
+          <span key={tier.label} className={`w-2.5 h-2.5 rounded-full ${tier.dotClass} shadow-sm`} />
+        ))}
+      </button>
+    );
+  }
+
   return (
     <div
+      onClick={collapsible ? () => setExpanded(false) : undefined}
       className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-normal bg-elevated/95 backdrop-blur-md px-3 py-2 text-[10px] font-bold text-neutral shadow-md max-w-[calc(100%-24px)] md:max-w-md select-none ${className}`}
     >
       <div className="flex items-center gap-1 border-r border-normal pr-2 shrink-0">
