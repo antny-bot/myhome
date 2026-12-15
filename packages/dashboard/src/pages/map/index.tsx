@@ -365,8 +365,9 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
   return (
     <div
       ref={pageContainerRef}
-      className="flex flex-col w-full min-h-0"
-      style={{ height: "calc(100dvh - 132px)", minHeight: 420 }}
+      // 높이는 Layout의 flex 체인(h-dvh → main → 래퍼)에서 받아 하단까지 채운다.
+      // 고정값(132px)을 빼면 태블릿·데스크톱에서 하단 여백이 과하게 남는다.
+      className="flex flex-col w-full flex-1 min-h-0"
     >
       {/* 상단 한 줄 툴바: 제목 + 지역 칩 + 수집 건수 */}
       <div className="flex items-center gap-2 shrink-0 bg-elevated border border-normal rounded-2xl px-2.5 py-2 shadow-sm">

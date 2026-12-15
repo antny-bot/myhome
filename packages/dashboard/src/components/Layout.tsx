@@ -116,7 +116,13 @@ export function Layout({
   );
 
   return (
-    <div className="font-app-ui min-h-dvh bg-normal flex text-strong">
+    <div
+      className={classNames(
+        "font-app-ui min-h-dvh bg-normal flex text-strong",
+        // 지도 화면은 뷰포트 높이를 고정해 본문이 하단까지 차게 한다
+        normalizedCurrentView === "map" && "h-dvh overflow-hidden"
+      )}
+    >
       {/**
        * 전역 레이어 계층 (docs/plans/14_UI_POLISH_AND_CHART_UNIFICATION_PLAN.md)
        * - z-10: 지도/차트 내부 오버레이·컨트롤
@@ -159,11 +165,17 @@ export function Layout({
           className={classNames(
             "flex-1 max-w-screen-xl w-full mx-auto transition-all",
             normalizedCurrentView === "map"
-              ? "px-2 pt-2 pb-16 md:px-3 md:py-3 md:pb-4"
+              ? "flex flex-col min-h-0 px-2 pt-2 pb-16 md:px-3 md:py-3 md:pb-4"
               : "px-3 pt-3 pb-24 md:px-3 md:pt-3 md:pb-4 lg:px-4 lg:pt-4 lg:pb-6"
           )}
         >
-          <div key={normalizedCurrentView} className="animate-fade-in-up">
+          <div
+            key={normalizedCurrentView}
+            className={classNames(
+              "animate-fade-in-up",
+              normalizedCurrentView === "map" && "flex-1 min-h-0 flex flex-col"
+            )}
+          >
             {children}
           </div>
         </main>
