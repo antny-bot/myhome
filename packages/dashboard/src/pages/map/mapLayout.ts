@@ -33,11 +33,17 @@ export function snapListWidth(width: number): number {
 
 export type SheetSnap = "peek" | "half" | "full";
 export const SHEET_PEEK_PX = 96;
+/** 선택 카드가 들어가는 peek 높이. 카드 전체(약 300px)가 잘리지 않게 잡는다. */
+export const SHEET_SELECTED_PEEK_PX = 330;
 export const SHEET_HALF_RATIO = 0.45;
 export const SHEET_FULL_RATIO = 0.88;
 
-export function sheetHeightPx(snap: SheetSnap, containerHeight: number): number {
-  if (snap === "peek") return SHEET_PEEK_PX;
+export function sheetHeightPx(snap: SheetSnap, containerHeight: number, hasSelected = false): number {
+  if (snap === "peek") {
+    if (!hasSelected) return SHEET_PEEK_PX;
+    // 선택 카드가 96px peek에 잘려 스크롤되던 문제 방지: 카드 높이만큼 연다.
+    return Math.round(Math.min(SHEET_SELECTED_PEEK_PX, Math.max(SHEET_PEEK_PX, containerHeight * 0.68)));
+  }
   if (snap === "half") return Math.round(containerHeight * SHEET_HALF_RATIO);
   return Math.round(containerHeight * SHEET_FULL_RATIO);
 }
@@ -53,7 +59,8 @@ export function snapSheet(
   current: SheetSnap,
   heightPx: number,
   containerHeight: number,
-  velocityY: number
+  velocityY: number,
+  hasSelected = false
 ): SheetSnap {
   const idx = SHEET_ORDER.indexOf(current);
   if (velocityY < -0.45) return SHEET_ORDER[Math.min(SHEET_ORDER.length - 1, idx + 1)];
@@ -61,8 +68,8 @@ export function snapSheet(
   let best: SheetSnap = "peek";
   for (const snap of SHEET_ORDER) {
     if (
-      Math.abs(sheetHeightPx(snap, containerHeight) - heightPx) <
-      Math.abs(sheetHeightPx(best, containerHeight) - heightPx)
+      Math.abs(sheetHeightPx(snap, containerHeight, hasSelected) - heightPx) <
+      Math.abs(sheetHeightPx(best, containerHeight, hasSelected) - heightPx)
     ) {
       best = snap;
     }

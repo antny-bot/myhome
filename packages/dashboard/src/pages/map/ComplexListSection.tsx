@@ -60,7 +60,7 @@ interface ComplexListSectionProps {
   dockedCard?: React.ReactNode;
   /** 마커 탭 연동 강조 대상 */
   highlightedId?: string | null;
-  /** 목록에 보이는 항목 id 집합 변경 통지(마커 디밍용) */
+  /** 목록에 보이는 항목 id 집합 변경 통지 */
   onVisibleIdsChange?: (ids: Set<string>) => void;
   /** 시트 모드: 내부 스크롤 대신 시트 스크롤 사용, 컨트롤 스티키 */
   sheetMode?: boolean;
@@ -242,10 +242,14 @@ export function ComplexListSection({
   const showDongChips = dongExpanded || selectedDong !== "ALL";
 
   return (
-    <div className={`relative flex flex-col w-full min-w-0 ${isFlowLayout ? "gap-3 pb-4" : "h-full min-h-0"}`}>
+    <div
+      className={`relative flex flex-col w-full min-w-0 ${
+        isFlowLayout ? "gap-3 pb-4" : sheetMode ? "h-auto" : "h-full min-h-0"
+      }`}
+    >
       <div
         className={`bg-elevated border border-normal rounded-2xl p-2.5 flex flex-col shadow-sm gap-2 ${
-          isFlowLayout ? "" : "h-full min-h-0"
+          isFlowLayout || sheetMode ? "h-auto" : "h-full min-h-0"
         }`}
       >
         {/* 컴팩트 컨트롤: 검색 한 줄 + 동 토글 + 정렬 + 필터 + 배치 */}
@@ -406,7 +410,13 @@ export function ComplexListSection({
           </div>
         </div>
 
-        {dockedCard}
+        {dockedCard &&
+          (sheetMode ? (
+            dockedCard
+          ) : (
+            // 선택 카드가 패널 높이를 다 먹어 리스트가 깔리지 않게 상한 + 자체 스크롤
+            <div className="shrink-0 max-h-[44%] overflow-y-auto scrollbar-thin">{dockedCard}</div>
+          ))}
 
         {/* 내부 스크롤 단지 리스트 (시트 모드는 시트 스크롤 사용) */}
         <div
@@ -414,7 +424,7 @@ export function ComplexListSection({
           className={
             sheetMode
               ? "space-y-1.5"
-              : "flex-1 overflow-y-auto space-y-1.5 min-h-0 pr-1 scrollbar-thin"
+              : "flex-1 overflow-y-auto space-y-1.5 min-h-[140px] pr-1 scrollbar-thin"
           }
         >
           {listItemsNode}

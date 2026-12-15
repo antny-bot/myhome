@@ -12,8 +12,6 @@ interface UseRegionKakaoMapProps {
   selectedComplex: RegionMapComplexItem | null;
   setSelectedComplex: (complex: RegionMapComplexItem | null) => void;
   avoidCollision: boolean;
-  /** 목록에 보이는 단지 id 집합. 비어 있지 않으면 그 외 마커를 옅게 표시. */
-  visibleComplexIds?: Set<string> | null;
   onMarkerSelect?: (complex: RegionMapComplexItem) => void;
   onMapMoveEnd?: (bounds: MapBounds) => void;
   onMapDragStart?: () => void;
@@ -26,7 +24,6 @@ export function useRegionKakaoMap({
   selectedComplex,
   setSelectedComplex,
   avoidCollision,
-  visibleComplexIds,
   onMarkerSelect,
   onMapMoveEnd,
   onMapDragStart,
@@ -147,8 +144,6 @@ export function useRegionKakaoMap({
         }
       }
 
-      const dimmed =
-        visibleComplexIds != null && visibleComplexIds.size > 0 && !visibleComplexIds.has(c.id) && !isSelected;
       const theme = getPriceTheme(c.latestPriceEok, quartiles);
 
       if (hasLeaderLine) {
@@ -156,14 +151,14 @@ export function useRegionKakaoMap({
           path: [origPos, displayPos],
           strokeWeight: 1.5,
           strokeColor: isSelected ? "#f59e0b" : theme.hexColor,
-          strokeOpacity: dimmed ? 0.35 : 0.85,
+          strokeOpacity: 0.85,
           strokeStyle: "shortdash",
         });
         polyline.setMap(map);
         newPolylines.push(polyline);
 
         const anchorEl = document.createElement("div");
-        anchorEl.className = `w-2 h-2 rounded-full ${theme.dotClass} border border-white shadow-sm pointer-events-none ${dimmed ? "opacity-40" : ""}`;
+        anchorEl.className = `w-2 h-2 rounded-full ${theme.dotClass} border border-white shadow-sm pointer-events-none`;
         const anchorOverlay = new kakao.maps.CustomOverlay({
           position: origPos,
           content: anchorEl,
@@ -195,7 +190,6 @@ export function useRegionKakaoMap({
           badgeText: badge,
           isSelected,
           isDotOnly: true,
-          isDimmed: dimmed,
           quartiles,
         });
       } else {
@@ -208,7 +202,6 @@ export function useRegionKakaoMap({
           badgeText: badge,
           isSelected,
           hasLeaderLine,
-          isDimmed: dimmed,
           quartiles,
         });
       }
@@ -367,7 +360,7 @@ export function useRegionKakaoMap({
 
   useEffect(() => {
     initOrRelayoutMap();
-  }, [mapLoaded, mapData, filteredComplexes, quartiles, selectedComplex, avoidCollision, visibleComplexIds]);
+  }, [mapLoaded, mapData, filteredComplexes, quartiles, selectedComplex, avoidCollision]);
 
   useEffect(() => {
     if (!mapContainerRef.current || typeof ResizeObserver === "undefined") return;

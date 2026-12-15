@@ -214,7 +214,7 @@ export interface ComplexMarkerOptions {
   badgeText?: string;
   isSelected?: boolean;
   isDotOnly?: boolean;
-  /** 목록 스크롤 연동 등으로 마커 본체만 옅게. 레이블은 불투명 유지. */
+  /** @deprecated 마커 배경은 모바일·태블릿·데스크톱 모두 불투명하게 통일한다. 호환용으로만 유지. */
   isDimmed?: boolean;
   hasLeaderLine?: boolean;
   quartiles?: PriceQuartiles | null;
@@ -232,7 +232,6 @@ export function createComplexMarkerHtml(options: ComplexMarkerOptions): string {
     badgeText,
     isSelected = false,
     isDotOnly = false,
-    isDimmed = false,
     hasLeaderLine = false,
     quartiles,
   } = options;
@@ -243,7 +242,7 @@ export function createComplexMarkerHtml(options: ComplexMarkerOptions): string {
     const dotColor = isSelected ? "bg-amber-400 border-amber-300 ring-2 ring-amber-400" : `${theme.dotClass} border-white`;
     return `
       <div class="relative flex items-center justify-center p-1 group cursor-pointer">
-        <div class="w-3 h-3 rounded-full ${dotColor} border-2 shadow-md ring-1 ring-white/70 hover:scale-125 transition-transform ${isDimmed && !isSelected ? "opacity-40 saturate-50" : ""}"></div>
+        <div class="w-3 h-3 rounded-full ${dotColor} border-2 shadow-md ring-1 ring-white/70 hover:scale-125 transition-transform"></div>
         <div class="absolute bottom-full mb-1.5 hidden group-hover:flex flex-col items-center z-[60] whitespace-nowrap pointer-events-none">
           <div class="px-2.5 py-1 bg-slate-900 text-white text-[10px] font-bold rounded-lg shadow-xl border border-slate-700">
             ${name} ${priceText ? `(${priceText})` : ""} ${subText ? `· ${subText}` : ""}
@@ -254,9 +253,8 @@ export function createComplexMarkerHtml(options: ComplexMarkerOptions): string {
     `;
   }
 
-  // 풀 카드 마커: 배경(본체)과 레이블 레이어를 분리한다.
-  // 디밍 시 배경·화살표만 반투명해지고 텍스트는 불투명 + 그림자로 읽힌다.
-  const dimmed = isDimmed && !isSelected;
+  // 풀 카드 마커: 가격 구간은 색으로만 구분하고 배경은 항상 불투명하다.
+  // (목록 스크롤 연동 디밍으로 태블릿에서만 반투명해지던 표시를 통일)
   let surfaceClass = `${theme.bgClass} shadow-md ring-1 ring-white/70`;
   let textClass = theme.textClass;
   let arrowColor = theme.hexColor;
@@ -269,15 +267,11 @@ export function createComplexMarkerHtml(options: ComplexMarkerOptions): string {
     surfaceClass += " shadow-lg";
   }
 
-  const labelStyle = dimmed
-    ? ' style="text-shadow: 0 1px 2px rgba(15,23,42,0.9), 0 0 6px rgba(15,23,42,0.6)"'
-    : "";
-
   return `
     <div class="flex flex-col items-center cursor-pointer select-none">
       <div class="relative rounded-xl hover:scale-105 transition-transform ${isSelected ? "scale-108 z-50" : ""}">
-        <div aria-hidden="true" class="absolute inset-0 rounded-xl border-2 ${surfaceClass} ${dimmed ? "opacity-45 saturate-[.55]" : ""}"></div>
-        <div class="relative px-2.5 py-1.5 text-center flex flex-col items-center ${textClass}"${labelStyle}>
+        <div aria-hidden="true" class="absolute inset-0 rounded-xl border-2 ${surfaceClass}"></div>
+        <div class="relative px-2.5 py-1.5 text-center flex flex-col items-center ${textClass}">
           <span class="text-[10px] font-semibold leading-tight max-w-[115px] truncate">${name}</span>
           <div class="flex items-baseline gap-1 mt-0.5">
             <span class="text-xs font-black tracking-tight">${priceText}</span>
@@ -294,7 +288,7 @@ export function createComplexMarkerHtml(options: ComplexMarkerOptions): string {
           }
         </div>
       </div>
-      <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[5px] ${dimmed ? "opacity-45" : ""}" style="border-top-color: ${arrowColor}"></div>
+      <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[5px]" style="border-top-color: ${arrowColor}"></div>
     </div>
   `;
 }

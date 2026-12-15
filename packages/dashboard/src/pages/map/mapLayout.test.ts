@@ -41,6 +41,11 @@ describe("모바일 바텀시트 스냅", () => {
     assert.equal(sheetHeightPx("half", 800), 360);
     assert.equal(sheetHeightPx("full", 800), 704);
   });
+  it("선택 카드가 있으면 peek가 카드 높이만큼 열린다", () => {
+    assert.equal(sheetHeightPx("peek", 800, true), 330);
+    // 낮은 화면에서는 컨테이너의 68%를 넘지 않는다
+    assert.equal(sheetHeightPx("peek", 400, true), 272);
+  });
   it("빠른 플릭은 한 단계 이동한다", () => {
     assert.equal(snapSheet("peek", 120, 800, -0.8), "half");
     assert.equal(snapSheet("half", 400, 800, -0.8), "full");
