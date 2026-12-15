@@ -6,7 +6,7 @@ import { classNames } from "../../lib/format.js";
 import { useLocale } from "../../lib/i18n.js";
 import type { DashboardState, RegionSearchResult } from "../../types.js";
 import { BentoGrid, BentoItem } from "../../components/common/BentoGrid.js";
-import { DASHBOARD_BENTO_SPANS } from "../../lib/dashboardLayout.js";
+import { DASHBOARD_BENTO_SPANS, DASHBOARD_MAP_HEIGHT_CLASS } from "../../lib/dashboardLayout.js";
 import { AlertHistorySection } from "./AlertHistorySection.js";
 import { DashboardStatCards } from "./DashboardStatCards.js";
 
@@ -76,7 +76,7 @@ export function DesktopDashboardView({
       )}
 
       <BentoGrid className="dashboard-bento">
-        <BentoItem md={DASHBOARD_BENTO_SPANS.map.md} lg={DASHBOARD_BENTO_SPANS.map.lg} rows={2} className="min-h-[320px] lg:min-h-[420px] xl:min-h-[560px]">
+        <BentoItem md={DASHBOARD_BENTO_SPANS.map.md} lg={DASHBOARD_BENTO_SPANS.map.lg} rows={2} className={DASHBOARD_MAP_HEIGHT_CLASS}>
           <div className="relative w-full h-full rounded-2xl overflow-hidden border border-normal shadow-xs bg-alternative">
             {!mapLoaded ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-alternative text-neutral">

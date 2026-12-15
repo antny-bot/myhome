@@ -6,6 +6,10 @@
  * 지도 4 + 스탯 2, 최근 체크 3 + 알림 3으로 한 행씩 나눠 쓴다.
  * 데스크톱 본문(>=900px, 12열)은 기존 지도 8 + 스탯 4, 6 + 6 유지.
  */
+/** 지도 카드 최소 높이. span(지도 4+스탯 2 / 8+4)은 유지하고 높이만 키운다. */
+export const DASHBOARD_MAP_HEIGHT_CLASS =
+  "min-h-[400px] lg:min-h-[500px] xl:min-h-[620px]";
+
 export const DASHBOARD_BENTO_SPANS = {
   map: { md: 4, lg: 8 },
   stats: { md: 2, lg: 4 },

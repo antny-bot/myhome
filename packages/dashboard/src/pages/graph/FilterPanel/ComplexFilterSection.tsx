@@ -57,9 +57,9 @@ export function ComplexFilterSection({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
+    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
       {/* 1. 지역 선택 + 단지명 자동완성 */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 min-w-0">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-[1_1_260px] min-w-0">
         <div className="relative min-w-0" ref={state.analysisRegionDropdownRef}>
           <button
             type="button"
