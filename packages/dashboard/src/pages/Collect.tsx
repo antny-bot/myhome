@@ -286,7 +286,7 @@ export function CollectPage({ embedded = false }: { embedded?: boolean }) {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Title Header */}
       {!embedded ? (
         <PageHeader

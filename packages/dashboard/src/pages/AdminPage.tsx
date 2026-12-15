@@ -38,7 +38,7 @@ export function AdminPage({ state, onChanged, initialTab = "collect" }: AdminPag
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <PageHeader
         title="관리자 센터 (Admin Console)"
 

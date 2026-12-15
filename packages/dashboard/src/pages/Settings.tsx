@@ -32,7 +32,7 @@ export function SettingsPage({ state, onChanged, isAdmin = false, userEmail }: S
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Page Header */}
       <PageHeader title={t.navSettings || "환경 설정"} icon={Settings} />
 
