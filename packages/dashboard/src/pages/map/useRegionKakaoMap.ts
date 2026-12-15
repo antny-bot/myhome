@@ -3,6 +3,7 @@ import type { RegionMapComplexItem, RegionMapData } from "@myhome/shared";
 import { createComplexMarkerHtml, getPriceTheme } from "../../lib/mapTheme.js";
 import { useKakaoMap } from "../../useKakaoMap.js";
 import { attachMarkerTap } from "../../lib/mapGesture.js";
+import type { MapBounds } from "./mapLayout.js";
 
 interface UseRegionKakaoMapProps {
   mapData: RegionMapData | null;
@@ -11,8 +12,11 @@ interface UseRegionKakaoMapProps {
   selectedComplex: RegionMapComplexItem | null;
   setSelectedComplex: (complex: RegionMapComplexItem | null) => void;
   avoidCollision: boolean;
-  mobileTab: "map" | "list";
-  contentHeight: number;
+  /** 목록에 보이는 단지 id 집합. 비어 있지 않으면 그 외 마커를 옅게 표시. */
+  visibleComplexIds?: Set<string> | null;
+  onMarkerSelect?: (complex: RegionMapComplexItem) => void;
+  onMapMoveEnd?: (bounds: MapBounds) => void;
+  onMapDragStart?: () => void;
 }
 
 export function useRegionKakaoMap({
@@ -22,8 +26,10 @@ export function useRegionKakaoMap({
   selectedComplex,
   setSelectedComplex,
   avoidCollision,
-  mobileTab,
-  contentHeight,
+  visibleComplexIds,
+  onMarkerSelect,
+  onMapMoveEnd,
+  onMapDragStart,
 }: UseRegionKakaoMapProps) {
   const { loaded: mapLoaded, error: mapError } = useKakaoMap();
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -34,6 +40,8 @@ export function useRegionKakaoMap({
   const prevLawdCodeRef = useRef<string>("");
   // pan/zoom 제스처 직후 마커 click이 발화해 선택 단지로 스냅백하는 것을 막는다.
   const suppressMarkerTapUntilRef = useRef<number>(0);
+  const callbacksRef = useRef({ onMarkerSelect, onMapMoveEnd, onMapDragStart });
+  callbacksRef.current = { onMarkerSelect, onMapMoveEnd, onMapDragStart };
 
   const renderMarkers = () => {
     if (!mapLoaded || !mapRef.current || !mapData) return;
@@ -166,7 +174,10 @@ export function useRegionKakaoMap({
       }
 
       const el = document.createElement("div");
-      el.className = "select-none pointer-events-auto transition-transform duration-150 active:scale-95";
+      el.className = "select-none pointer-events-auto transition-all duration-150 active:scale-95";
+      const dimmed =
+        visibleComplexIds != null && visibleComplexIds.size > 0 && !visibleComplexIds.has(c.id) && !isSelected;
+      if (dimmed) el.style.opacity = "0.35";
       const overlayZIndex = isSelected ? 50 : isDotOnly ? 5 : hasLeaderLine ? 30 : 20;
       const auctionCount = (c as any).auctionCount ?? 0;
       const badge = auctionCount > 0
@@ -206,6 +217,7 @@ export function useRegionKakaoMap({
         () => {
           setSelectedComplex(c);
           map.panTo(origPos);
+          callbacksRef.current.onMarkerSelect?.(c);
         },
         () => Date.now() < suppressMarkerTapUntilRef.current
       );
@@ -306,14 +318,34 @@ export function useRegionKakaoMap({
         suppressMarkerTap();
         renderMarkersRef.current();
       };
+      const notifyMoveEnd = () => {
+        const b = map.getBounds();
+        if (!b) return;
+        const sw = b.getSouthWest();
+        const ne = b.getNorthEast();
+        callbacksRef.current.onMapMoveEnd?.({
+          swLat: sw.getLat(),
+          swLng: sw.getLng(),
+          neLat: ne.getLat(),
+          neLng: ne.getLng(),
+        });
+      };
       const handleDragEnd = () => {
         suppressMarkerTap();
         renderMarkersRef.current();
+        notifyMoveEnd();
+      };
+      const handleDragStart = () => {
+        suppressMarkerTap();
+        callbacksRef.current.onMapDragStart?.();
       };
 
-      kakao.maps.event.addListener(map, "zoom_start", suppressMarkerTap);
-      kakao.maps.event.addListener(map, "zoom_changed", handleZoomChange);
-      kakao.maps.event.addListener(map, "dragstart", suppressMarkerTap);
+      kakao.maps.event.addListener(map, "zoom_start", handleDragStart);
+      kakao.maps.event.addListener(map, "zoom_changed", () => {
+        handleZoomChange();
+        notifyMoveEnd();
+      });
+      kakao.maps.event.addListener(map, "dragstart", handleDragStart);
       kakao.maps.event.addListener(map, "dragend", handleDragEnd);
     }
 
@@ -334,19 +366,7 @@ export function useRegionKakaoMap({
 
   useEffect(() => {
     initOrRelayoutMap();
-  }, [mapLoaded, mapData, filteredComplexes, quartiles, selectedComplex, avoidCollision, mobileTab]);
-
-  useEffect(() => {
-    if (!mapRef.current) return;
-    const raf = requestAnimationFrame(() => {
-      mapRef.current?.relayout();
-      const t = setTimeout(() => {
-        mapRef.current?.relayout();
-      }, 100);
-      return () => clearTimeout(t);
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [contentHeight]);
+  }, [mapLoaded, mapData, filteredComplexes, quartiles, selectedComplex, avoidCollision, visibleComplexIds]);
 
   useEffect(() => {
     if (!mapContainerRef.current || typeof ResizeObserver === "undefined") return;
