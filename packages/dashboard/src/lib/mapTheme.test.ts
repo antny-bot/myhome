@@ -9,28 +9,24 @@ describe("단지 마커 레이블 가독성", () => {
     assert.equal(theme.textClass, "text-white");
   });
 
-  it("디밍 시 배경 레이어만 반투명하고 레이블은 불투명하다", () => {
+  it("디밍 플래그가 있어도 배경·레이블 모두 불투명하다 (모바일·태블릿 통일)", () => {
     const html = createComplexMarkerHtml({
       name: "테스트단지",
       priceEok: 3,
       priceText: "3억",
       isDimmed: true,
     });
-    // 배경 레이어에만 opacity 적용
-    assert.match(html, /aria-hidden="true"[^>]*opacity-45/);
-    // 이름/가격 레이블에 opacity 클래스가 붙지 않는다
-    assert.doesNotMatch(html, /font-semibold[^"]*opacity-/);
-    assert.doesNotMatch(html, /opacity-95|opacity-85/);
-    // 반투명 배경 위에서도 읽히도록 텍스트 그림자 적용
-    assert.match(html, /text-shadow/);
+    assert.doesNotMatch(html, /opacity-/);
+    assert.doesNotMatch(html, /saturate-/);
   });
 
-  it("디밍이 아니면 배경도 불투명하다", () => {
+  it("저가 티어도 배경이 불투명하다", () => {
     const html = createComplexMarkerHtml({ name: "테스트단지", priceEok: 3, priceText: "3억" });
-    assert.doesNotMatch(html, /opacity-45/);
+    assert.doesNotMatch(html, /opacity-/);
+    assert.match(html, /bg-indigo-600/);
   });
 
-  it("도트 마커 디밍 시 도트만 옅어지고 툴팁 레이블은 불투명하다", () => {
+  it("도트 마커도 디밍 플래그와 무관하게 불투명하다", () => {
     const html = createComplexMarkerHtml({
       name: "테스트단지",
       priceEok: 3,
@@ -38,7 +34,7 @@ describe("단지 마커 레이블 가독성", () => {
       isDotOnly: true,
       isDimmed: true,
     });
-    assert.match(html, /rounded-full[^"]*opacity-40/);
+    assert.doesNotMatch(html, /opacity-/);
     assert.match(html, /bg-slate-900 text-white/);
   });
 });

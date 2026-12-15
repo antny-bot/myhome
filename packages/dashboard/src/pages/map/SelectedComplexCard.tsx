@@ -28,7 +28,7 @@ export function SelectedComplexCard({
     <div
       className={
         variant === "docked"
-          ? "shrink-0 bg-primary/5 rounded-2xl p-3 border border-primary/25 shadow-sm animate-fade-in-up"
+          ? "shrink-0 bg-primary/5 rounded-2xl p-2.5 border border-primary/25 shadow-sm animate-fade-in-up"
           : "absolute bottom-4 inset-x-3 sm:left-auto sm:right-4 sm:w-80 md:w-72 xl:w-96 max-w-[calc(100%-24px)] z-20 bg-elevated/95 backdrop-blur-md rounded-2xl p-4 border border-primary/25 shadow-2xl animate-fade-in-up"
       }
     >
@@ -73,7 +73,7 @@ export function SelectedComplexCard({
       />
 
       {/* 가격 및 거래 정보 그리드 */}
-      <div className="grid grid-cols-3 gap-2 py-2.5 my-2 border-y border-normal text-center">
+      <div className="grid grid-cols-3 gap-2 py-2 my-1.5 border-y border-normal text-center">
         <div className="flex flex-col">
           <span className="text-[10px] text-assistive">{t.latestDealPrice || "최근 거래"}</span>
           <span className="text-xs font-black text-primary tabular-nums">

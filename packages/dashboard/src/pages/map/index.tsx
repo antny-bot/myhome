@@ -140,7 +140,8 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>("half");
   const [sheetDragHeight, setSheetDragHeight] = useState<number | null>(null);
   const sheetDragRef = useRef<{ startY: number; startHeight: number; lastY: number; lastT: number; velocity: number } | null>(null);
-  const sheetHeight = sheetDragHeight ?? sheetHeightPx(sheetSnap, bodySize.height || 600);
+  const sheetHeight =
+    sheetDragHeight ?? sheetHeightPx(sheetSnap, bodySize.height || 600, Boolean(selectedComplex));
 
   const handleSheetPointerDown = (e: React.PointerEvent) => {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -167,13 +168,14 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
     const drag = sheetDragRef.current;
     if (!drag) return;
     sheetDragRef.current = null;
-    setSheetSnap((cur) => snapSheet(cur, sheetHeight, bodySize.height || 600, drag.velocity));
+    setSheetSnap((cur) =>
+      snapSheet(cur, sheetHeight, bodySize.height || 600, drag.velocity, Boolean(selectedComplex))
+    );
     setSheetDragHeight(null);
   };
 
   // --- 지도-리스트 연동 상태 ---
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
-  const [visibleComplexIds, setVisibleComplexIds] = useState<Set<string> | null>(null);
   const [pendingBounds, setPendingBounds] = useState<MapBounds | null>(null);
   const [appliedBounds, setAppliedBounds] = useState<MapBounds | null>(null);
   const userMovedMapRef = useRef(false);
@@ -230,7 +232,6 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
     selectedComplex,
     setSelectedComplex,
     avoidCollision,
-    visibleComplexIds: mode === "sheet" && sheetSnap === "peek" ? null : visibleComplexIds,
     onMarkerSelect: handleMarkerSelect,
     onMapDragStart: () => {
       userMovedMapRef.current = true;
@@ -276,7 +277,7 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
       loadMoreScroll={loadMoreScroll}
       sheetMode={mode === "sheet"}
       dockedCard={
-        mode !== "sheet" && selectedComplex ? (
+        selectedComplex ? (
           <SelectedComplexCard
             variant="docked"
             complex={selectedComplex}
@@ -288,7 +289,6 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
         ) : undefined
       }
       highlightedId={highlightedId}
-      onVisibleIdsChange={setVisibleComplexIds}
       selectedComplex={selectedComplex}
       onFocusComplex={handleFocusFromList}
       onSelectComplex={onSelectComplex}
@@ -480,7 +480,7 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
               </div>
 
               {sheetSnap === "peek" && selectedComplex ? (
-                <div className="px-2.5 pb-2.5 overflow-y-auto">
+                <div className="px-2.5 pb-2.5 shrink-0">
                   <SelectedComplexCard
                     variant="docked"
                     complex={selectedComplex}
@@ -490,7 +490,7 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
                     onOpenAuction={(c) => setAuctionModalComplex(c)}
                   />
                 </div>
-              ) : (
+              ) : sheetSnap === "peek" ? null : (
                 <div className="flex-1 min-h-0 overflow-y-auto px-2 pb-3">{listSection}</div>
               )}
             </div>
