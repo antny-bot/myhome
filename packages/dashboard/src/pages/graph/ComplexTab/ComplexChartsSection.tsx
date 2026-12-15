@@ -13,6 +13,11 @@ import {
 } from "../../../components/charts/index.js";
 import { useLocale } from "../../../lib/i18n.js";
 import type { AuctionWithMatch } from "@myhome/shared";
+import {
+  COMPLEX_CHART_SPANS,
+  COMPLEX_FLOOR_CHART_HEIGHT_CLASS,
+} from "../../../lib/complexAnalysisLayout.js";
+import { STAT_CARD_ROW_CLASS } from "../../../lib/statGridLayout.js";
 
 interface ComplexChartsSectionProps {
   kpiData: any;
@@ -135,19 +140,18 @@ export function ComplexChartsSection({
   ];
 
   return (
-    <BentoGrid>
-      {/* 1. 월별 거래 트렌드 시계열 */}
-      <BentoItem md={6} lg={hasFloor ? 8 : 12}>
-        <div className="flex flex-col gap-4">
-          {/* 요약 통계 카드 그리드 */}
-          {kpiData && (
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+    <div className="space-y-3">
+      {/* 요약 통계 카드: 차트 열 안 2x2 적층 대신 전폭 한 행 */}
+      {kpiData && (
+        <div className={STAT_CARD_ROW_CLASS}>
               <StatCard
+                compact
                 icon={DollarSign}
                 label={kpiData.latestMonth ? `${t.recentAvgPrice} (${kpiData.latestMonth})` : t.recentAvgPrice}
                 value={`${kpiData.latestAvg.toFixed(2)}${t.eokUnit}`}
               />
               <StatCard
+                compact
                 icon={ArrowUpDown}
                 label={kpiData.yoyMonthStr ? `${t.yoyChange} (${kpiData.yoyMonthStr})` : t.yoyChange}
                 value={
@@ -166,18 +170,23 @@ export function ComplexChartsSection({
                 }
               />
               <StatCard
+                compact
                 icon={Layers}
                 label={t.pastYearVolume}
                 value={`${kpiData.pastYearVolume}${t.countUnit}`}
               />
               <StatCard
+                compact
                 icon={TrendingUp}
                 label={kpiData.maxMonth ? `${t.allTimeHigh} (${kpiData.maxMonth})` : t.allTimeHigh}
                 value={`${(kpiData.maxPrice || 0).toFixed(2)}${t.eokUnit}`}
               />
-            </div>
-          )}
+        </div>
+      )}
 
+      <BentoGrid>
+        {/* 1. 월별 거래 트렌드 시계열 */}
+        <BentoItem md={COMPLEX_CHART_SPANS.trend.md} lg={hasFloor ? COMPLEX_CHART_SPANS.trend.lg : 12}>
           <ChartFrame
             title={
               <span className="flex items-center gap-2">
@@ -308,13 +317,13 @@ export function ComplexChartsSection({
               )}
             </ComposedChart>
           </ChartFrame>
-        </div>
-      </BentoItem>
+        </BentoItem>
 
       {/* 2. 층별 거래 분포 차트 */}
       {hasFloor && (
-        <BentoItem md={6} lg={4}>
+        <BentoItem md={COMPLEX_CHART_SPANS.floor.md} lg={COMPLEX_CHART_SPANS.floor.lg}>
           <ChartFrame
+            contentClassName={COMPLEX_FLOOR_CHART_HEIGHT_CLASS}
             title={
               <span className="flex items-center gap-2">
                 <Layers2 size={16} className="text-primary shrink-0" />
@@ -383,7 +392,8 @@ export function ComplexChartsSection({
             </ComposedChart>
           </ChartFrame>
         </BentoItem>
-      )}
-    </BentoGrid>
+        )}
+      </BentoGrid>
+    </div>
   );
 }

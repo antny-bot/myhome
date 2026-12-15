@@ -2,6 +2,7 @@ import React from "react";
 import { ChevronDown, ChevronUp, HelpCircle } from "lucide-react";
 import { useLocale } from "../../../lib/i18n.js";
 import type { ComplexMetaFilter } from "@myhome/shared";
+import { COMPLEX_HEADER_STICKY_CLASS } from "../../../lib/complexAnalysisLayout.js";
 
 interface ComplexHeaderCardProps {
   complexName: string;
@@ -33,12 +34,12 @@ export function ComplexHeaderCard({
   const { t } = useLocale();
 
   return (
-    <div className="bg-elevated border border-normal rounded-xl p-4 md:p-5 shadow-sm space-y-3">
-      <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-3">
+    <div className={`bg-elevated border border-normal rounded-xl p-3 md:p-4 shadow-sm space-y-2 ${COMPLEX_HEADER_STICKY_CLASS}`}>
+      <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-2">
         {/* 좌측: 단지 기본 정보 + 통합 입지 등급 & 점수 */}
-        <div className="space-y-2 min-w-0 flex-1">
+        <div className="space-y-1.5 min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl md:text-2xl font-black text-strong tracking-tight">
+            <h2 className="text-lg md:text-xl font-black text-strong tracking-tight">
               {complexName}
             </h2>
             <span className="text-xs text-neutral font-medium">{t.detailReport}</span>

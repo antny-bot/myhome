@@ -3,9 +3,9 @@ import { Activity, ShieldAlert, RefreshCw, Users, UserCheck, Database } from "lu
 import { useBreakpoint } from "../useBreakpoint";
 import { PageHeader } from "../components/PageHeader";
 import { SectionCard } from "../components/SectionCard";
-import { BentoGrid, BentoItem } from "../components/common";
 import { StatCardSkeleton } from "../components/ui";
 import { useLocale } from "../lib/i18n";
+import { STAT_CARD_ROW_CLASS } from "../lib/statGridLayout";
 import { useActivityLogs } from "../hooks/useActivityLogs";
 import { ActivityLogCharts } from "../components/activity/ActivityLogCharts";
 import { ActivityLogFilterBar } from "../components/activity/ActivityLogFilterBar";
@@ -70,15 +70,9 @@ export function ActivityLogPage({ embedded = false }: { embedded?: boolean }) {
 
       {/* 통계 요약 카드 섹션 */}
       {loadingStats && !stats ? (
-        <BentoGrid stagger>
-          <BentoItem md={3} lg={3}><StatCardSkeleton /></BentoItem>
-          <BentoItem md={3} lg={3}><StatCardSkeleton /></BentoItem>
-          <BentoItem md={3} lg={3}><StatCardSkeleton /></BentoItem>
-          <BentoItem md={3} lg={3}><StatCardSkeleton /></BentoItem>
-        </BentoGrid>
+        <StatCardSkeleton count={4} className="md:grid-cols-4" />
       ) : stats ? (
-        <BentoGrid stagger>
-          <BentoItem md={3} lg={3}>
+        <div className={STAT_CARD_ROW_CLASS}>
             <div className="rounded-xl border border-normal bg-elevated p-4 shadow-sm relative overflow-hidden transition-all hover:shadow-md h-full">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-neutral">일간 활성 사용자 (DAU)</span>
@@ -87,9 +81,6 @@ export function ActivityLogPage({ embedded = false }: { embedded?: boolean }) {
               <div className="mt-2 text-2xl font-black text-strong">{stats.dau}명</div>
               <div className="mt-1 text-[10px] text-assistive">KST 오늘 활동한 고유 사용자</div>
             </div>
-          </BentoItem>
-
-          <BentoItem md={3} lg={3}>
             <div className="rounded-xl border border-normal bg-elevated p-4 shadow-sm relative overflow-hidden transition-all hover:shadow-md h-full">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-neutral">주간 활성 사용자 (WAU)</span>
@@ -98,9 +89,6 @@ export function ActivityLogPage({ embedded = false }: { embedded?: boolean }) {
               <div className="mt-2 text-2xl font-black text-strong">{stats.wau}명</div>
               <div className="mt-1 text-[10px] text-assistive">최근 7일 동안 활동한 고유 사용자</div>
             </div>
-          </BentoItem>
-
-          <BentoItem md={3} lg={3}>
             <div className="rounded-xl border border-normal bg-elevated p-4 shadow-sm relative overflow-hidden transition-all hover:shadow-md h-full">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-neutral">월간 활성 사용자 (MAU)</span>
@@ -109,9 +97,6 @@ export function ActivityLogPage({ embedded = false }: { embedded?: boolean }) {
               <div className="mt-2 text-2xl font-black text-strong">{stats.mau}명</div>
               <div className="mt-1 text-[10px] text-assistive">최근 30일 동안 활동한 고유 사용자</div>
             </div>
-          </BentoItem>
-
-          <BentoItem md={3} lg={3}>
             <div className="rounded-xl border border-normal bg-elevated p-4 shadow-sm relative overflow-hidden transition-all hover:shadow-md h-full">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-neutral">누적 사용자 / 전체 로그</span>
@@ -122,8 +107,7 @@ export function ActivityLogPage({ embedded = false }: { embedded?: boolean }) {
               </div>
               <div className="mt-1 text-[10px] text-assistive">시스템 내 등록된 누적 수치</div>
             </div>
-          </BentoItem>
-        </BentoGrid>
+        </div>
       ) : null}
 
       {/* 통계 차트 그리드 */}

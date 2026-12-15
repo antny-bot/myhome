@@ -40,6 +40,7 @@ export function ComplexRecentTradesTable({
 
   return (
     <SectionCard
+      compact
       title={
         <span className="flex items-center gap-2">
           <Calendar size={18} className="text-primary" />
@@ -50,17 +51,17 @@ export function ComplexRecentTradesTable({
       }
     >
       <div className="overflow-x-auto scrollbar-thin">
-        <table className="w-full min-w-[560px] text-left text-xs">
+        <table className="w-full min-w-[480px] sm:min-w-[560px] text-left text-xs">
           <thead>
             <tr className="border-b border-normal/50 text-neutral font-semibold">
-              <th className="sticky left-0 z-10 bg-elevated py-2.5 px-3 whitespace-nowrap">계약일</th>
-              <th className="py-2.5 px-3 whitespace-nowrap">
+              <th className="sticky left-0 z-10 bg-elevated py-1.5 px-2.5 whitespace-nowrap">계약일</th>
+              <th className="py-1.5 px-2.5 whitespace-nowrap">
                 {areaType === "supply" ? (t.areaLabel || "분양면적") : (t.exclusiveArea || "전용면적")}
               </th>
-              <th className="py-2.5 px-3 whitespace-nowrap">층</th>
-              <th className="py-2.5 px-3 whitespace-nowrap">거래금액</th>
-              <th className="py-2.5 px-3 whitespace-nowrap">동</th>
-              <th className="py-2.5 px-3 whitespace-nowrap">거래구분</th>
+              <th className="py-1.5 px-2.5 whitespace-nowrap">층</th>
+              <th className="py-1.5 px-2.5 whitespace-nowrap">거래금액</th>
+              <th className="hidden sm:table-cell py-1.5 px-2.5 whitespace-nowrap">동</th>
+              <th className="py-1.5 px-2.5 whitespace-nowrap">거래구분</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-normal/30 text-strong font-medium">
@@ -79,22 +80,22 @@ export function ComplexRecentTradesTable({
                     isCancel ? "opacity-40 line-through" : ""
                   }`}
                 >
-                  <td className="sticky left-0 z-10 bg-elevated py-2.5 px-3 whitespace-nowrap text-neutral font-mono text-[11px] tabular-nums">
+                  <td className="sticky left-0 z-10 bg-elevated py-1.5 px-2.5 whitespace-nowrap text-neutral font-mono text-[11px] tabular-nums">
                     {tx.dealDate}
                   </td>
-                  <td className="py-2.5 px-3 whitespace-nowrap tabular-nums">
+                  <td className="py-1.5 px-2.5 whitespace-nowrap tabular-nums">
                     {areaUnit === "pyeong"
                       ? `${pyeong}평 (${Math.round(targetArea)}㎡)`
                       : `${Math.round(targetArea)}㎡`}
                   </td>
-                  <td className="py-2.5 px-3 whitespace-nowrap tabular-nums">{tx.floor}층</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap font-mono font-bold text-primary tabular-nums">
+                  <td className="py-1.5 px-2.5 whitespace-nowrap tabular-nums">{tx.floor}층</td>
+                  <td className="py-1.5 px-2.5 whitespace-nowrap font-mono font-bold text-primary tabular-nums">
                     {tx.priceEok}억
                   </td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-neutral">
+                  <td className="hidden sm:table-cell py-1.5 px-2.5 whitespace-nowrap text-neutral">
                     {tx.aptDong || "-"}
                   </td>
-                  <td className="py-2.5 px-3 whitespace-nowrap">
+                  <td className="py-1.5 px-2.5 whitespace-nowrap">
                     {isCancel ? (
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-warn-light text-warn border border-warn/20">
                         해제 ({tx.cancelDate})

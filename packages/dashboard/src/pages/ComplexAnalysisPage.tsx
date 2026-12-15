@@ -65,19 +65,20 @@ export default function ComplexAnalysisPage({
   };
 
   return (
-    <div className="space-y-5">
-      {onBackToOverview && (
-        <button
-          type="button"
-          onClick={onBackToOverview}
-          className="inline-flex items-center gap-1.5 text-sm text-neutral hover:text-primary transition-colors group cursor-pointer"
-        >
-          <ArrowLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" />
-          <span>종합 현황으로</span>
-        </button>
-      )}
-
-      <PageHeader title={t.analyticsTabComplex || "단지 분석"} icon={Building2} />
+    <div className="space-y-3">
+      <div className="flex items-center gap-3">
+        {onBackToOverview && (
+          <button
+            type="button"
+            onClick={onBackToOverview}
+            className="inline-flex items-center gap-1.5 text-sm text-neutral hover:text-primary transition-colors group cursor-pointer shrink-0"
+          >
+            <ArrowLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" />
+            <span>종합 현황으로</span>
+          </button>
+        )}
+        <PageHeader title={t.analyticsTabComplex || "단지 분석"} icon={Building2} className="mb-0" />
+      </div>
 
       <FilterPanel
         filter={filter}

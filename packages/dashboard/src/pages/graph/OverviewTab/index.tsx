@@ -3,6 +3,7 @@ import { Building2, BarChart3, TrendingUp, Award } from "lucide-react";
 import { BentoGrid, BentoItem } from "../../../components/common/BentoGrid.js";
 import { StatCard } from "../../../components/StatCard.js";
 import { useLocale } from "../../../lib/i18n.js";
+import { STAT_CARD_ROW_CLASS } from "../../../lib/statGridLayout.js";
 import type { OverviewTabProps } from "./types.js";
 import { useOverviewData } from "./useOverviewData.js";
 import { TimeSeriesSection } from "./TimeSeriesSection.js";
@@ -65,38 +66,30 @@ export function OverviewTab(props: OverviewTabProps) {
 
   return (
     <div className="space-y-4">
-      {/* 0. 핵심 요약 KPI 4종 (Bento Grid + Stagger) */}
-      <BentoGrid>
-        <BentoItem md={3} lg={3}>
+      {/* 0. 핵심 요약 KPI 4종: 태블릿부터 한 줄 */}
+      <div className={STAT_CARD_ROW_CLASS}>
           <StatCard
             icon={BarChart3}
             label={t.overviewKpiTotalDeals}
             value={`${kpi.totalDeals.toLocaleString("ko-KR")}${t.unitCount}`}
             tone="good"
           />
-        </BentoItem>
-        <BentoItem md={3} lg={3}>
           <StatCard
             icon={TrendingUp}
             label={t.overviewKpiAvgPrice}
             value={kpi.avgPriceText}
           />
-        </BentoItem>
-        <BentoItem md={3} lg={3}>
           <StatCard
             icon={Award}
             label={t.overviewKpiMaxPrice}
             value={kpi.maxPriceText}
           />
-        </BentoItem>
-        <BentoItem md={3} lg={3}>
           <StatCard
             icon={Building2}
             label={t.overviewKpiComplexCount}
             value={`${kpi.complexCount.toLocaleString("ko-KR")}${t.overviewKpiComplexUnit}`}
           />
-        </BentoItem>
-      </BentoGrid>
+      </div>
 
       {/* 1~3. 차트 & 피벗 & 활발 단지 Bento Grid */}
       <BentoGrid>

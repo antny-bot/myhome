@@ -1,5 +1,6 @@
 import React from "react";
 import { Train } from "lucide-react";
+import { COMPLEX_INFRA_SIDE_HEIGHT_CLASS } from "../../../lib/complexAnalysisLayout.js";
 
 interface InfraBuildingSummaryProps {
   detailData: any;
@@ -8,8 +9,8 @@ interface InfraBuildingSummaryProps {
 
 export function InfraBuildingSummary({ detailData, getTravelTime }: InfraBuildingSummaryProps) {
   return (
-    <div className="flex flex-col justify-between gap-4 h-auto max-h-[320px] lg:max-h-none lg:h-[420px] overflow-y-auto pr-1 scrollbar-thin">
-      <div className="space-y-3">
+    <div className={`flex flex-col justify-between gap-3 h-auto overflow-y-auto pr-1 scrollbar-thin ${COMPLEX_INFRA_SIDE_HEIGHT_CLASS}`}>
+      <div className="space-y-2">
         <h3 className="text-xs font-bold text-strong flex items-center gap-1.5">
           <Train size={15} className="text-primary" />
           <span>인근 역세권 (반경 1km 이내)</span>
@@ -22,7 +23,7 @@ export function InfraBuildingSummary({ detailData, getTravelTime }: InfraBuildin
               return (
                 <div
                   key={idx}
-                  className="p-3 bg-alternative border border-normal rounded-xl space-y-1"
+                  className="p-2.5 bg-alternative border border-normal rounded-xl space-y-0.5"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-strong">{sub.name}</span>
@@ -40,7 +41,7 @@ export function InfraBuildingSummary({ detailData, getTravelTime }: InfraBuildin
             })}
           </div>
         ) : (
-          <div className="py-6 text-center text-xs text-assistive bg-normal/10 border border-normal border-dashed rounded-xl">
+          <div className="py-4 text-center text-xs text-assistive bg-normal/10 border border-normal border-dashed rounded-xl">
             1km 이내에 철도/지하철역이 없습니다.
           </div>
         )}

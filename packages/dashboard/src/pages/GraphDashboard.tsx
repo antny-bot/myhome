@@ -218,7 +218,7 @@ export default function GraphDashboard({
           <>
             {loading ? (
               <div className="space-y-4">
-                <StatCardSkeleton count={4} />
+                <StatCardSkeleton count={4} className="md:grid-cols-4" />
                 <div className="rounded-2xl border border-normal bg-elevated p-4">
                   <ChartSkeleton />
                 </div>
