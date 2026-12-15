@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Bell, CheckCircle2, PauseCircle, Plus, ShieldAlert, ChevronRight, Gauge } from "lucide-react";
 import { PageHeader } from "../../components/PageHeader.js";
 import { StatCard } from "../../components/StatCard.js";
-import { BentoGrid, BentoItem } from "../../components/common/BentoGrid.js";
+import { STAT_CARD_ROW_CLASS } from "../../lib/statGridLayout.js";
 import { TelegramGuideModal } from "../../components/TelegramGuideModal.js";
 import { ResponsiveModal } from "../../components/ui/ResponsiveModal.js";
 import { Button } from "../../components/ui/Button.js";
@@ -60,7 +60,7 @@ export function RulesPage({
     return (
       <div className="space-y-3">
         <PageHeader title={t.rulesTitle} icon={Bell} />
-        <StatCardSkeleton count={4} />
+        <StatCardSkeleton count={4} className="md:grid-cols-4" />
         <CardListSkeleton count={4} />
       </div>
     );
@@ -121,32 +121,25 @@ export function RulesPage({
         </div>
       ) : (
         <>
-          {/* 상단 요약 Bento */}
-          <BentoGrid>
-            <BentoItem md={3} lg={3}>
+          {/* 상단 요약 카드: 태블릿부터 한 줄 4개 */}
+          <div className={STAT_CARD_ROW_CLASS}>
               <StatCard
                 icon={CheckCircle2}
                 label={t.ruleSummaryActive}
                 value={`${activeCount}${t.unitCount}`}
                 tone="good"
               />
-            </BentoItem>
-            <BentoItem md={3} lg={3}>
               <StatCard
                 icon={PauseCircle}
                 label={t.ruleSummaryPaused}
                 value={`${pausedCount}${t.unitCount}`}
               />
-            </BentoItem>
-            <BentoItem md={3} lg={3}>
               <StatCard
                 icon={Gauge}
                 label={t.ruleSummaryQuota}
                 value={isAdmin ? t.ruleSummaryUnlimited : `${rules.length} / 5`}
                 tone={!isAdmin && rules.length >= 5 ? "warn" : "default"}
               />
-            </BentoItem>
-            <BentoItem md={3} lg={3}>
               <StatCard
                 icon={Bell}
                 label={t.ruleSummaryChannel}
@@ -154,8 +147,7 @@ export function RulesPage({
                 tone={state.config.telegramConfigured ? "good" : "warn"}
                 onClick={() => onNavigate?.("settings")}
               />
-            </BentoItem>
-          </BentoGrid>
+          </div>
 
           {/* 목록 헤더 & 상태 필터 */}
           <div className="space-y-4">
