@@ -7,6 +7,7 @@ import {
   MAP_CIRCLE_STYLES,
 } from "../../../lib/mapTheme.js";
 import { MapLegend } from "../../../components/MapLegend.js";
+import { shouldRecreateStationMap } from "./stationMapLayout.js";
 import { SlidersHorizontal } from "lucide-react";
 
 interface StationMapViewProps {
@@ -42,6 +43,16 @@ export function StationMapView({
 
     const center = new kakao.maps.LatLng(searchResult.station.lat, searchResult.station.lng);
 
+    // 재검색으로 컴포넌트가 언마운트됐다 다시 붙으면 기존 지도 객체는
+    // 분리된 컨테이너를 가리켜 빈 화면이 된다. 컨테이너가 다르면 새로 만든다.
+    if (shouldRecreateStationMap(mapRef.current, mapContainerRef.current)) {
+      mapRef.current = null;
+      stationMarkerRef.current = null;
+      circleRef.current = null;
+      overlaysRef.current = [];
+      polylinesRef.current = [];
+    }
+
     if (!mapRef.current) {
       const options = {
         center,
@@ -59,6 +70,13 @@ export function StationMapView({
     }
 
     const map = mapRef.current;
+    // 컨테이너 크기가 확정된 뒤 타일을 다시 맞춘다(레이아웃 전환·재마운트).
+    requestAnimationFrame(() => {
+      try {
+        map.relayout();
+        map.setCenter(center);
+      } catch {}
+    });
 
     // 역 마커
     if (stationMarkerRef.current) stationMarkerRef.current.setMap(null);
@@ -256,6 +274,14 @@ export function StationMapView({
   useEffect(() => {
     renderStationMapMarkers();
   }, [mergedComplexes, avoidCollision]);
+
+  // 언마운트 시 부모가 들고 있는 지도 참조를 비워 다음 마운트에서 새로 만든다.
+  useEffect(() => {
+    return () => {
+      mapRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="relative w-full h-[340px] sm:h-[440px] lg:h-[550px] bg-alternative/30 rounded-xl border border-normal overflow-hidden">

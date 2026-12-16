@@ -9,6 +9,7 @@ import { useNearbyStationData } from "./useNearbyStationData.js";
 import { StationSearchCard } from "./StationSearchCard.js";
 import { StationComplexList } from "./StationComplexList.js";
 import { StationMapView } from "./StationMapView.js";
+import { NEARBY_BENTO_SPANS } from "./stationMapLayout.js";
 
 export function NearbyStationTab({
   onSelectComplex,
@@ -39,12 +40,12 @@ export function NearbyStationTab({
       <StationSearchCard state={state} />
 
       {/* 2. 검색 결과: BentoGrid (단지 목록 + 지도) */}
-      {state.loading ? (
+      {state.loading && !state.searchResult ? (
         <BentoGrid stagger={false}>
-          <BentoItem md={6} lg={4} className="order-2 lg:order-1">
+          <BentoItem md={NEARBY_BENTO_SPANS.list.md} lg={NEARBY_BENTO_SPANS.list.lg} className="order-2 md:order-1">
             <CardListSkeleton count={4} />
           </BentoItem>
-          <BentoItem md={6} lg={8} className="order-1 lg:order-2">
+          <BentoItem md={NEARBY_BENTO_SPANS.map.md} lg={NEARBY_BENTO_SPANS.map.lg} className="order-1 md:order-2">
             <div className="rounded-2xl border border-normal bg-elevated p-4">
               <ChartSkeleton heightClassName="h-[360px] lg:h-[520px]" />
             </div>
@@ -52,7 +53,7 @@ export function NearbyStationTab({
         </BentoGrid>
       ) : state.searchResult ? (
         <BentoGrid>
-          <BentoItem md={6} lg={4} className="order-2 lg:order-1">
+          <BentoItem md={NEARBY_BENTO_SPANS.list.md} lg={NEARBY_BENTO_SPANS.list.lg} className="order-2 md:order-1">
             <StationComplexList
               state={state}
               onSelectComplex={onSelectComplex}
@@ -61,7 +62,7 @@ export function NearbyStationTab({
             />
           </BentoItem>
 
-          <BentoItem md={6} lg={8} className="order-1 lg:order-2">
+          <BentoItem md={NEARBY_BENTO_SPANS.map.md} lg={NEARBY_BENTO_SPANS.map.lg} className="order-1 md:order-2">
             <StationMapView
               searchResult={state.searchResult}
               mergedComplexes={state.mergedComplexes}
