@@ -56,8 +56,6 @@ interface ComplexListSectionProps {
   handlePageChange?: (newPage: number) => void;
   listContainerRef: React.RefObject<HTMLDivElement | null>;
   mobileTab?: "map" | "list";
-  /** 선택 카드 도킹 영역(태블릿·데스크톱). 있으면 컨트롤 아래에 표시. */
-  dockedCard?: React.ReactNode;
   /** 마커 탭 연동 강조 대상 */
   highlightedId?: string | null;
   /** 목록에 보이는 항목 id 집합 변경 통지 */
@@ -98,7 +96,6 @@ export function ComplexListSection({
   sortBy,
   setSortBy,
   listContainerRef,
-  dockedCard,
   highlightedId,
   onVisibleIdsChange,
   sheetMode = false,
@@ -410,13 +407,6 @@ export function ComplexListSection({
           </div>
         </div>
 
-        {dockedCard &&
-          (sheetMode ? (
-            dockedCard
-          ) : (
-            // 선택 카드가 패널 높이를 다 먹어 리스트가 깔리지 않게 상한 + 자체 스크롤
-            <div className="shrink-0 max-h-[44%] overflow-y-auto scrollbar-thin">{dockedCard}</div>
-          ))}
 
         {/* 내부 스크롤 단지 리스트 (시트 모드는 시트 스크롤 사용) */}
         <div

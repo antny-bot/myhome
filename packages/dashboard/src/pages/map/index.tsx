@@ -18,6 +18,7 @@ import {
   isWithinBounds,
   boundsEqual,
   LIST_WIDTH_DEFAULT,
+  detailPanelWidth,
   SHEET_PEEK_PX,
   type MapBounds,
   type SheetSnap,
@@ -135,6 +136,9 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
     }
   }, [mode, persistListWidth]);
   const listOpen = mode === "overlay" ? overlayOpen : mode === "split" ? listWidth > 0 : true;
+  useEffect(() => {
+    if (mode === "overlay" && selectedComplex) setOverlayOpen(false);
+  }, [mode, selectedComplex]);
 
   // --- 바텀시트 (모바일 + 태블릿 세로) ---
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>("half");
@@ -213,16 +217,12 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
       highlightTimerRef.current = setTimeout(() => setHighlightedId(null), 1600);
       if (mode === "sheet") {
         setSheetSnap("peek");
-      } else {
-        if (mode === "overlay") setOverlayOpen(true);
-        if (mode === "split" && listWidth === 0) {
-          setListWidth(LIST_WIDTH_DEFAULT);
-          persistListWidth(LIST_WIDTH_DEFAULT);
-        }
+      } else if (listOpen) {
+        // 상세는 우측 패널에 따로 뜨므로 목록을 강제로 열지 않는다.
         scrollListToComplex(complex);
       }
     },
-    [mode, listWidth, persistListWidth, scrollListToComplex]
+    [mode, listOpen, scrollListToComplex]
   );
 
   const kakaoMapState = useRegionKakaoMap({
@@ -276,18 +276,6 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
       hasMoreScroll={hasMoreScroll}
       loadMoreScroll={loadMoreScroll}
       sheetMode={mode === "sheet"}
-      dockedCard={
-        selectedComplex ? (
-          <SelectedComplexCard
-            variant="docked"
-            complex={selectedComplex}
-            onClose={() => setSelectedComplex(null)}
-            onSelectComplex={onSelectComplex}
-            onNavigateToRules={onNavigateToRules}
-            onOpenAuction={(c) => setAuctionModalComplex(c)}
-          />
-        ) : undefined
-      }
       highlightedId={highlightedId}
       selectedComplex={selectedComplex}
       onFocusComplex={handleFocusFromList}
@@ -314,6 +302,24 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
       handleRunBuildingMetaBatch={handleRunBuildingMetaBatch}
     />
   );
+
+  // 선택 단지 상세: 목록 안에 도킹하지 않고 우측 패널로 분리한다.
+  const detailPanel = selectedComplex ? (
+    <div
+      className="h-full overflow-y-auto scrollbar-thin"
+      style={{ width: detailPanelWidth(mode) }}
+      aria-label="선택 단지 상세"
+    >
+      <SelectedComplexCard
+        variant="panel"
+        complex={selectedComplex}
+        onClose={() => setSelectedComplex(null)}
+        onSelectComplex={onSelectComplex}
+        onNavigateToRules={onNavigateToRules}
+        onOpenAuction={(c) => setAuctionModalComplex(c)}
+      />
+    </div>
+  ) : null;
 
   const boundsChip =
     pendingBounds && !boundsEqual(pendingBounds, appliedBounds) ? (
@@ -404,7 +410,7 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
         {mode === "split" && (
           <div className="absolute inset-0 flex">
             {listWidth > 0 && (
-              <div className="shrink-0 h-full min-h-0" style={{ width: listWidth }}>
+              <div className="shrink-0 h-full min-h-0" style={{ width: selectedComplex ? Math.min(listWidth, 320) : listWidth }}>
                 {listSection}
               </div>
             )}
@@ -424,6 +430,7 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
               <span className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 rounded-full bg-slate-300/70 dark:bg-slate-600/70 hover:bg-primary/60" />
             </div>
             <div className="relative flex-1 min-w-0 h-full">{mapView}</div>
+            {detailPanel && <div className="shrink-0 h-full min-h-0 pl-2">{detailPanel}</div>}
           </div>
         )}
 
@@ -437,6 +444,11 @@ export function RegionMapPage({ onSelectComplex, onNavigateToRules }: RegionMapP
             >
               {listSection}
             </div>
+            {detailPanel && (
+              <div className="absolute z-30 right-2 top-2 bottom-2 max-w-[calc(100%-16px)]">
+                {detailPanel}
+              </div>
+            )}
           </>
         )}
 
