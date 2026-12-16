@@ -8,19 +8,31 @@ import {
 } from "../../../lib/mapTheme.js";
 import { MapLegend } from "../../../components/MapLegend.js";
 import { shouldRecreateStationMap } from "./stationMapLayout.js";
-import { SlidersHorizontal } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, SlidersHorizontal } from "lucide-react";
+import type { MergedStationComplex } from "./types.js";
 
 interface StationMapViewProps {
   searchResult: any;
-  mergedComplexes: any[];
-  onSelectComplex: (complexName: string, lawdCode?: string) => void;
+  mergedComplexes: MergedStationComplex[];
+  /** 마커 클릭: 우측 상세 패널(모바일 시트 peek)을 연다. */
+  onSelectStationComplex: (complex: MergedStationComplex) => void;
+  selectedName?: string | null;
+  /** 목록 패널 토글 버튼을 지도 위에 올린다 (단지 지도 패턴). */
+  listOpen?: boolean;
+  onToggleList?: () => void;
+  /** 바텀시트 높이만큼 범례를 올린다. */
+  legendBottomOffset?: number;
   mapRef?: React.MutableRefObject<any>;
 }
 
 export function StationMapView({
   searchResult,
   mergedComplexes,
-  onSelectComplex,
+  onSelectStationComplex,
+  selectedName,
+  listOpen = true,
+  onToggleList,
+  legendBottomOffset = 12,
   mapRef: externalMapRef,
 }: StationMapViewProps) {
   const { loaded: mapLoaded } = useKakaoMap();
@@ -240,6 +252,7 @@ export function StationMapView({
           priceText: c.distanceM !== null && c.distanceM !== undefined ? `${c.distanceM}m` : undefined,
           badgeText: c.hasDbData ? undefined : "실시간",
           isDotOnly: true,
+          isSelected: selectedName === c.name,
         });
       } else {
         el.className += " relative -translate-y-[100%]";
@@ -249,11 +262,12 @@ export function StationMapView({
           priceText: c.distanceM !== null && c.distanceM !== undefined ? `${c.distanceM}m` : "-",
           badgeText: c.hasDbData ? undefined : "실시간",
           hasLeaderLine,
+          isSelected: selectedName === c.name,
         });
       }
 
       el.addEventListener("click", () => {
-        onSelectComplex(c.name, c.lawdCode);
+        onSelectStationComplex(c);
       });
 
       const overlay = new kakao.maps.CustomOverlay({
@@ -273,7 +287,8 @@ export function StationMapView({
 
   useEffect(() => {
     renderStationMapMarkers();
-  }, [mergedComplexes, avoidCollision]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mergedComplexes, avoidCollision, selectedName]);
 
   // 언마운트 시 부모가 들고 있는 지도 참조를 비워 다음 마운트에서 새로 만든다.
   useEffect(() => {
@@ -284,8 +299,24 @@ export function StationMapView({
   }, []);
 
   return (
-    <div className="relative w-full h-[340px] sm:h-[440px] lg:h-[550px] bg-alternative/30 rounded-xl border border-normal overflow-hidden">
-      <div ref={mapContainerRef} className="w-full h-full" />
+    <div className="absolute inset-0 bg-alternative/30 rounded-2xl border border-normal overflow-hidden">
+      <div ref={mapContainerRef} className="absolute inset-0 touch-none" />
+
+      {/* 목록 펼치기/접기 버튼: 지도 위에 올린다 (단지 지도 패턴) */}
+      {onToggleList && (
+        <div className="absolute top-3 left-3 z-10">
+          <button
+            type="button"
+            onClick={onToggleList}
+            className="px-2.5 py-1.5 rounded-xl border text-xs font-bold shadow-md backdrop-blur-md flex items-center gap-1.5 shrink-0 bg-white/90 dark:bg-slate-900/90 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 cursor-pointer whitespace-nowrap"
+            title={listOpen ? t.collapseList : t.expandList}
+            aria-label={listOpen ? t.collapseList : t.expandList}
+          >
+            {listOpen ? <PanelLeftClose size={13} /> : <PanelLeftOpen size={13} />}
+            <span className="hidden sm:inline">{listOpen ? t.collapseList : t.expandList}</span>
+          </button>
+        </div>
+      )}
 
       {/* 충돌 방지 토글 버튼 */}
       <div className="absolute top-3 right-3 z-10">
@@ -304,7 +335,7 @@ export function StationMapView({
         </button>
       </div>
 
-      <div className="absolute bottom-3 left-3 z-10">
+      <div className="absolute left-3 z-10" style={{ bottom: legendBottomOffset }}>
         <MapLegend />
       </div>
     </div>

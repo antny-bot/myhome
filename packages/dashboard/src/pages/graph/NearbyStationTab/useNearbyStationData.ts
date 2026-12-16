@@ -15,6 +15,7 @@ import {
 import type {
   NearbyComplex,
   LiveNearbyComplex,
+  MergedStationComplex,
   FetchResult,
 } from "./types.js";
 
@@ -126,23 +127,12 @@ export function useNearbyStationData() {
   const mergedComplexes = useMemo(() => {
     if (!searchResult) return [];
 
-    const dbMap = new Map<
-      string,
-      {
-        name: string;
-        distanceM: number | null;
-        dongName: string | null;
-        jibun: string | null;
-        lat: number | null;
-        lng: number | null;
-        regionName: string;
-        hasDbData: boolean;
-      }
-    >();
+    const dbMap = new Map<string, MergedStationComplex>();
 
     searchResult.complexes.forEach((c) => {
       dbMap.set(c.name, {
         name: c.name,
+        lawdCode: c.lawdCode,
         distanceM: c.distanceM,
         dongName: c.dongName,
         jibun: c.jibun,
@@ -157,6 +147,7 @@ export function useNearbyStationData() {
       if (!dbMap.has(c.name)) {
         dbMap.set(c.name, {
           name: c.name,
+          lawdCode: c.lawdCode,
           distanceM: c.distanceM,
           dongName: c.dongName,
           jibun: c.jibun,
@@ -172,6 +163,9 @@ export function useNearbyStationData() {
         }
         if (!existing.regionName && c.regionName) {
           existing.regionName = c.regionName;
+        }
+        if (!existing.lawdCode && c.lawdCode) {
+          existing.lawdCode = c.lawdCode;
         }
       }
     });

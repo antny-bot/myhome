@@ -6,18 +6,18 @@ import {
   ArrowRight,
   Download,
   Loader2,
-  CheckCircle2,
-  ChevronRight,
-  AlertTriangle,
-  X,
 } from "lucide-react";
 import { useLocale } from "../../../lib/i18n.js";
 import { useInfiniteSlice } from "../../../hooks/useInfiniteSlice.js";
 import { ScrollSentinel } from "../../../components/common/ScrollSentinel.js";
 import type { NearbyStationDataState } from "./useNearbyStationData.js";
+import type { MergedStationComplex } from "./types.js";
 
 interface StationComplexListProps {
   state: NearbyStationDataState;
+  /** 목록 항목 클릭: 우측 상세 패널(모바일 시트 peek)을 연다. */
+  onSelectStationComplex: (complex: MergedStationComplex) => void;
+  selectedName?: string | null;
   onSelectComplex: (complexName: string, lawdCode?: string) => void;
   onNavigateToRules?: (initData: {
     regionName: string;
@@ -29,15 +29,16 @@ interface StationComplexListProps {
 
 export function StationComplexList({
   state,
+  onSelectStationComplex,
+  selectedName,
   onSelectComplex,
   onNavigateToRules,
   onPanTo,
 }: StationComplexListProps) {
   const { t } = useLocale();
-  const [selectedLiveComplex, setSelectedLiveComplex] = React.useState<any>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const { mergedComplexes, searchResult, fetchingComplex, fetchResult, fetchError } = state;
+  const { mergedComplexes, searchResult, fetchingComplex } = state;
   const { visibleItems, hasMore, loadMore, totalCount } = useInfiniteSlice(mergedComplexes, {
     initialCount: 20,
     step: 20,
@@ -45,7 +46,7 @@ export function StationComplexList({
   });
 
   return (
-    <div className="bg-elevated border border-normal rounded-xl flex flex-col h-[440px] lg:h-[550px]">
+    <div className="bg-elevated border border-normal rounded-2xl shadow-xl flex flex-col h-full min-h-0 overflow-hidden">
       {/* 타이틀 헤더 */}
       <div className="flex items-center justify-between border-b border-normal px-4 py-3 shrink-0 select-none">
         <span className="text-xs font-black text-strong flex items-center gap-1.5">
@@ -91,11 +92,16 @@ export function StationComplexList({
                 <div
                   key={idx}
                   onClick={() => {
+                    onSelectStationComplex(c);
                     if (c.lat && c.lng && onPanTo) {
                       onPanTo(c.lat, c.lng);
                     }
                   }}
-                  className="group p-2.5 rounded-xl border border-normal bg-elevated/40 hover:bg-elevated hover:border-primary/50 cursor-pointer transition-all duration-200"
+                  className={`group p-2.5 rounded-xl border cursor-pointer transition-all duration-200 ${
+                    selectedName === c.name
+                      ? "border-primary bg-primary/5"
+                      : "border-normal bg-elevated/40 hover:bg-elevated hover:border-primary/50"
+                  }`}
                 >
                   <div className="flex justify-between items-center gap-2">
                     <div className="space-y-0.5 min-w-0 pr-2 flex-1">
@@ -166,8 +172,7 @@ export function StationComplexList({
                           disabled={!!fetchingComplex}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setSelectedLiveComplex(c);
-                            state.handleFetchComplexData(c);
+                            onSelectStationComplex(c);
                           }}
                           className="p-2 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg bg-blue-500/10 hover:bg-blue-500 hover:text-white transition-all active:scale-90 text-blue-500 disabled:opacity-50"
                           title="실거래 데이터 수집 (최근 12개월)"
@@ -195,63 +200,6 @@ export function StationComplexList({
         )}
       </div>
 
-      {/* 온디맨드 적재 패널 */}
-      {selectedLiveComplex && (
-        <div className="m-3 p-3 bg-alternative border border-normal rounded-xl space-y-2">
-          <div className="flex items-center justify-between">
-            <h4 className="font-bold text-strong text-xs flex items-center gap-1.5">
-              <Download className="text-blue-500 h-3.5 w-3.5" />
-              실거래 데이터 수집
-            </h4>
-            <button
-              type="button"
-              onClick={() => setSelectedLiveComplex(null)}
-              className="text-neutral hover:text-strong p-0.5"
-            >
-              <X size={14} />
-            </button>
-          </div>
-          <p className="text-[11px] text-neutral">
-            <span className="font-bold text-strong">{selectedLiveComplex.name}</span> 단지의 최근 12개월
-            실거래 데이터를 수집합니다.
-          </p>
-
-          {fetchingComplex === selectedLiveComplex.name && (
-            <div className="flex items-center gap-2 p-2 rounded-lg bg-blue-500/5 border border-blue-500/20">
-              <Loader2 size={14} className="animate-spin text-blue-500 shrink-0" />
-              <span className="text-xs font-semibold text-blue-600">국토부 API 호출 및 DB 적재 중...</span>
-            </div>
-          )}
-
-          {fetchResult && (
-            <div className="p-2 rounded-lg bg-emerald-500/5 border border-emerald-500/20 space-y-1.5">
-              <p className="text-xs font-bold text-emerald-600 flex items-center gap-1.5">
-                <CheckCircle2 size={13} />
-                수집 완료! ({fetchResult.inserted}건 적재)
-              </p>
-              <button
-                type="button"
-                onClick={() =>
-                  onSelectComplex(selectedLiveComplex.name, selectedLiveComplex.lawdCode)
-                }
-                className="w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1 transition-all"
-              >
-                <ChevronRight size={13} />
-                단지 분석으로 이동
-              </button>
-            </div>
-          )}
-
-          {fetchError && (
-            <div className="p-2 rounded-lg bg-red-500/5 border border-red-500/20">
-              <p className="text-xs font-semibold text-red-500 flex items-center gap-1.5">
-                <AlertTriangle size={13} />
-                {fetchError}
-              </p>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }
