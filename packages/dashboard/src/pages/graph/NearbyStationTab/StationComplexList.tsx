@@ -45,7 +45,7 @@ export function StationComplexList({
   });
 
   return (
-    <div className="bg-elevated border border-normal rounded-xl flex flex-col h-auto max-h-[400px] lg:max-h-none lg:h-[550px]">
+    <div className="bg-elevated border border-normal rounded-xl flex flex-col h-[440px] lg:h-[550px]">
       {/* 타이틀 헤더 */}
       <div className="flex items-center justify-between border-b border-normal px-4 py-3 shrink-0 select-none">
         <span className="text-xs font-black text-strong flex items-center gap-1.5">

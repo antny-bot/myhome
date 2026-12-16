@@ -102,3 +102,9 @@ export function boundsEqual(a: MapBounds | null, b: MapBounds | null, eps = 1e-6
     Math.abs(a.neLng - b.neLng) < eps
   );
 }
+
+/** 선택 단지 상세 패널 폭. 시트 모드는 바텀시트 peek 카드가 대신한다. */
+export const DETAIL_PANEL_WIDTH = 320;
+export function detailPanelWidth(mode: MapLayoutMode): number {
+  return mode === "sheet" ? 0 : DETAIL_PANEL_WIDTH;
+}

@@ -1,12 +1,12 @@
 import React, { useState } from "react";
-import { AlertCircle, Database, RefreshCw, X } from "lucide-react";
+import { AlertCircle, BarChart3, Database, PanelRightClose, PanelRightOpen, RefreshCw, X } from "lucide-react";
 import { RecentRuns } from "../../components/RecentRuns.js";
 import { RegionSearchInput } from "../../components/RegionSearchInput.js";
 import { classNames } from "../../lib/format.js";
 import { useLocale } from "../../lib/i18n.js";
 import type { DashboardState, RegionSearchResult } from "../../types.js";
 import { BentoGrid, BentoItem } from "../../components/common/BentoGrid.js";
-import { DASHBOARD_BENTO_SPANS, DASHBOARD_MAP_HEIGHT_CLASS } from "../../lib/dashboardLayout.js";
+import { DASHBOARD_BENTO_SPANS, DASHBOARD_MAP_HEIGHT_CLASS, dashboardLowerSpans, dashboardMapSpan } from "../../lib/dashboardLayout.js";
 import { AlertHistorySection } from "./AlertHistorySection.js";
 import { DashboardStatCards } from "./DashboardStatCards.js";
 
@@ -48,6 +48,10 @@ export function DesktopDashboardView({
   const { t } = useLocale();
   const [recentRunsOpen, setRecentRunsOpen] = useState(true);
   const [alertHistoryOpen, setAlertHistoryOpen] = useState(true);
+  // 지표 패널을 접으면 지도가 전폭으로 넓어진다(동적 패널).
+  const [statsOpen, setStatsOpen] = useState(true);
+  const mapSpan = dashboardMapSpan(statsOpen);
+  const lowerSpans = dashboardLowerSpans(recentRunsOpen, alertHistoryOpen);
 
   // 지도 좌하단 도움말 배너를 없애고 관리 버튼 툴팁으로 안내를 흡수한다.
   const regionManagerHint = isAdmin
@@ -76,7 +80,7 @@ export function DesktopDashboardView({
       )}
 
       <BentoGrid className="dashboard-bento">
-        <BentoItem md={DASHBOARD_BENTO_SPANS.map.md} lg={DASHBOARD_BENTO_SPANS.map.lg} rows={2} className={DASHBOARD_MAP_HEIGHT_CLASS}>
+        <BentoItem md={mapSpan.md} lg={mapSpan.lg} rows={2} className={DASHBOARD_MAP_HEIGHT_CLASS}>
           <div className="relative w-full h-full rounded-2xl overflow-hidden border border-normal shadow-xs bg-alternative">
             {!mapLoaded ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-alternative text-neutral">
@@ -116,14 +120,29 @@ export function DesktopDashboardView({
                 </button>
               </div>
             )}
+
+            {mapLoaded && !mapError && (
+              <button
+                type="button"
+                onClick={() => setStatsOpen((v) => !v)}
+                aria-expanded={statsOpen}
+                className="absolute bottom-3 right-3 z-10 h-9 px-3 rounded-xl border border-normal bg-elevated/95 backdrop-blur-md text-xs font-bold text-strong hover:border-primary hover:text-primary transition-colors flex items-center gap-1.5 shadow-lg cursor-pointer whitespace-nowrap"
+              >
+                {statsOpen ? <PanelRightClose size={13} className="text-primary shrink-0" /> : <PanelRightOpen size={13} className="text-primary shrink-0" />}
+                <BarChart3 size={13} className="text-primary shrink-0" />
+                <span>{statsOpen ? "지표 접기" : "지표 펼치기"}</span>
+              </button>
+            )}
           </div>
         </BentoItem>
 
-        <BentoItem md={DASHBOARD_BENTO_SPANS.stats.md} lg={DASHBOARD_BENTO_SPANS.stats.lg} rows={2}>
-          <DashboardStatCards state={state} stats={stats} onNavigate={onNavigate} isMobile={false} fill />
-        </BentoItem>
+        {statsOpen && (
+          <BentoItem md={DASHBOARD_BENTO_SPANS.stats.md} lg={DASHBOARD_BENTO_SPANS.stats.lg} rows={2}>
+            <DashboardStatCards state={state} stats={stats} onNavigate={onNavigate} isMobile={false} fill />
+          </BentoItem>
+        )}
 
-        <BentoItem md={DASHBOARD_BENTO_SPANS.recentRuns.md} lg={DASHBOARD_BENTO_SPANS.recentRuns.lg}>
+        <BentoItem md={lowerSpans.recentRuns.md} lg={lowerSpans.recentRuns.lg}>
           <RecentRuns
             runs={state.checkRuns ?? []}
             onChanged={onChanged}
@@ -131,7 +150,7 @@ export function DesktopDashboardView({
             onToggle={() => setRecentRunsOpen(!recentRunsOpen)}
           />
         </BentoItem>
-        <BentoItem md={DASHBOARD_BENTO_SPANS.alertHistory.md} lg={DASHBOARD_BENTO_SPANS.alertHistory.lg}>
+        <BentoItem md={lowerSpans.alertHistory.md} lg={lowerSpans.alertHistory.lg}>
           <AlertHistorySection
             notifications={state.notifications ?? []}
             isOpen={alertHistoryOpen}

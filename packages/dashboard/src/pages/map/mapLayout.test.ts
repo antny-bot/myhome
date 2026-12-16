@@ -8,6 +8,7 @@ import {
   snapSheet,
   isWithinBounds,
   boundsEqual,
+  detailPanelWidth,
 } from "./mapLayout.js";
 
 describe("단지 지도 레이아웃 모드", () => {
@@ -70,5 +71,13 @@ describe("지도 영역 필터", () => {
     assert.equal(boundsEqual(bounds, { ...bounds }), true);
     assert.equal(boundsEqual(bounds, { ...bounds, neLat: 37.41 }), false);
     assert.equal(boundsEqual(null, bounds), false);
+  });
+});
+
+describe("선택 단지 상세 패널", () => {
+  it("스플릿·오버레이에서는 우측 패널 320px, 시트에서는 바텀시트가 대신한다", () => {
+    assert.equal(detailPanelWidth("split"), 320);
+    assert.equal(detailPanelWidth("overlay"), 320);
+    assert.equal(detailPanelWidth("sheet"), 0);
   });
 });
