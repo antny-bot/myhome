@@ -403,6 +403,8 @@ test("client: 웜업 후에도 ipcheck: false 면 BlockedError (Playwright 등 �
 
 test("runAuctionCollector: mock fetch 로 영통구 8건 적재 및 collect_runs 검증", async () => {
   const originalFetch = globalThis.fetch;
+  // getAuctions 기본 필터(onlyActive)는 sale_date >= 오늘(KST)만 반환하므로 고정 경매일은 지나면 실패한다
+  const maeGiil = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, "");
   const mockResults = Array.from({ length: 8 }, (_, i) => ({
     docid: `DOC_MOCK_${i + 1}`,
     boCd: "B000250",
@@ -418,7 +420,7 @@ test("runAuctionCollector: mock fetch 로 영통구 8건 적재 및 collect_runs
     minmaePrice: "420,000,000",
     notifyMinmaePriceRate1: "70",
     yuchalCnt: "1",
-    maeGiil: "20261215",
+    maeGiil,
     maeHh1: "1000",
     mulStatcd: "01",
     mulJinYn: "Y",
