@@ -1,12 +1,31 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { NEARBY_BENTO_SPANS, shouldRecreateStationMap } from "./stationMapLayout.js";
+import {
+  stationLayoutMode,
+  shouldAutoCloseStationList,
+  shouldRecreateStationMap,
+  STATION_LIST_PANEL_WIDTH,
+  STATION_DETAIL_PANEL_WIDTH,
+  STATION_BOTH_PANELS_MIN_WIDTH,
+} from "./stationMapLayout.js";
 
 describe("역세권 결과 레이아웃", () => {
-  it("태블릿 6열·데스크톱 12열 모두 한 행을 채우고 전폭 적층이 없다", () => {
-    assert.equal(NEARBY_BENTO_SPANS.list.md + NEARBY_BENTO_SPANS.map.md, 6);
-    assert.equal(NEARBY_BENTO_SPANS.list.lg + NEARBY_BENTO_SPANS.map.lg, 12);
-    assert.ok(NEARBY_BENTO_SPANS.list.md < 6 && NEARBY_BENTO_SPANS.map.md < 6);
+  it("모바일은 바텀시트, 태블릿·데스크톱은 지도 전폭 + 오버레이 패널", () => {
+    assert.equal(stationLayoutMode(390), "sheet");
+    assert.equal(stationLayoutMode(719), "sheet");
+    assert.equal(stationLayoutMode(720), "overlay");
+    assert.equal(stationLayoutMode(1280), "overlay");
+  });
+  it("목록·상세 패널 폭은 단지 지도와 같은 320px", () => {
+    assert.equal(STATION_LIST_PANEL_WIDTH, 320);
+    assert.equal(STATION_DETAIL_PANEL_WIDTH, 320);
+  });
+  it("좁은 태블릿에서 상세를 열면 목록을 자동으로 접어 겹침을 막는다", () => {
+    assert.equal(shouldAutoCloseStationList(768, true), true);
+    assert.equal(shouldAutoCloseStationList(1023, true), true);
+    assert.equal(shouldAutoCloseStationList(STATION_BOTH_PANELS_MIN_WIDTH, true), false);
+    assert.equal(shouldAutoCloseStationList(1440, true), false);
+    assert.equal(shouldAutoCloseStationList(768, false), false);
   });
 });
 
